@@ -1,10 +1,14 @@
 {
-  "headline": "Student · Founder, Code Caravan · Secretary-General, TuronMUN",
+  "headline": "Project Manager · AI-Native Builder",
   "location": "Fergana, Uzbekistan",
   "email": "hi@ozodjonov.com",
   "phone": "",
-  "summary": "Student at the Presidential School in Fergana (Economics & Computer Science). Organizes hackathons and Model UN conferences for young people in Uzbekistan's regions, and builds the software that runs them.",
+  "summary": "Student who ships real software with AI coding agents: 9 products built with Claude Code since March 2026, including the production platform that runs TuronMUN. Founded a hackathon that raised $10,000+ and grew to 400+ participants; seeking a venture internship to evaluate early-stage startups.",
   "stats": [
+    {
+      "value": "9",
+      "label": "Products shipped"
+    },
     {
       "value": "1,400+",
       "label": "Participants led"
@@ -15,10 +19,6 @@
     },
     {
       "value": "10",
-      "label": "Partner organizations"
-    },
-    {
-      "value": "9",
       "label": "Events organized"
     }
   ],
@@ -31,9 +31,8 @@
       "place": "Fergana, Uzbekistan",
       "about": "Hackathons for students in Uzbekistan's regions, where such events are rare.",
       "points": [
-        "Organized 3 hackathons (Code Caravan I, II and TECH4REGION) for 400+ participants in 85+ teams across Fergana and Andijan.",
-        "Raised $10,000+ in prizes and grants from partners including the Andijan Regional Administration, IT Park Andijan and the Goethe-Institut Tashkent.",
-        "Secured partnerships with 2 government organizations and 4 NGOs."
+        "Founded and grew a hackathon series to 3 events and 400+ participants.",
+        "Raised $10,000+ and closed partnerships with 2 government organisations and 4 NGOs."
       ]
     },
     {
@@ -44,31 +43,45 @@
       "place": "Fergana, Uzbekistan",
       "about": "",
       "points": [
-        "Directed 6 conferences for 1,000+ delegates, leading a 20+ member team across 4 departments.",
-        "Raised $2,000+ and secured support from 1 government organization and 3 NGOs."
+        "Directed 7 conferences with 1,000+ cumulative participants and a 20+ person team across 4 departments.",
+        "Raised $2,000+ and secured 7 partners (1 government organisation, 6 NGOs)."
       ]
     }
   ],
   "projects": [
     {
       "name": "TuronMUN Platform",
-      "description": "Website, delegate registration and admin system for Turon Model United Nations; 1,000+ delegates registered.",
-      "tech": "React, TypeScript, Supabase",
+      "description": "Solo-built and maintain the live platform behind TuronMUN with Claude Code: one codebase serving 4 sites (registration, admin, chairs' live sessions, Turon Debate). Shipped QR door check-in, automated email and Telegram messaging, certificate generation and automated tests.",
+      "tech": "Jun 2026 – Present · React, TypeScript, Supabase, Vercel",
       "github": "https://github.com/SoleSergeant/turonmun",
-      "live": "https://turonmun-weld.vercel.app"
+      "live": "https://turonmun.com"
     },
     {
-      "name": "Vibd",
-      "description": "Platform where volunteers and early-career talent prove their skills through real work, and organizations hire from verified impact history. Includes AI skill matching and a job chatbot.",
-      "tech": "Next.js, TypeScript, PostgreSQL, AI",
-      "github": "https://github.com/SoleSergeant/vibd",
+      "name": "Jarvis",
+      "description": "AI voice assistant (Chrome extension + desktop app). Say \"Jarvis\" or press Alt+J to create tasks, events and reminders from natural speech, search the web, and control tabs, video and music. Replies in a human-sounding AI voice and gives a daily briefing; the desktop app adds an always-listening orb and Windows control.",
+      "tech": "Nov 2026 · JavaScript, Chrome Extensions, Electron, Groq API",
+      "github": "https://github.com/SoleSergeant/jarvis-extension",
       "live": null
     },
     {
       "name": "MuAIlim",
-      "description": "AI-powered exam preparation app for students in Uzbekistan.",
-      "tech": "React Native (Expo), FastAPI, Supabase, Claude",
+      "description": "AI exam-prep app for Uzbek students. Students take a mock exam; Claude analyses their weakest topics and generates targeted practice to close the gap. Shipped spaced repetition (SM-2), a leaderboard, AI tutor chat and subscription tiers; backend deployed on Railway.",
+      "tech": "May 2026 · React Native (Expo), FastAPI, Supabase, Claude API",
       "github": "https://github.com/SoleSergeant/MuAIlim",
+      "live": null
+    },
+    {
+      "name": "Personal site & blog",
+      "description": "Built with Claude Code: blog, CV and film-diary subdomains, a CMS for editing, likes, and auto-generated link-preview cards. Publishes essays on AI and building, e.g. \"Be someone AI agents can't be\".",
+      "tech": "Oct 2026 – Present · Astro, React, Tailwind, Keystatic, Vercel",
+      "github": "https://github.com/SoleSergeant/ozodjonov",
+      "live": "https://www.ozodjonov.com"
+    },
+    {
+      "name": "Also shipped",
+      "description": "ReFlora (Telegram marketplace bot), a Telegram task-management bot (Python, Docker), and ColdAF (Gemini-powered cold-email generator).",
+      "tech": "",
+      "github": null,
       "live": null
     }
   ],
@@ -89,16 +102,24 @@
     }
   ],
   "skills": [
+    "Claude Code",
+    "Claude API",
+    "Groq API",
+    "Gemini API",
     "TypeScript",
+    "JavaScript",
+    "Python",
     "React",
-    "Next.js",
-    "React Native",
+    "Astro",
+    "React Native (Expo)",
     "FastAPI",
+    "Electron",
+    "Chrome Extensions",
     "Supabase",
     "PostgreSQL",
-    "Git & GitHub",
     "Vercel",
-    "AI-assisted development (Claude Code, Cursor)"
+    "Railway",
+    "Docker"
   ],
   "tests": [
     {
