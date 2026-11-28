@@ -38,16 +38,29 @@ const adminRoutes = [
 
 // Each subdomain only serves its own section; another section's path goes to its real address
 // (so e.g. cv.ozodjonov.com/blog/purpose isn't a second copy of the post).
+// Never add a redirect for a host's OWN section (e.g. /blog/* on blog.): Vercel checks these
+// rules again after the rewrites below, which turn blog.ozodjonov.com/x into /blog/x, so such a
+// redirect would send every page back to itself.
 const go = (h, src, location) => ({ src, has: host(h), status: 308, headers: { Location: location } });
 const crossLinks = [
-  go('blog.ozodjonov.com', '^/blog(?:/(.*))?$', 'https://blog.ozodjonov.com/$1'),
   ...['movie.ozodjonov.com', 'cv.ozodjonov.com'].map((h) => go(h, '^/blog(?:/(.*))?$', 'https://blog.ozodjonov.com/$1')),
-  go('movie.ozodjonov.com', '^/movies(?:/(.*))?$', 'https://movie.ozodjonov.com/$1'),
   go('cv.ozodjonov.com', '^/movies(?:/(.*))?$', 'https://movie.ozodjonov.com/$1'),
   go('cv.ozodjonov.com', '^/collections(/.*)?$', 'https://movie.ozodjonov.com/collections$1'),
-  go('cv.ozodjonov.com', '^/cv/?$', 'https://cv.ozodjonov.com/'),
   go('movie.ozodjonov.com', '^/cv/?$', 'https://cv.ozodjonov.com/'),
 ];
+
+// Guard: fail the build if a redirect could match a path that a rewrite on the same host produces.
+const rewriteTargets = {
+  'blog.ozodjonov.com': ['/blog/', '/blog/some-post'],
+  'movie.ozodjonov.com': ['/movies/', '/movies/actors/someone', '/movies/suggest/'],
+  'cv.ozodjonov.com': ['/cv/'],
+};
+for (const r of [...crossLinks]) {
+  const h = r.has[0].value;
+  for (const target of rewriteTargets[h] ?? []) {
+    if (new RegExp(r.src).test(target)) throw new Error(`[subdomains] Redirect ${r.src} on ${h} would loop on ${target}`);
+  }
+}
 
 const routes = [
   ...adminRoutes,
@@ -58,7 +71,6 @@ const routes = [
     { src: '^/collections(/.*)?$', has: host(h), status: 308, headers: { Location: 'https://movie.ozodjonov.com/collections$1' } },
     { src: '^/cv/?$', has: host(h), status: 308, headers: { Location: 'https://cv.ozodjonov.com/' } },
   ]),
-  // Must come before the rewrites below, which turn e.g. movie.ozodjonov.com/ into /movies/.
   ...crossLinks,
 
   // blog.ozodjonov.com/<post>  ->  /blog/<post>
