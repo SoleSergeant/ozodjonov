@@ -49,8 +49,24 @@ export async function verifyPick(id: string): Promise<FilmPick | null> {
   }
 }
 
+// Short, stable hash, for titles with no Latin letters (e.g. Cyrillic) that would otherwise all
+// slug to the same id and overwrite each other.
+const shortHash = (s: string) => {
+  let h = 2166136261;
+  for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0;
+  return h.toString(16).padStart(8, '0');
+};
+
+const textSlug = (title: string) => {
+  const latin = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const slug = latin.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+  // Keep the readable part, and add a hash whenever letters were lost to the slug.
+  const lossy = /[^a-z0-9\s\p{P}\p{S}]/u.test(latin);
+  return [slug, lossy || !slug ? shortHash(title.toLowerCase().normalize('NFC')) : ''].filter(Boolean).join('-');
+};
+
 export const textPick = (title: string): FilmPick => ({
-  id: `text-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'untitled'}`,
+  id: `text-${textSlug(title)}`,
   kind: 'text',
   title,
   year: '',
@@ -114,7 +130,13 @@ export async function listSuggestions(limit = 200): Promise<Suggestion[]> {
       count: Number(results[i * 3 + 1]),
       first: Number(h.first),
       last: Number(h.last),
-      notes: ((results[i * 3 + 2] as string[]) ?? []).map((n) => JSON.parse(n)),
+      notes: ((results[i * 3 + 2] as string[]) ?? []).flatMap((n) => {
+        try {
+          return [JSON.parse(n)];
+        } catch {
+          return []; // one bad note shouldn't break the whole page
+        }
+      }),
     };
   });
 }

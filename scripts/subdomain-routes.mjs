@@ -10,7 +10,47 @@ const host = (value) => [{ type: 'host', value }];
 // favicon, uploaded images: anything ending in a file extension), admin, and server routes.
 const shared = '_astro/|_image|_server-islands/|images/|keystatic|api/|[^/]+\\.[a-z0-9]+$';
 
+// Security headers for every response on every address.
+const securityHeaders = {
+  route: {
+    src: '^/(.*)$',
+    headers: {
+      'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+      // Only the rules that can't break anything: no framing by other sites, no <base>/<object>
+      // tricks, forms post back to this site, and any stray http:// asset is upgraded.
+      'Content-Security-Policy': "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://github.com; upgrade-insecure-requests",
+    },
+    continue: true,
+  },
+};
+
+// The admin is for www only, and never belongs in search results.
+const adminRoutes = [
+  { src: '^/(keystatic|api/keystatic)(?:/.*)?$', headers: { 'X-Robots-Tag': 'noindex, nofollow' }, continue: true },
+  ...['blog.ozodjonov.com', 'movie.ozodjonov.com', 'cv.ozodjonov.com'].map((h) => ({
+    src: '^/keystatic(/.*)?$', has: host(h), status: 308, headers: { Location: 'https://www.ozodjonov.com/keystatic$1' },
+  })),
+];
+
+// Each subdomain only serves its own section; another section's path goes to its real address
+// (so e.g. cv.ozodjonov.com/blog/purpose isn't a second copy of the post).
+const go = (h, src, location) => ({ src, has: host(h), status: 308, headers: { Location: location } });
+const crossLinks = [
+  go('blog.ozodjonov.com', '^/blog(?:/(.*))?$', 'https://blog.ozodjonov.com/$1'),
+  ...['movie.ozodjonov.com', 'cv.ozodjonov.com'].map((h) => go(h, '^/blog(?:/(.*))?$', 'https://blog.ozodjonov.com/$1')),
+  go('movie.ozodjonov.com', '^/movies(?:/(.*))?$', 'https://movie.ozodjonov.com/$1'),
+  go('cv.ozodjonov.com', '^/movies(?:/(.*))?$', 'https://movie.ozodjonov.com/$1'),
+  go('cv.ozodjonov.com', '^/collections(/.*)?$', 'https://movie.ozodjonov.com/collections$1'),
+  go('cv.ozodjonov.com', '^/cv/?$', 'https://cv.ozodjonov.com/'),
+  go('movie.ozodjonov.com', '^/cv/?$', 'https://cv.ozodjonov.com/'),
+];
+
 const routes = [
+  ...adminRoutes,
   // Old links on the main domain move to the subdomains.
   ...['www.ozodjonov.com', 'ozodjonov.com'].flatMap((h) => [
     { src: '^/blog(?:/(.*))?$', has: host(h), status: 308, headers: { Location: 'https://blog.ozodjonov.com/$1' } },
@@ -18,6 +58,8 @@ const routes = [
     { src: '^/collections(/.*)?$', has: host(h), status: 308, headers: { Location: 'https://movie.ozodjonov.com/collections$1' } },
     { src: '^/cv/?$', has: host(h), status: 308, headers: { Location: 'https://cv.ozodjonov.com/' } },
   ]),
+  // Must come before the rewrites below, which turn e.g. movie.ozodjonov.com/ into /movies/.
+  ...crossLinks,
 
   // blog.ozodjonov.com/<post>  ->  /blog/<post>
   { src: `^/(?!${shared}|blog(?:/|$))(.*)$`, has: host('blog.ozodjonov.com'), dest: '/blog/$1', continue: true },
@@ -34,5 +76,7 @@ const routes = [
 const config = JSON.parse(await readFile(CONFIG, 'utf8'));
 const fsIndex = config.routes.findIndex((r) => r.handle === 'filesystem');
 config.routes.splice(fsIndex, 0, ...routes);
+// Headers go first, so every response gets them, including redirects and Astro's own routes.
+config.routes.unshift(securityHeaders.route);
 await writeFile(CONFIG, JSON.stringify(config, null, 2));
-console.log(`[subdomains] Added ${routes.length} host routes to Vercel config.`);
+console.log(`[subdomains] Added ${routes.length} host routes and security headers to Vercel config.`);

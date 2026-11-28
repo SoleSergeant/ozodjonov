@@ -4,7 +4,7 @@ date: 2026-11-15
 tags: []
 draft: false
 ---
-# Everyone Looks Backwards
+## Everyone Looks Backwards
 
 *Why "AI only looks at the past" is the wrong criticism, and what the real difference might be*
 

@@ -55,11 +55,23 @@ html {
 
 body {
   min-height: 100vh;
-  animation: fade-from-black 0.45s ease-out both;
 }
 
-.no-intro body {
-  animation: none;
+/* The intro: a curtain in the page colour lifts once per visit. The content underneath is drawn
+   straight away (fading the body itself from opacity 0 hid the first paint from speed tools
+   like PageSpeed, which then failed to score the home page). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: var(--color-ink);
+  animation: curtain-up 0.45s ease-out both;
+}
+
+.no-intro body::before {
+  display: none;
 }
 
 /* Subtle film grain over everything */
@@ -73,13 +85,17 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes fade-from-black {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes curtain-up {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body { animation: none; }
+  body::before { display: none; }
+}
+
+@media print {
+  body::before { display: none; }
 }
 
 ::selection {

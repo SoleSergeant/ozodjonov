@@ -23,7 +23,7 @@ const stack = collection.items.slice(0, 3);
           {src ? (
             <img src={src} alt="" loading="lazy" class="h-full w-full object-cover" />
           ) : (
-            <span class="block p-2.5 text-[13px] font-bold uppercase leading-tight text-screen">{film.title}</span>
+            <span class="block p-2.5 text-[13px] font-bold uppercase leading-tight text-screen [overflow-wrap:anywhere]">{film.title}</span>
           )}
         </div>
       );

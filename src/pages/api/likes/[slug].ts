@@ -27,11 +27,18 @@ export const POST: APIRoute = async ({ params, request, clientAddress, cookies }
   if (!redisEnabled) return json({ error: 'Likes are not set up yet.' }, 503);
   if (!(await isPost(params.slug))) return json({ error: 'Not found' }, 404);
   try {
+    const ip = ipOf(request, clientAddress);
     // At most 20 like clicks per minute from one IP, to stop scripted spam.
-    if (await rateLimited('likes', ipOf(request, clientAddress), 20, 60)) {
+    if (await rateLimited('likes', ip, 20, 60)) {
       return json({ error: 'Too many likes. Try again in a minute.' }, 429);
     }
-    return json(await toggleLike(params.slug!, await readerId(cookies)));
+    // A fresh cookie makes a fresh reader, so also cap new likes per post per IP per day
+    // (a few, for people sharing a network); otherwise a script could pile up likes.
+    const result = await toggleLike(params.slug!, await readerId(cookies), async () => {
+      return !(await rateLimited(`likecap:${params.slug}`, ip, 5, 60 * 60 * 24));
+    });
+    if (!result) return json({ error: 'This post has had a lot of likes from your network today.' }, 429);
+    return json(result);
   } catch {
     return json({ error: 'Could not save your like.' }, 502);
   }

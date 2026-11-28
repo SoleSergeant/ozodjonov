@@ -32,8 +32,14 @@ export async function hashId(...parts: string[]): Promise<string> {
   return Array.from(new Uint8Array(digest).slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Vercel sets x-real-ip / x-vercel-forwarded-for itself. A client can put anything in the first
+// x-forwarded-for entry, so that one is only a last resort (e.g. other hosts, local dev).
 export const ipOf = (request: Request, clientAddress: string) =>
-  request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || 'unknown';
+  request.headers.get('x-real-ip')?.trim() ||
+  request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() ||
+  clientAddress ||
+  request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+  'unknown';
 
 /** True once an IP has made more than `limit` requests in `seconds` for this kind of action. */
 export async function rateLimited(kind: string, ip: string, limit: number, seconds: number): Promise<boolean> {

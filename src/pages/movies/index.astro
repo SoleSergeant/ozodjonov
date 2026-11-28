@@ -42,9 +42,9 @@ const leadingMen = actors.map((a) => ({ ...a, count: findFilms(a.films, `actor "
 
     <dl class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
       {stats.map((s) => (
-        <div class="border-t border-line pt-3">
-          <dd class="font-serif text-4xl text-screen">{s.value}</dd>
+        <div class="flex flex-col-reverse border-t border-line pt-3">
           <dt class="label mt-1">{s.label}</dt>
+          <dd class="font-serif text-4xl text-screen">{s.value}</dd>
         </div>
       ))}
     </dl>

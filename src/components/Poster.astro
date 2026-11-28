@@ -11,6 +11,10 @@ interface Props {
 
 const { film, showBadge = true, keywords } = Astro.props;
 const src = posterUrl(film);
+// TMDB has the same poster in several widths: phones get the small one, sharp screens the larger.
+const srcset = src?.startsWith('https://image.tmdb.org/t/p/w342/')
+  ? `${src.replace('/w342/', '/w185/')} 185w, ${src} 342w`
+  : undefined;
 const bg = cardColor(film.title);
 const Tag = film.post ? 'a' : 'div';
 ---
@@ -22,11 +26,11 @@ const Tag = film.post ? 'a' : 'div';
     style={src ? undefined : `background:${bg}`}
   >
     {src ? (
-      <img src={src} alt={`${film.title} poster`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+      <img src={src} srcset={srcset} sizes="(min-width: 1024px) 140px, (min-width: 640px) 19vw, calc(33vw - 22px)" alt={`${film.title} poster`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
     ) : (
       <div class="flex h-full flex-col justify-between p-3">
-        <span class="label !text-[9px]">{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span>
-        <span class="text-[15px] font-bold uppercase leading-tight text-screen">{film.title}</span>
+        <span class="label !text-[10px] !text-dim">{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span>
+        <span class="text-[15px] font-bold uppercase leading-tight text-screen [overflow-wrap:anywhere]">{film.title}</span>
       </div>
     )}
     {showBadge && film.rw && (
