@@ -13,11 +13,9 @@ interface Props {
   bare?: boolean;
   /** 'article' for blog posts; shapes how link previews are shown. */
   type?: 'website' | 'article';
-  /** Keep this page out of search results (e.g. the 404 page). */
-  noindex?: boolean;
 }
 
-const { title, fullTitle, description = site.intro || site.tagline, bare = false, type = 'website', noindex = false } = Astro.props;
+const { title, fullTitle, description = site.intro || site.tagline, bare = false, type = 'website' } = Astro.props;
 const pageTitle = fullTitle ?? (title ? `${title} · ${site.name}` : `${site.fullName} - ${site.tagline}`);
 const pageUrl = publicUrl(Astro.url.pathname.replace(/\/$/, '') || '/');
 // Each kind of page has its own preview card, drawn by src/pages/og/[...card].png.ts.
@@ -68,7 +66,7 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
     </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
+    <link rel="canonical" href={pageUrl} />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="ozodjonov" />
     <meta property="og:url" content={pageUrl} />
@@ -82,9 +80,7 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${site.fullName} · blog`} href={`${hosts.blog}/rss.xml`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -98,9 +94,8 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
     {!bare && (
     <header class="mx-auto flex max-w-5xl items-center gap-3 px-5 py-6 sm:px-8">
       <a href={url('main')} class="transition hover:opacity-80">
-        {/* Only one logo shows per theme; lazy loading means the hidden one isn't downloaded. */}
-        <img src="/logo-light.svg" alt={site.fullName} width="458" height="96" loading="lazy" class="logo-for-dark h-7 w-auto sm:h-8" />
-        <img src="/logo.svg" alt={site.fullName} width="458" height="96" loading="lazy" class="logo-for-light h-7 w-auto sm:h-8" />
+        <img src="/logo-light.svg" alt={site.fullName} width="458" height="96" class="logo-for-dark h-7 w-auto sm:h-8" />
+        <img src="/logo.svg" alt={site.fullName} width="458" height="96" class="logo-for-light h-7 w-auto sm:h-8" />
       </a>
       {section && (
         <>
@@ -130,7 +125,7 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
         <p class="label mb-3">The end</p>
         <p class="font-serif text-xl uppercase text-screen">Written and directed by {site.name}</p>
         <p class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-dim">
-          {site.links.map((l) => <a href={l.href} class="inline-block py-1 hover:text-gold">{l.label}</a>)}
+          {site.links.map((l) => <a href={l.href} class="hover:text-gold">{l.label}</a>)}
         </p>
         <p class="label mt-8">© {new Date().getFullYear()} {site.fullName}</p>
       </div>

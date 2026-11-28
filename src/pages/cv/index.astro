@@ -24,9 +24,9 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
         <p class="cv-headline mt-2 text-gold">{cv.headline}</p>
         <p class="cv-contact mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-dim">
           <span>{cv.location}</span>
-          {cv.email && <><span aria-hidden="true" class="text-faint">·</span><a href={`mailto:${cv.email}`} class="inline-block py-1 hover:text-gold">{cv.email}</a></>}
-          {cv.phone && <><span aria-hidden="true" class="text-faint">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1 hover:text-gold">{cv.phone}</a></>}
-          {links.map((l) => <><span aria-hidden="true" class="text-faint">·</span><a href={l.href} class="inline-block py-1 hover:text-gold">{l.label}</a></>)}
+          {cv.email && <><span aria-hidden="true" class="text-faint">·</span><a href={`mailto:${cv.email}`} class="hover:text-gold">{cv.email}</a></>}
+          {cv.phone && <><span aria-hidden="true" class="text-faint">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="hover:text-gold">{cv.phone}</a></>}
+          {links.map((l) => <><span aria-hidden="true" class="text-faint">·</span><a href={l.href} class="hover:text-gold">{l.label}</a></>)}
         </p>
       </div>
       <button
@@ -44,9 +44,9 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
     {cv.stats.length > 0 && (
       <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 print:hidden">
         {cv.stats.map((s) => (
-          <div class="flex flex-col-reverse border-t border-line pt-2">
-            <dt class="label mt-1">{s.label}</dt>
+          <div class="border-t border-line pt-2">
             <dd class="text-2xl font-bold text-screen">{s.value}</dd>
+            <dt class="label mt-1">{s.label}</dt>
           </div>
         ))}
       </dl>
@@ -97,8 +97,8 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
               <p class="text-prose">{p.description}</p>
               {(p.github || p.live) && (
                 <p class="cv-links mt-1 flex flex-wrap gap-x-4 text-sm">
-                  {p.live && <a href={p.live} class="inline-block py-1 text-gold hover:underline">{short(p.live)}</a>}
-                  {p.github && <a href={p.github} class="inline-block py-1 text-gold hover:underline">{short(p.github)}</a>}
+                  {p.live && <a href={p.live} class="text-gold hover:underline">{short(p.live)}</a>}
+                  {p.github && <a href={p.github} class="text-gold hover:underline">{short(p.github)}</a>}
                 </p>
               )}
             </li>
@@ -157,7 +157,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
   @media print {
     @page { size: A4; margin: 11mm 14mm; }
     html, body { background: #fff !important; animation: none !important; }
-    body::before, body::after, body > header, body > footer, body > nav { display: none !important; }
+    body::after, body > header, body > footer, body > nav { display: none !important; }
     .cv { max-width: none; padding: 0; font-size: 9.6pt; line-height: 1.38; --color-screen: #111; --color-prose: #222; --color-dim: #444; --color-faint: #666; --color-line: #ccc; --color-gold: #7d1d14; }
     .cv header { margin-top: 0; }
     .cv-name { font-size: 20pt !important; }
