@@ -18,7 +18,6 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
   type="button"
   data-like={slug}
   aria-pressed="false"
-  aria-label="Like this post"
   hidden
   class:list={[
     'like group inline-flex items-center gap-2 rounded-full border border-line text-dim transition hover:border-gold/60 hover:text-screen aria-pressed:border-gold/60 aria-pressed:text-gold',
@@ -29,6 +28,7 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
     <span class="outline-icon absolute inset-0 group-aria-pressed:hidden" set:html={icon(heart)} />
     <span class="filled-icon absolute inset-0 hidden group-aria-pressed:block" set:html={icon(heartFilled)} />
   </span>
+  <span class="like-label sr-only">Like this post, likes:</span>
   <span class="count font-mono tabular-nums">0</span>
 </button>
 
@@ -44,7 +44,9 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
     for (const b of buttons.filter((b) => b.dataset.like === slug)) {
       b.hidden = false;
       b.setAttribute('aria-pressed', String(state.liked));
-      b.setAttribute('aria-label', state.liked ? 'Unlike this post' : 'Like this post');
+      // Name read out: "Like this post, likes: 6". It includes the visible count, so voice
+      // control users can say what they see.
+      b.querySelector('.like-label')!.textContent = state.liked ? 'Unlike this post, likes:' : 'Like this post, likes:';
       b.querySelector('.count')!.textContent = String(state.count);
     }
   }

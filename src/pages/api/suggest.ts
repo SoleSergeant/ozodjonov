@@ -48,9 +48,15 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   if (inDiary(pick.title, pick.year)) return json({ status: 'seen', title: pick.title });
 
   try {
+    const ip = ipOf(request, clientAddress);
     // At most 6 suggestions per 10 minutes from one IP.
-    if (await rateLimited('suggest', ipOf(request, clientAddress), 6, 600)) {
+    if (await rateLimited('suggest', ip, 6, 600)) {
       return json({ error: 'That’s a lot of suggestions. Try again in a few minutes.' }, 429);
+    }
+    // Each new cookie counts as a new person, so cap how often one IP can vote for the same
+    // film in a day; otherwise its "×N" count could be pumped up by a script.
+    if (await rateLimited(`suggestcap:${pick.id}`, ip, 3, 60 * 60 * 24)) {
+      return json({ error: 'You’ve already suggested this one. Thank you!' }, 429);
     }
     const { count, alreadySuggested } = await addSuggestion(pick, await readerId(cookies), note, name);
     return json({ status: alreadySuggested ? 'again' : 'added', title: pick.title, count });

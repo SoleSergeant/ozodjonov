@@ -15,7 +15,7 @@ const { class: className = '' } = Astro.props;
     </svg>
     <div class="aspect-[4/5] overflow-hidden">
       {/* shortcut: the zoom is tuned to the current photo's framing; adjust if the photo changes. */}
-      <img src={site.photo} alt={site.fullName} width="480" height="600" class="h-full w-full origin-[51%_42%] scale-[1.45] object-cover grayscale contrast-110 transition duration-500 group-hover:grayscale-0" />
+      <img src="/headshot.webp" alt={site.fullName} width="480" height="600" fetchpriority="high" class="h-full w-full origin-[51%_42%] scale-[1.45] object-cover grayscale contrast-110 transition duration-500 group-hover:grayscale-0" />
     </div>
     <figcaption class="label mt-2">Muhammadjon · Fergana</figcaption>
   </figure>
