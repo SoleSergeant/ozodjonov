@@ -64,8 +64,27 @@ export function actorFilms(actor) {
   const added = new Set(findFilms(actor.films ?? [], `actor "${actor.slug}"`).map((f) => f.title));
   const removed = new Set(actor.exclude ?? []);
   return uniqueFilms.filter(
-    (f) => !removed.has(f.title) && (added.has(f.title) || (credits[posterKey(f)] ?? []).some((n) => fold(n) === name)),
+    (f) => !removed.has(f.title) && (added.has(f.title) || castOf(f).some((n) => fold(n) === name)),
   );
+}
+
+// The saved top-billed cast of a diary title (empty until the build has looked it up).
+export const castOf = (film) => credits[posterKey(film)] ?? [];
+
+// Actors who keep turning up in the diary, most titles first. Leading men are left out.
+export function frequentFaces(skip = [], limit = 8) {
+  const skipped = new Set(skip.map(fold));
+  const counts = new Map();
+  for (const f of uniqueFilms) {
+    for (const name of new Set(castOf(f))) {
+      if (!skipped.has(fold(name))) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([name, count]) => ({ name, count }));
 }
 
 export const resolvedCollections = collections.map((c) => ({ ...c, items: collectionFilms(c) }));

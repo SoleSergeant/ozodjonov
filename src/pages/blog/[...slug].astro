@@ -10,11 +10,11 @@ export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post, scene: posts.length - i, next: posts[i + 1] ?? null },
+    props: { post, scene: posts.length - i, next: posts[i + 1] ?? null, previous: posts[i - 1] ?? null },
   }));
 }
 
-const { post, scene, next } = Astro.props;
+const { post, scene, next, previous } = Astro.props;
 const { Content } = await render(post);
 ---
 
@@ -41,11 +41,21 @@ const { Content } = await render(post);
       </div>
     </div>
 
-    {next && (
-      <a href={url('blog', `/${next.id}`)} class="group mt-12 block border-t border-line pt-6 text-right">
-        <span class="text-dim">CUT TO:</span>
-        <span class="mt-1 block font-bold uppercase text-screen group-hover:text-gold">Scene {scene - 1}. {next.data.title}</span>
-      </a>
+    {(next || previous) && (
+      <nav aria-label="More scenes" class="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
+        {previous ? (
+          <a href={url('blog', `/${previous.id}`)} class="group block">
+            <span class="text-dim">FLASH FORWARD:</span>
+            <span class="mt-1 block font-bold uppercase text-screen group-hover:text-gold">Scene {scene + 1}. {previous.data.title}</span>
+          </a>
+        ) : <span></span>}
+        {next && (
+          <a href={url('blog', `/${next.id}`)} class="group block sm:text-right">
+            <span class="text-dim">CUT TO:</span>
+            <span class="mt-1 block font-bold uppercase text-screen group-hover:text-gold">Scene {scene - 1}. {next.data.title}</span>
+          </a>
+        )}
+      </nav>
     )}
   </article>
 </Base>
