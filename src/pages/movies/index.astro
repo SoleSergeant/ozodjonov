@@ -94,7 +94,7 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
 
     <!-- The search bar stays pinned only while scrolling through the diary. -->
     <div>
-    <div class="sticky top-0 z-10 -mx-5 mt-16 bg-ink/90 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
+    <div class="sticky top-0 z-10 -mx-5 mt-16 bg-ink/90 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 sm:py-4">
       <label class="relative mb-3 block">
         <span class="sr-only">Search the diary</span>
         <svg aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -107,13 +107,13 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
           class="w-full rounded-full border border-edge bg-reel py-2.5 pl-10 pr-4 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none"
         />
       </label>
-      <div class="flex flex-wrap gap-2" role="toolbar" aria-label="Filter the diary">
+      <div class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="toolbar" aria-label="Filter the diary">
         {filters.map((f, i) => (
           <button
             type="button"
             data-filter={f.id}
             aria-pressed={i === 0 ? 'true' : 'false'}
-            class="filter rounded-full border border-edge px-3.5 py-1.5 text-[13px] text-dim transition hover:border-gold hover:text-screen aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-ink"
+            class="filter shrink-0 whitespace-nowrap rounded-full border border-edge px-3.5 py-2 text-[13px] text-dim transition hover:border-gold hover:text-screen aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-ink"
           >
             {f.label}
           </button>
@@ -121,9 +121,12 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
         <button
           type="button"
           id="pick"
-          class="ml-auto rounded-full border border-dashed border-edge px-3.5 py-1.5 text-[13px] text-dim transition hover:border-gold hover:text-screen"
+          aria-label="Can't decide? Pick a random film"
+          title="Pick a random film"
+          class="ml-auto inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-edge px-3.5 py-2 text-[13px] text-dim transition hover:border-gold hover:text-screen"
         >
-          Can't decide? Pick one
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" /><circle cx="8.5" cy="8.5" r="1" fill="currentColor" /><circle cx="15.5" cy="15.5" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>
+          <span class="hidden sm:inline">Can't decide? Pick one</span>
         </button>
       </div>
     </div>
@@ -224,6 +227,13 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     choice.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => choice.classList.remove('picked'), 4000);
   });
+
+  // Arriving from the site search (?q=Title) shows that film straight away.
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) {
+    search.value = q;
+    search.dispatchEvent(new Event('input'));
+  }
 
   // Press "/" anywhere to jump to the search box.
   document.addEventListener('keydown', (e) => {

@@ -1,0 +1,102 @@
+---
+// www.ozodjonov.com/guestbook: "Sign the call sheet". Visitors leave a line; it shows here once
+// approved at /guestbook/admin. Entries load from /api/guestbook, so the page itself stays static.
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Guestbook" description="Sign the call sheet: leave a line for Muhammadjon.">
+  <div class="mx-auto max-w-3xl px-5 sm:px-8">
+    <header class="mb-10 mt-12">
+      <p class="label mb-3">Ext. The studio gate — Night</p>
+      <h1 class="text-3xl font-bold uppercase leading-tight text-screen sm:text-4xl">Sign the call sheet</h1>
+      <p class="mt-3 text-dim">Passing through? Leave a line. Every name here was part of the crew, even for one scene.</p>
+    </header>
+
+    <form id="gb-form" class="relative rounded-lg border border-line bg-reel p-5 sm:p-6" novalidate>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="label mb-2 block">Your name</span>
+          <input name="name" required maxlength="40" autocomplete="name" class="w-full rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none" />
+        </label>
+        <label class="block">
+          <span class="label mb-2 block">Where from <span class="normal-case tracking-normal">(optional)</span></span>
+          <input name="place" maxlength="40" placeholder="e.g. Tashkent" class="w-full rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none" />
+        </label>
+      </div>
+      <label class="mt-4 block">
+        <span class="label mb-2 block">Your line</span>
+        <textarea name="message" required maxlength="280" rows="3" class="w-full resize-y rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none"></textarea>
+      </label>
+      <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        <button type="submit" class="rounded-full bg-gold px-6 py-2.5 text-[15px] font-medium text-ink transition hover:brightness-110 disabled:opacity-60">Sign</button>
+        <p id="gb-status" role="status" aria-live="polite" class="text-sm text-dim"></p>
+      </div>
+    </form>
+
+    <section aria-labelledby="crew" class="mt-14">
+      <h2 id="crew" class="label mb-4">The crew so far</h2>
+      <ol id="gb-list" class="text-[15px]"></ol>
+      <p id="gb-empty" class="border-t border-line py-6 text-dim">— Loading the call sheet…</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Entry = { name: string; place: string; message: string; at: number };
+  const list = document.getElementById('gb-list')!;
+  const empty = document.getElementById('gb-empty')!;
+  const form = document.getElementById('gb-form') as HTMLFormElement;
+  const status = document.getElementById('gb-status')!;
+  const when = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  async function load() {
+    try {
+      const { entries } = (await (await fetch('/api/guestbook')).json()) as { entries: Entry[] };
+      list.replaceChildren(
+        ...entries.map((e) => {
+          const li = document.createElement('li');
+          li.className = 'border-t border-line py-4 last:border-b';
+          const msg = document.createElement('p');
+          msg.className = 'font-[family-name:var(--font-read)] text-[17px] text-prose';
+          msg.textContent = `“${e.message}”`;
+          const who = document.createElement('p');
+          who.className = 'label mt-1';
+          who.textContent = [e.name, e.place, when(e.at)].filter(Boolean).join(' · ');
+          li.append(msg, who);
+          return li;
+        }),
+      );
+      empty.hidden = entries.length > 0;
+      empty.textContent = '— No one has signed yet. Be the first name on the sheet.';
+    } catch {
+      empty.textContent = '— The call sheet couldn’t be loaded right now.';
+    }
+  }
+  load();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const data = Object.fromEntries(new FormData(form));
+    button.disabled = true;
+    status.textContent = 'Signing…';
+    try {
+      const res = await fetch('/api/guestbook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error ?? 'Something went wrong.');
+      form.reset();
+      status.textContent = 'Thank you! Your line will appear once I’ve read it.';
+    } catch (err) {
+      status.textContent = (err as Error).message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

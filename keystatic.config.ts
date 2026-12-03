@@ -13,6 +13,7 @@ export default config({
     navigation: {
       Writing: ['blog'],
       Movies: ['diary', 'collections', 'actors'],
+      Reading: ['books'],
       CV: ['cv'],
       Settings: ['site'],
     },
@@ -93,6 +94,58 @@ export default config({
             label: 'Films, in the order you watched them',
             itemLabel: (p) =>
               `${p.fields.title.value || 'New film'}${p.fields.rating.value ? ` · ${p.fields.rating.value}★` : ''}${p.fields.rewatch.value ? ' · rewatch' : ''}`,
+          },
+        ),
+      },
+    }),
+
+    books: collection({
+      label: 'Reading diary (by year)',
+      slugField: 'year',
+      path: 'src/content/books/*',
+      format: { data: 'json' },
+      schema: {
+        year: fields.slug({
+          name: { label: 'Year', description: 'The year you finished these, e.g. 2027.' },
+        }),
+        books: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            author: fields.text({ label: 'Author', description: 'Also helps find the right cover.' }),
+            finished: fields.date({ label: 'Date finished', defaultValue: { kind: 'today' } }),
+            rating: fields.select({
+              label: 'Rating',
+              options: [
+                { label: 'Not rated', value: '' },
+                ...['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'].map((v) => ({
+                  label: `${'★'.repeat(Math.floor(Number(v)))}${Number(v) % 1 ? '½' : ''}  (${v})`,
+                  value: v,
+                })),
+              ],
+              defaultValue: '',
+            }),
+            verdict: fields.text({ label: 'Verdict', description: 'Your opinion in one short sentence.' }),
+            reread: fields.checkbox({ label: 'Reread' }),
+            reflection: fields.relationship({
+              label: 'Reflection',
+              description: 'A blog post about this book.',
+              collection: 'blog',
+            }),
+            isbn: fields.text({
+              label: 'ISBN (optional)',
+              description: 'Only if the cover comes out wrong: the ISBN from the back of your copy.',
+            }),
+            cover: fields.image({
+              label: 'Cover (optional)',
+              description: 'Upload your own cover. Leave empty to find one automatically.',
+              directory: 'public/covers',
+              publicPath: '/covers/',
+            }),
+          }),
+          {
+            label: 'Books, in the order you finished them',
+            itemLabel: (p) =>
+              `${p.fields.title.value || 'New book'}${p.fields.author.value ? ` · ${p.fields.author.value}` : ''}`,
           },
         ),
       },

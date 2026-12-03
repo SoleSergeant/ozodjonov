@@ -23,9 +23,9 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
         <h1 class="cv-name text-3xl font-bold uppercase leading-tight text-screen sm:text-4xl">{site.fullName}</h1>
         <p class="cv-headline mt-2 text-gold">{cv.headline}<span class="text-dim"> · {cv.location}</span></p>
         <p class="cv-contact mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-dim">
-          {cv.email && <span class="whitespace-nowrap"><a href={`mailto:${cv.email}`} class="inline-block py-1 hover:text-gold">{cv.email}</a></span>}
-          {cv.phone && <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 text-faint">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1 hover:text-gold">{cv.phone}</a></span>}
-          {links.map((l) => <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 text-faint">·</span><a href={l.href} class="inline-block py-1 hover:text-gold">{l.label}</a></span>)}
+          {cv.email && <span class="whitespace-nowrap"><a href={`mailto:${cv.email}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.email}</a></span>}
+          {cv.phone && <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 text-faint">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.phone}</a></span>}
+          {links.map((l) => <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 text-faint">·</span><a href={l.href} class="inline-block py-1.5 print:py-0 hover:text-gold">{l.label}</a></span>)}
         </p>
       </div>
       <button
@@ -161,7 +161,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
     .cv-summary { margin-top: 8pt !important; font-size: 10.5pt !important; line-height: 1.4 !important; }
     .cv-section { margin-top: 11pt; padding-top: 6pt; }
     .cv-section h2 { margin-bottom: 4pt; font-size: 8pt; }
-    .cv-list > * + * { margin-top: 7pt; }
+    .cv-list > * + * { margin-top: 6pt; }
     .cv-points { margin-top: 2pt; }
     .cv-points li + li { margin-top: 1pt; }
     .cv-item { break-inside: avoid; }

@@ -16,6 +16,15 @@ Status: ✅ done on branch `claude/adoring-lovelace-qpe1w0` · ⭐ recommended n
 - ✅ **"Can't decide? Pick one"** spotlights a random poster from the ones showing.
 - ✅ **Previous and next scene** links at the end of every blog post.
 
+- ✅ **⌘K / Ctrl+K search** across posts, pages, films, actors, collections and books (header button too).
+- ✅ **Blog posts**: reading progress bar, "Scene list" table of contents (posts with 3+ headings), "If you liked this scene" related posts.
+- ✅ **Quote cards**: select text in a post → "Share as image" makes a screenplay-styled square image (shares on phones, downloads on desktop).
+- ✅ **Bookshelf** at www.ozodjonov.com/books: a reading diary edited in the admin under "Reading", covers found on Open Library automatically.
+- ✅ **Guestbook** ("Sign the call sheet") at /guestbook, with approval at /guestbook/admin (same password as /suggestions).
+- ✅ **Fonts served from the site** (no Google Fonts), **fade-to-black page transitions**, **Vercel Web Analytics** (turn on in the Vercel dashboard).
+
+Not wanted for now: newsletter, /now page, projects page, Uzbek version, /uses.
+
 ---
 
 ## Movies (movie.ozodjonov.com)

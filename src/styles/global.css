@@ -180,3 +180,32 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .poster.picked > :first-child { animation: none; }
 }
+
+/* Moving between pages: the old page fades to black, the new one fades in, like a cut in a film.
+   Browsers without view transitions simply load the page as before. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: 180ms ease-in both fade-to-black;
+}
+::view-transition-new(root) {
+  animation: 260ms ease-out both fade-from-black;
+}
+@keyframes fade-to-black {
+  to { opacity: 0; filter: brightness(0.2); }
+}
+@keyframes fade-from-black {
+  from { opacity: 0; filter: brightness(0.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* The ⌘K search box sits inside its own frame, so it needs no focus ring or browser clear button. */
+.palette input:focus-visible { outline: none; }
+.palette input::-webkit-search-cancel-button { display: none; }
+
+/* Rows that scroll sideways on phones (e.g. the diary filters) without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
