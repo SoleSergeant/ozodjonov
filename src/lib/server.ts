@@ -74,3 +74,19 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
   });
+
+/** Checks a browser's Basic-auth header against a password (any username), in constant time. */
+export function authorized(header: string | null, password: string | undefined) {
+  if (!password || !header?.startsWith('Basic ')) return false;
+  try {
+    const given = atob(header.slice(6)).split(':').slice(1).join(':');
+    // Compare without stopping at the first difference.
+    let diff = given.length ^ password.length;
+    for (let i = 0; i < Math.max(given.length, password.length); i++) {
+      diff |= (given.charCodeAt(i) || 0) ^ (password.charCodeAt(i) || 0);
+    }
+    return diff === 0;
+  } catch {
+    return false;
+  }
+}

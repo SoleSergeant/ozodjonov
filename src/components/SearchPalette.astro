@@ -1,0 +1,131 @@
+---
+// ⌘K / Ctrl+K anywhere on the site: search every post, page, film, actor and book.
+// The list (/search.json) is built with the site and only downloaded the first time it opens.
+---
+
+<dialog
+  id="palette"
+  aria-label="Search the site"
+  class="palette m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-lg border border-edge bg-ink p-0 text-screen shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+>
+  <div class="flex items-center gap-3 border-b border-line px-4">
+    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <input
+      id="palette-input"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search posts, films, books…"
+      aria-controls="palette-results"
+      class="w-full bg-transparent py-4 text-[15px] text-screen placeholder:text-faint focus:outline-none"
+    />
+    <kbd class="label shrink-0 rounded border border-line px-1.5 py-0.5 !text-[10px]">Esc</kbd>
+  </div>
+  <ul id="palette-results" role="listbox" class="max-h-[55vh] overflow-y-auto py-2"></ul>
+  <p id="palette-empty" hidden class="px-4 pb-4 pt-2 text-sm text-dim">Nothing matches. Not written, not watched, not read. Yet.</p>
+</dialog>
+
+<script>
+  type Item = { t: string; k: string; h: string; d?: string };
+
+  const dialog = document.getElementById('palette') as HTMLDialogElement;
+  const input = document.getElementById('palette-input') as HTMLInputElement;
+  const list = document.getElementById('palette-results') as HTMLUListElement;
+  const empty = document.getElementById('palette-empty') as HTMLElement;
+  let items: (Item & { f: string; ft: string })[] | null = null;
+  let shown: Item[] = [];
+  let active = 0;
+
+  // Loose matching, as in the diary: ignore case, accents and apostrophes.
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  async function load() {
+    if (items) return;
+    try {
+      const data: Item[] = await (await fetch('/search.json')).json();
+      items = data.map((i) => ({ ...i, ft: fold(i.t), f: fold(`${i.t} ${i.k} ${i.d ?? ''}`) }));
+    } catch {
+      items = [];
+    }
+  }
+
+  function render() {
+    const words = fold(input.value).split(' ').filter(Boolean);
+    const pool = items ?? [];
+    const matches = words.length
+      ? pool
+          .filter((i) => words.every((w) => i.f.includes(w)))
+          .map((i) => ({ i, score: (i.ft.startsWith(words[0]) ? 0 : 2) + (words.every((w) => i.ft.includes(w)) ? 0 : 1) }))
+          .sort((a, b) => a.score - b.score)
+          .map((m) => m.i)
+      : pool.filter((i) => i.k === 'Page' || i.k.startsWith('Scene'));
+    shown = matches.slice(0, 30);
+    active = Math.min(active, Math.max(0, shown.length - 1));
+    list.replaceChildren(
+      ...shown.map((item, n) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', String(n === active));
+        const a = document.createElement('a');
+        a.href = item.h;
+        a.className = 'flex items-baseline gap-3 px-4 py-2 aria-selected:bg-reel';
+        a.innerHTML = '<span class="min-w-0 flex-1"><span class="block truncate"></span><span class="block truncate text-[13px] text-dim"></span></span><span class="label shrink-0 !text-[10px]"></span>';
+        const [title, desc, kind] = a.querySelectorAll('span span, span.label');
+        title.textContent = item.t;
+        desc.textContent = item.d ?? '';
+        if (!item.d) desc.remove();
+        kind.textContent = item.k;
+        a.addEventListener('mousemove', () => select(n));
+        li.append(a);
+        if (n === active) li.classList.add('bg-reel');
+        return li;
+      }),
+    );
+    empty.hidden = shown.length > 0 || !words.length;
+  }
+
+  function select(n: number) {
+    if (n === active) return;
+    active = n;
+    list.querySelectorAll('li').forEach((li, i) => {
+      li.setAttribute('aria-selected', String(i === active));
+      li.classList.toggle('bg-reel', i === active);
+    });
+    list.children[active]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function open() {
+    if (dialog.open) return;
+    input.value = '';
+    active = 0;
+    dialog.showModal();
+    input.focus();
+    await load();
+    render();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      dialog.open ? dialog.close() : open();
+    }
+  });
+  document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', open));
+  input.addEventListener('input', () => {
+    active = 0;
+    render();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      select((active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % Math.max(1, shown.length));
+    } else if (e.key === 'Enter' && shown[active]) {
+      e.preventDefault();
+      location.href = shown[active].h;
+    }
+  });
+  // Clicking the dimmed background closes it.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>

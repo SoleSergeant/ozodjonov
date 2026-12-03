@@ -6,6 +6,7 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import Headshot from '../components/Headshot.astro';
 import { site } from '../data/site.js';
 import { allEntries } from '../data/movies.js';
+import { allBooks } from '../data/books.js';
 import { getPosts } from '../lib/posts';
 import { formatDate, runtime } from '../lib/films.js';
 import { url } from '../lib/urls.js';
@@ -16,6 +17,7 @@ const cuts = [
   { label: 'The film diary', note: `${allEntries.length} titles`, href: url('movie') },
   { label: 'All scenes', note: 'the blog', href: url('blog') },
   { label: 'The CV', note: 'the résumé', href: url('cv') },
+  { label: 'The bookshelf', note: allBooks.length ? `${allBooks.length} books` : 'reading', href: url('main', '/books') },
 ];
 ---
 
@@ -88,7 +90,9 @@ const cuts = [
             >{link.handle ?? link.label}</a>
           </li>
         ))}
+        <li class="ml-auto"><a href={url('main', '/guestbook')} class="inline-block py-1 text-gold hover:underline">Sign the guestbook →</a></li>
       </ul>
+      <p class="mt-2 hidden text-[12px] text-faint sm:block">Press <kbd class="rounded border border-line px-1">⌘K</kbd> / <kbd class="rounded border border-line px-1">Ctrl K</kbd> to search everything.</p>
     </footer>
   </div>
 </Base>

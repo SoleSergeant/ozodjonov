@@ -19,6 +19,8 @@ export const GET: APIRoute = async () => {
     ...collections.map((c) => ({ path: `/collections/${c.slug}` })),
     ...leadingMen.map((a) => ({ path: `/movies/actors/${a.slug}` })),
     { path: '/cv' },
+    { path: '/books' },
+    { path: '/guestbook' },
   ];
   const body = pages
     .map(({ path, lastmod }) =>
