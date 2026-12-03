@@ -23,7 +23,18 @@ const cuts = [
 
 <Base bare>
   <div class="relative mx-auto flex min-h-svh max-w-5xl flex-col justify-center px-5 py-16 sm:px-8 lg:py-6">
-    <ThemeToggle class="absolute right-5 top-5 sm:right-8" />
+    <div class="absolute right-5 top-5 flex gap-2 sm:right-8">
+      <button
+        type="button"
+        data-open-search
+        aria-label="Search the site"
+        title="Search (Ctrl+K)"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-dim transition hover:border-gold hover:text-gold"
+      >
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
+      <ThemeToggle />
+    </div>
 
     <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
       <div class="flex flex-col">
@@ -34,8 +45,6 @@ const cuts = [
           <p class="mt-1 text-lg text-screen">{site.fullName}</p>
         </header>
 
-        {/* On phones the headshot comes right after the title page; on desktop it's in the right column. */}
-        <Headshot class="mt-12 lg:hidden" />
 
         <div class="mt-10 space-y-4 leading-relaxed lg:mt-6 lg:space-y-3">
           <p class="text-screen">FADE IN:</p>
@@ -53,12 +62,15 @@ const cuts = [
 
         <nav aria-label="Sections" class="mt-8 space-y-1 text-right lg:mt-4 lg:space-y-0">
           {cuts.map((c) => (
-            <a href={c.href} class="group block py-1 text-screen">
+            <a href={c.href} class="group block py-1.5 text-screen lg:py-1">
               CUT TO: <span class="uppercase underline decoration-line underline-offset-4 group-hover:text-gold group-hover:decoration-gold">{c.label}</span>
               <span class="text-faint"> ({c.note})</span>
             </a>
           ))}
         </nav>
+
+        {/* On phones the headshot comes after the scene and its cuts, so the way into the site is on the first screen; on desktop it's in the right column. */}
+        <Headshot class="mt-12 lg:hidden" />
       </div>
 
       <div class="flex flex-col items-center justify-center gap-10 lg:items-stretch">
@@ -86,11 +98,11 @@ const cuts = [
               href={link.href}
               target={link.href.startsWith('http') ? '_blank' : undefined}
               rel={link.href.startsWith('http') ? 'noopener' : undefined}
-              class="inline-block py-1 hover:text-gold"
+              class="inline-block py-2 hover:text-gold lg:py-1"
             >{link.handle ?? link.label}</a>
           </li>
         ))}
-        <li class="ml-auto"><a href={url('main', '/guestbook')} class="inline-block py-1 text-gold hover:underline">Sign the guestbook →</a></li>
+        <li class="ml-auto"><a href={url('main', '/guestbook')} class="inline-block py-2 text-gold hover:underline lg:py-1">Sign the guestbook →</a></li>
       </ul>
       <p class="mt-2 hidden text-[12px] text-faint sm:block">Press <kbd class="rounded border border-line px-1">⌘K</kbd> / <kbd class="rounded border border-line px-1">Ctrl K</kbd> to search everything.</p>
     </footer>

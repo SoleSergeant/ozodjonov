@@ -66,10 +66,10 @@ const related = bags
     {showToc && (
       <nav aria-label="Scene list" class="mb-10 border-y border-line py-4">
         <p class="label mb-2">Scene list</p>
-        <ol class="space-y-1 text-[15px]">
+        <ol class="text-[15px]">
           {toc.map((h, i) => (
             <li class:list={[h.depth === 3 && 'pl-5']}>
-              <a href={`#${h.slug}`} class="text-dim hover:text-gold">{h.depth === 2 ? `${i + 1}. ` : '— '}{h.text}</a>
+              <a href={`#${h.slug}`} class="inline-block py-1.5 text-dim hover:text-gold">{h.depth === 2 ? `${i + 1}. ` : '— '}{h.text}</a>
             </li>
           ))}
         </ol>
@@ -94,7 +94,7 @@ const related = bags
       <p class="text-right text-screen">FADE OUT.</p>
       <div class="mt-10 flex flex-wrap items-center justify-center gap-6">
         <LikeButton slug={post.id} size="lg" />
-        <a href={`${url('main')}#contact`} class="text-gold hover:underline">What do you think?</a>
+        <a href={`${url('main')}#contact`} class="inline-block py-2 text-gold hover:underline">What do you think?</a>
       </div>
     </div>
 

@@ -46,7 +46,7 @@ const stars = (r?: number) => (r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' :
                 <figure class="group">
                   <div
                     class="relative aspect-[2/3] overflow-hidden rounded-[4px] ring-1 ring-line transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60"
-                    style={b.cover ? undefined : `background:${cardColor(b.title)}`}
+                    style={`background:${cardColor(b.title)}`}
                   >
                     {b.cover ? (
                       <img src={b.cover} alt={`${b.title} cover`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
