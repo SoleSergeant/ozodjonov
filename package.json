@@ -5,17 +5,21 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "node --env-file-if-exists=.env scripts/fetch-posters.mjs --optional && astro build && node scripts/subdomain-routes.mjs",
+    "build": "node --env-file-if-exists=.env scripts/fetch-posters.mjs --optional && node scripts/fetch-covers.mjs && astro build && node scripts/subdomain-routes.mjs",
     "preview": "astro preview",
-    "posters": "node --env-file-if-exists=.env scripts/fetch-posters.mjs"
+    "posters": "node --env-file-if-exists=.env scripts/fetch-posters.mjs",
+    "covers": "node scripts/fetch-covers.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.0",
     "@astrojs/vercel": "^11.0.11",
+    "@fontsource/courier-prime": "^5.3.0",
+    "@fontsource/newsreader": "^5.3.0",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.9",
     "@tabler/icons": "^3.48.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^7.3.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

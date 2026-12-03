@@ -225,6 +225,13 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     setTimeout(() => choice.classList.remove('picked'), 4000);
   });
 
+  // Arriving from the site search (?q=Title) shows that film straight away.
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) {
+    search.value = q;
+    search.dispatchEvent(new Event('input'));
+  }
+
   // Press "/" anywhere to jump to the search box.
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== search) {

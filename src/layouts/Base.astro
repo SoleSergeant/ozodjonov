@@ -1,5 +1,13 @@
 ---
+// Fonts are served from this site (no request to Google): the screenplay face and the reading serif.
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/courier-prime/400-italic.css';
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/400-italic.css';
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import SearchPalette from '../components/SearchPalette.astro';
 import { site } from '../data/site.js';
 import { url, publicUrl, hosts } from '../lib/urls.js';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -86,12 +94,8 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${site.fullName} · blog`} href={`${hosts.blog}/rss.xml`} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap"
-      rel="stylesheet"
-    />
+    {/* Page views, privacy-friendly and cookie-free (turn on in Vercel → Analytics). */}
+    <Analytics />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
@@ -108,7 +112,17 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
           <a href={section.href} class="font-mono text-sm tracking-wide text-dim transition hover:text-screen">{section.label}</a>
         </>
       )}
-      <ThemeToggle class="ml-auto" />
+      <button
+        type="button"
+        data-open-search
+        aria-label="Search the site"
+        title="Search (Ctrl+K)"
+        class="ml-auto inline-flex h-9 items-center gap-2 rounded-full border border-line px-3 text-dim transition hover:border-gold hover:text-gold print:hidden"
+      >
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <kbd class="hidden font-mono text-[11px] sm:inline">⌘K</kbd>
+      </button>
+      <ThemeToggle />
     </header>
     )}
     {!bare && cuts.length > 0 && (
@@ -132,9 +146,14 @@ const cuts = section?.label === 'blog' ? [{ label: 'Home', href: url('main') }, 
         <p class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-dim">
           {site.links.map((l) => <a href={l.href} class="inline-block py-1 hover:text-gold">{l.label}</a>)}
         </p>
+        <p class="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-dim">
+          <a href={url('main', '/books')} class="inline-block py-1 hover:text-gold">Bookshelf</a>
+          <a href={url('main', '/guestbook')} class="inline-block py-1 hover:text-gold">Guestbook</a>
+        </p>
         <p class="label mt-8">© {new Date().getFullYear()} {site.fullName}</p>
       </div>
     </footer>
     )}
+    <SearchPalette />
   </body>
 </html>

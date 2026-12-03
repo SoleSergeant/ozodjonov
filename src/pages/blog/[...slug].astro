@@ -15,10 +15,44 @@ export async function getStaticPaths() {
 }
 
 const { post, scene, next, previous } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+// "Scene list": a table of contents for longer posts (three or more headings).
+const toc = headings.filter((h) => h.depth <= 3);
+const showToc = toc.length >= 3;
+
+// Related scenes: the posts that share the most distinctive words with this one
+// (other than the ones already linked as previous and next).
+const words = (text: string) =>
+  new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z\s']/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 4),
+  );
+const all = await getPosts();
+const mine = words(`${post.data.title} ${post.data.title} ${post.body ?? ''}`);
+const docFreq = new Map<string, number>();
+const bags = all.map((p) => ({ p, w: words(`${p.data.title} ${p.data.title} ${p.body ?? ''}`) }));
+for (const { w } of bags) for (const x of w) docFreq.set(x, (docFreq.get(x) ?? 0) + 1);
+const related = bags
+  .filter(({ p }) => p.id !== post.id && p.id !== next?.id && p.id !== previous?.id)
+  .map(({ p, w }) => ({
+    p,
+    score: [...w].filter((x) => mine.has(x)).reduce((n, x) => n + Math.log(all.length / docFreq.get(x)!), 0),
+  }))
+  .filter((r) => r.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 2)
+  .map((r) => ({ post: r.p, scene: all.length - all.indexOf(r.p) }));
 ---
 
 <Base title={post.data.title} description={excerpt(post)} type="article">
+  <!-- Reading progress: a thin strip of film along the top of the page. -->
+  <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-[3px] print:hidden">
+    <div id="progress" class="h-full origin-left scale-x-0 bg-gold"></div>
+  </div>
   <article class="mx-auto max-w-[40rem] px-5 sm:px-8">
     <header class="mb-12 mt-14">
       <p class="label mb-4">
@@ -29,9 +63,32 @@ const { Content } = await render(post);
       {post.data.description && <p class="mt-4 font-[family-name:var(--font-read)] text-xl italic text-dim">{post.data.description}</p>}
     </header>
 
-    <div class="prose-film">
+    {showToc && (
+      <nav aria-label="Scene list" class="mb-10 border-y border-line py-4">
+        <p class="label mb-2">Scene list</p>
+        <ol class="space-y-1 text-[15px]">
+          {toc.map((h, i) => (
+            <li class:list={[h.depth === 3 && 'pl-5']}>
+              <a href={`#${h.slug}`} class="text-dim hover:text-gold">{h.depth === 2 ? `${i + 1}. ` : '— '}{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <div class="prose-film" id="post-body" data-title={post.data.title}>
       <Content />
     </div>
+
+    <!-- Appears over selected text: turns a quote into an image to share. -->
+    <button
+      type="button"
+      id="quote-btn"
+      hidden
+      class="absolute z-30 -translate-x-1/2 rounded-full bg-screen px-3.5 py-1.5 text-[13px] text-ink shadow-lg transition hover:bg-gold print:hidden"
+    >
+      Share as image
+    </button>
 
     <div class="mt-16 border-t border-line pt-8">
       <p class="text-right text-screen">FADE OUT.</p>
@@ -40,6 +97,22 @@ const { Content } = await render(post);
         <a href={`${url('main')}#contact`} class="text-gold hover:underline">What do you think?</a>
       </div>
     </div>
+
+    {related.length > 0 && (
+      <section aria-labelledby="related" class="mt-12 border-t border-line pt-6">
+        <h2 id="related" class="label mb-3">If you liked this scene</h2>
+        <ul class="space-y-3">
+          {related.map((r) => (
+            <li>
+              <a href={url('blog', `/${r.post.id}`)} class="group block">
+                <span class="font-bold uppercase text-screen group-hover:text-gold">Scene {r.scene}. {r.post.data.title}</span>
+                {r.post.data.description && <span class="mt-0.5 block font-[family-name:var(--font-read)] text-dim">{r.post.data.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     {(next || previous) && (
       <nav aria-label="More scenes" class="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
@@ -59,3 +132,125 @@ const { Content } = await render(post);
     )}
   </article>
 </Base>
+
+<script>
+  // Reading progress bar.
+  const bar = document.getElementById('progress')!;
+  const body = document.getElementById('post-body')!;
+  const update = () => {
+    const rect = body.getBoundingClientRect();
+    const total = rect.height - innerHeight * 0.6;
+    const done = Math.min(1, Math.max(0, -rect.top / Math.max(1, total)));
+    bar.style.transform = `scaleX(${done})`;
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  // Quote cards: select a sentence in the post, get it as a screenplay-page image to share.
+  const btn = document.getElementById('quote-btn') as HTMLButtonElement;
+  let quote = '';
+  const selectedQuote = () => {
+    const sel = getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+    const range = sel.getRangeAt(0);
+    if (!body.contains(range.commonAncestorContainer)) return null;
+    const text = sel.toString().replace(/\s+/g, ' ').trim();
+    return text.length >= 8 && text.length <= 320 ? { text, rect: range.getBoundingClientRect() } : null;
+  };
+  const place = () => {
+    const q = selectedQuote();
+    if (!q) return void (btn.hidden = true);
+    quote = q.text;
+    btn.hidden = false;
+    btn.style.left = `${q.rect.left + q.rect.width / 2 + scrollX}px`;
+    btn.style.top = `${q.rect.top + scrollY - 44}px`;
+  };
+  document.addEventListener('mouseup', () => setTimeout(place));
+  document.addEventListener('keyup', () => setTimeout(place));
+  document.addEventListener('selectionchange', () => {
+    if (!selectedQuote()) btn.hidden = true;
+  });
+  // Touch: wait until the selection handles stop moving.
+  let touchTimer = 0;
+  document.addEventListener('selectionchange', () => {
+    clearTimeout(touchTimer);
+    touchTimer = window.setTimeout(place, 600);
+  });
+
+  function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
+    const lines: string[] = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > width && line) {
+        lines.push(line);
+        line = word;
+      } else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  async function card(text: string) {
+    const S = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = S;
+    const ctx = canvas.getContext('2d')!;
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue('--color-ink').trim() || '#f7f5ef';
+    const screen = css.getPropertyValue('--color-screen').trim() || '#161513';
+    const dim = css.getPropertyValue('--color-dim').trim() || '#4e4a43';
+    const accent = css.getPropertyValue('--color-gold').trim() || '#a3261b';
+    await Promise.all([
+      document.fonts.load('400 40px "Courier Prime"'),
+      document.fonts.load('700 40px "Courier Prime"'),
+      document.fonts.load('italic 400 40px "Newsreader"'),
+    ]);
+    ctx.fillStyle = ink;
+    ctx.fillRect(0, 0, S, S);
+    const pad = 110;
+    ctx.fillStyle = dim;
+    ctx.font = '400 30px "Courier Prime"';
+    ctx.fillText('INT. A PAGE FROM THE SCREENPLAY', pad, pad + 10);
+    // The quote, as large as it can be while fitting.
+    let size = 64;
+    let lines: string[] = [];
+    for (; size >= 34; size -= 4) {
+      ctx.font = `italic 400 ${size}px "Newsreader"`;
+      lines = wrap(ctx, `“${text}”`, S - pad * 2);
+      if (lines.length * size * 1.35 <= S - pad * 2 - 260) break;
+    }
+    ctx.fillStyle = screen;
+    const top = (S - lines.length * size * 1.35) / 2;
+    lines.forEach((l, i) => ctx.fillText(l, pad, top + (i + 0.8) * size * 1.35));
+    ctx.fillStyle = accent;
+    ctx.fillRect(pad, S - pad - 92, 60, 4);
+    ctx.fillStyle = screen;
+    ctx.font = '700 30px "Courier Prime"';
+    ctx.fillText((body.dataset.title ?? '').toUpperCase().slice(0, 48), pad, S - pad - 40);
+    ctx.fillStyle = dim;
+    ctx.font = '400 28px "Courier Prime"';
+    ctx.fillText(location.hostname.replace(/^www\./, '') + location.pathname.replace(/\/$/, ''), pad, S - pad);
+    return new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), 'image/png'));
+  }
+
+  btn.addEventListener('mousedown', (e) => e.preventDefault()); // keep the selection
+  btn.addEventListener('click', async () => {
+    const blob = await card(quote);
+    const file = new File([blob], 'quote.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: location.href });
+        return;
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'quote.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+</script>

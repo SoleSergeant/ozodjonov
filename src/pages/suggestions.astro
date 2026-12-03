@@ -2,7 +2,7 @@
 // Private list of film suggestions from visitors. Protected by a password set in
 // Vercel as SUGGESTIONS_PASSWORD (the browser asks for it; any username works).
 import Base from '../layouts/Base.astro';
-import { env, redisEnabled } from '../lib/server';
+import { authorized, env, redisEnabled } from '../lib/server';
 import { deleteSuggestion, listSuggestions, type Suggestion } from '../lib/suggestions';
 
 export const prerender = false;
@@ -17,22 +17,7 @@ if (/^(blog|movie|cv)\./.test(Astro.url.hostname)) {
 
 const password = env('SUGGESTIONS_PASSWORD');
 
-function authorized(header: string | null) {
-  if (!password || !header?.startsWith('Basic ')) return false;
-  try {
-    const given = atob(header.slice(6)).split(':').slice(1).join(':');
-    // Compare without stopping at the first difference.
-    let diff = given.length ^ password.length;
-    for (let i = 0; i < Math.max(given.length, password.length); i++) {
-      diff |= (given.charCodeAt(i) || 0) ^ (password.charCodeAt(i) || 0);
-    }
-    return diff === 0;
-  } catch {
-    return false;
-  }
-}
-
-const ok = authorized(Astro.request.headers.get('authorization'));
+const ok = authorized(Astro.request.headers.get('authorization'), password);
 if (password && !ok) {
   return new Response('Password required.', {
     status: 401,
