@@ -120,7 +120,14 @@ export default config({
         name: fields.slug({ name: { label: 'Name' } }),
         note: fields.text({ label: 'Why they matter to you', multiline: true }),
         films: fields.array(fields.text({ label: 'Film title', description: 'Must match the title in the diary exactly.' }), {
-          label: 'Films',
+          label: 'Extra films (optional)',
+          description:
+            'Films are found automatically from each diary entry’s cast, so new ones appear on their own. Add a title here only if it’s missing.',
+          itemLabel: (p) => p.value,
+        }),
+        exclude: fields.array(fields.text({ label: 'Film title' }), {
+          label: 'Not in (optional)',
+          description: 'Titles that were matched by mistake, e.g. a cameo you don’t want counted.',
           itemLabel: (p) => p.value,
         }),
       },

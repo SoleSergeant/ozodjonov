@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import Poster from '../../../components/Poster.astro';
 import ActorPhoto from '../../../components/ActorPhoto.astro';
 import { actors } from '../../../data/people.js';
-import { findFilms } from '../../../lib/films.js';
+import { actorFilms } from '../../../lib/films.js';
 import { url } from '../../../lib/urls.js';
 
 export function getStaticPaths() {
@@ -11,7 +11,7 @@ export function getStaticPaths() {
 }
 
 const { actor } = Astro.props;
-const films = findFilms(actor.films, `actor "${actor.slug}"`);
+const films = actorFilms(actor);
 ---
 
 <Base title={actor.name} description={`Every ${actor.name} film in my diary.`}>

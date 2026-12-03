@@ -1,11 +1,15 @@
-// Looks up a poster for every diary entry on TMDB and saves the paths to
-// src/data/posters.json. Runs before every build; run `npm run posters` by hand too.
+// Looks up a poster and the top-billed cast for every diary entry on TMDB and saves them to
+// src/data/posters.json and src/data/credits.json. Runs before every build; run `npm run posters` by hand too.
+// The cast list is what keeps "The leading men" up to date: every film added to the diary is
+// checked against each actor automatically.
 // Needs TMDB_API_KEY or TMDB_TOKEN in .env locally, or in Vercel's environment variables.
 // With --optional (used by the build), a missing key or TMDB outage never fails the build.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fromDiaryFile, posterKey } from '../src/data/poster-key.js';
 
 const OUT = new URL('../src/data/posters.json', import.meta.url);
+const CREDITS = new URL('../src/data/credits.json', import.meta.url);
+const CAST_SIZE = 15; // top-billed names kept per title
 const DIARY = new URL('../src/content/diary/', import.meta.url);
 const optional = process.argv.includes('--optional');
 const { TMDB_API_KEY, TMDB_TOKEN } = process.env;
@@ -26,19 +30,28 @@ const pending = [...new Map(films.map((f) => [posterKey(f), f])).values()].filte
   (f) => !f.poster && !(posterKey(f) in posters),
 );
 
-async function search(film) {
+const tmdb = async (path, params = new URLSearchParams()) => {
+  if (TMDB_API_KEY) params.set('api_key', TMDB_API_KEY);
+  const res = await fetch(`https://api.themoviedb.org/3${path}?${params}`, {
+    headers: TMDB_TOKEN ? { Authorization: `Bearer ${TMDB_TOKEN}` } : {},
+  });
+  if (!res.ok) throw new Error(`TMDB ${res.status} for ${path}`);
+  return res.json();
+};
+
+// The best TMDB match for a diary entry (or undefined).
+async function find(film) {
   const kind = film.tv ? 'tv' : 'movie';
   const params = new URLSearchParams({ query: film.q ?? film.title.replace(/\s*\(.*\)$/, '') });
   if (film.ry) params.set(kind === 'tv' ? 'first_air_date_year' : 'year', String(film.ry));
-  if (TMDB_API_KEY) params.set('api_key', TMDB_API_KEY);
-
-  const res = await fetch(`https://api.themoviedb.org/3/search/${kind}?${params}`, {
-    headers: TMDB_TOKEN ? { Authorization: `Bearer ${TMDB_TOKEN}` } : {},
-  });
-  if (!res.ok) throw new Error(`TMDB ${res.status} for "${film.title}"`);
-  const { results } = await res.json();
+  const { results } = await tmdb(`/search/${kind}`, params);
   // Uzbek titles often match foreign films with similar names, so only accept Uzbek-language results.
-  return results.find((r) => r.poster_path && (!film.uz || r.original_language === 'uz'))?.poster_path ?? null;
+  const ok = results.filter((r) => !film.uz || r.original_language === 'uz');
+  return ok.find((r) => r.poster_path) ?? ok[0];
+}
+
+async function search(film) {
+  return (await find(film))?.poster_path ?? null;
 }
 
 let found = 0;
@@ -86,6 +99,31 @@ try {
 }
 
 await writeFile(OUT, JSON.stringify(posters, null, 2) + '\n');
+
+// Cast lists, keyed like posters. Films TMDB can't find are saved with an empty cast so they
+// aren't looked up again on every build (fixing the "Poster search" field gives a new key).
+const credits = JSON.parse(await readFile(CREDITS, 'utf8').catch(() => '{}'));
+const needCast = [...new Map(films.map((f) => [posterKey(f), f])).values()].filter((f) => !(posterKey(f) in credits));
+let cast = 0;
+async function lookUpCast(film) {
+  const match = await find(film);
+  let names = [];
+  if (match) {
+    const data = await tmdb(film.tv ? `/tv/${match.id}/aggregate_credits` : `/movie/${match.id}/credits`);
+    names = [...data.cast].sort((a, b) => a.order - b.order).slice(0, CAST_SIZE).map((c) => c.name);
+  }
+  credits[posterKey(film)] = names;
+  cast++;
+}
+try {
+  // A few at a time: a fresh build (no credits.json yet) has a couple of hundred titles to look up.
+  for (let i = 0; i < needCast.length; i += 8) await Promise.all(needCast.slice(i, i + 8).map(lookUpCast));
+} catch (err) {
+  console.warn(`[posters] Cast lookup stopped early: ${err.message}`);
+  if (!optional) process.exitCode = 1;
+}
+await writeFile(CREDITS, JSON.stringify(credits, null, 2) + '\n');
+console.log(`[posters] Looked up the cast of ${cast} new titles (${Object.keys(credits).length} total).`);
 console.log(`[posters] Found ${found} new posters (${Object.keys(posters).length} total).`);
 if (missing.length) {
   console.log(`[posters] No poster for ${missing.length} titles (they'll use a title card):\n  ${missing.join('\n  ')}`);
