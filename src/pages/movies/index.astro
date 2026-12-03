@@ -5,8 +5,7 @@ import ActorPhoto from '../../components/ActorPhoto.astro';
 import MovieTabs from '../../components/MovieTabs.astro';
 import { url } from '../../lib/urls.js';
 import { diary, years, allEntries } from '../../data/movies.js';
-import { actors } from '../../data/people.js';
-import { actorFilms, castOf, frequentFaces, uniqueFilms } from '../../lib/films.js';
+import { castOf, leadingMen, uniqueFilms } from '../../lib/films.js';
 import LifeInDays from '../../components/LifeInDays.astro';
 
 const stats = [
@@ -19,24 +18,16 @@ const stats = [
 const filters = [
   { id: 'all', label: 'All' },
   ...years.map((y) => ({ id: String(y), label: String(y) })),
+  ...(allEntries.some((f) => f.rating && f.rating >= 4) ? [{ id: 'top', label: '★ Top rated' }] : []),
   { id: 'rw', label: 'Rewatches' },
   { id: 'uz', label: 'Uzbek cinema' },
   { id: 'tv', label: 'Series' },
 ];
 
-// Each actor's films are worked out from the diary on every build, so the counts below
-// (and the actor pages) update by themselves when a film is added. Most-watched first.
-const leadingMen = actors
-  .map((a) => ({ ...a, titles: actorFilms(a) }))
-  .sort((a, b) => b.titles.length - a.titles.length || a.name.localeCompare(b.name));
-
 // Actor names per title, so searching "pacino" (or anyone in the cast) finds their films.
 const castByTitle = new Map();
 for (const f of uniqueFilms) castByTitle.set(f.title, castOf(f).join(' '));
 for (const a of leadingMen) for (const f of a.titles) castByTitle.set(f.title, `${castByTitle.get(f.title) ?? ''} ${a.name}`.trim());
-
-// Who else keeps showing up (from the cast lists; hidden until the build has them).
-const faces = frequentFaces(actors.map((a) => a.name));
 
 // Titles by the decade they came out, for the chart that doubles as a filter.
 const decadeCounts = new Map();
@@ -68,7 +59,7 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     </div>
 
     <section class="mt-16">
-      <p class="label mb-5">The leading men</p>
+      <p class="label mb-5">The leading men · the faces I see most</p>
       <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
         {leadingMen.map((a) => (
           <a href={url('movie', `/actors/${a.slug}`)} class="group text-center">
@@ -78,18 +69,6 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
           </a>
         ))}
       </div>
-      {faces.length > 0 && (
-        <div class="mt-10">
-          <p class="label mb-3">Frequent faces</p>
-          <div class="flex flex-wrap gap-2">
-            {faces.map((f) => (
-              <button type="button" data-search={f.name} class="rounded-full border border-edge px-3.5 py-1.5 text-[13px] text-dim transition hover:border-gold hover:text-screen">
-                {f.name} <span class="text-faint">· {f.count}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
 
     {decades.length > 1 && (
@@ -230,16 +209,6 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     const q = search.value.trim();
     suggestLink.href = q ? `${suggestBase}?title=${encodeURIComponent(q)}` : suggestBase;
   });
-  // A frequent face fills the search with their name.
-  document.querySelectorAll<HTMLButtonElement>('[data-search]').forEach((b) =>
-    b.addEventListener('click', () => {
-      search.value = b.dataset.search!;
-      filter = 'all';
-      apply();
-      search.dispatchEvent(new Event('input'));
-      search.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }),
-  );
   // Clicking a decade bar from above the diary jumps down to the results.
   document.querySelectorAll<HTMLButtonElement>('button.filter[data-filter^="d"]').forEach((b) =>
     b.addEventListener('click', () => search.scrollIntoView({ behavior: 'smooth', block: 'start' })),

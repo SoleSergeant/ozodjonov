@@ -54,6 +54,22 @@ export default config({
               defaultValue: { kind: 'today' },
             }),
             released: fields.integer({ label: 'Release year', description: 'Helps find the right poster.' }),
+            rating: fields.select({
+              label: 'Rating',
+              description: 'Out of five. Leave as "Not rated" to show no stars.',
+              options: [
+                { label: 'Not rated', value: '' },
+                ...['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'].map((v) => ({
+                  label: `${'★'.repeat(Math.floor(Number(v)))}${Number(v) % 1 ? '½' : ''}  (${v})`,
+                  value: v,
+                })),
+              ],
+              defaultValue: '',
+            }),
+            verdict: fields.text({
+              label: 'Verdict',
+              description: 'Your opinion in one short sentence, shown under the poster.',
+            }),
             rewatch: fields.checkbox({ label: 'Rewatch' }),
             uzbek: fields.checkbox({ label: 'Uzbek cinema' }),
             series: fields.checkbox({ label: 'Series' }),
@@ -76,7 +92,7 @@ export default config({
           {
             label: 'Films, in the order you watched them',
             itemLabel: (p) =>
-              `${p.fields.title.value || 'New film'}${p.fields.rewatch.value ? ' · rewatch' : ''}`,
+              `${p.fields.title.value || 'New film'}${p.fields.rating.value ? ` · ${p.fields.rating.value}★` : ''}${p.fields.rewatch.value ? ' · rewatch' : ''}`,
           },
         ),
       },
@@ -112,13 +128,22 @@ export default config({
     }),
 
     actors: collection({
-      label: 'Leading men',
+      label: 'Actor notes',
       slugField: 'name',
       path: 'src/content/actors/*',
       format: { data: 'json' },
       schema: {
         name: fields.slug({ name: { label: 'Name' } }),
-        note: fields.text({ label: 'Why they matter to you', multiline: true }),
+        note: fields.text({
+          label: 'Why they matter to you',
+          description:
+            'The leading men are picked automatically: the men who appear most often in your diary. Add an actor here only to give him a note or fix his films.',
+          multiline: true,
+        }),
+        hidden: fields.checkbox({
+          label: 'Never a leading man',
+          description: 'Keep this actor out of the leading men even if he appears often.',
+        }),
         films: fields.array(fields.text({ label: 'Film title', description: 'Must match the title in the diary exactly.' }), {
           label: 'Extra films (optional)',
           description:

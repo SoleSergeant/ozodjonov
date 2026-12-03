@@ -100,17 +100,23 @@ try {
 
 await writeFile(OUT, JSON.stringify(posters, null, 2) + '\n');
 
-// Cast lists, keyed like posters. Films TMDB can't find are saved with an empty cast so they
+// Cast lists, keyed like posters. Lists saved in the old format (names only) are looked up again. Films TMDB can't find are saved with an empty cast so they
 // aren't looked up again on every build (fixing the "Poster search" field gives a new key).
 const credits = JSON.parse(await readFile(CREDITS, 'utf8').catch(() => '{}'));
-const needCast = [...new Map(films.map((f) => [posterKey(f), f])).values()].filter((f) => !(posterKey(f) in credits));
+const needCast = [...new Map(films.map((f) => [posterKey(f), f])).values()].filter(
+  (f) => !(posterKey(f) in credits) || credits[posterKey(f)].some((c) => typeof c === 'string'),
+);
 let cast = 0;
 async function lookUpCast(film) {
   const match = await find(film);
   let names = [];
   if (match) {
     const data = await tmdb(film.tv ? `/tv/${match.id}/aggregate_credits` : `/movie/${match.id}/credits`);
-    names = [...data.cast].sort((a, b) => a.order - b.order).slice(0, CAST_SIZE).map((c) => c.name);
+    // n: name, g: TMDB gender (1 woman, 2 man), p: photo path. Leading men are picked from these.
+    names = [...data.cast]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, CAST_SIZE)
+      .map((c) => ({ n: c.name, g: c.gender, ...(c.profile_path ? { p: c.profile_path } : {}) }));
   }
   credits[posterKey(film)] = names;
   cast++;

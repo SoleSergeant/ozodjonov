@@ -2,6 +2,7 @@ import { allEntries, posterKey } from '../data/movies.js';
 import { collections } from '../data/collections.js';
 import posters from '../data/posters.json';
 import credits from '../data/credits.json';
+import { actors } from '../data/people.js';
 
 const IMG = 'https://image.tmdb.org/t/p/w342';
 
@@ -9,11 +10,6 @@ export const posterUrl = (film) => {
   if (film.poster) return film.poster; // uploaded in the admin
   const path = posters[posterKey(film)];
   return path ? IMG + path : null;
-};
-
-export const photoUrl = (name) => {
-  const path = posters[`person|${name}`];
-  return path ? 'https://image.tmdb.org/t/p/w185' + path : null;
 };
 
 // Fallback "title card" color for missing posters: a faint tint of the page's own card color,
@@ -54,7 +50,13 @@ export function collectionFilms(c) {
 }
 
 // Loose name match: ignores case and accents ("Penélope" = "Penelope").
-const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const slugify = (s) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// The saved top-billed cast of a diary title, as { n: name, g: gender, p: photo }
+// (empty until the build has looked it up; old saves were plain names).
+const cast = (film) => (credits[posterKey(film)] ?? []).map((c) => (typeof c === 'string' ? { n: c } : c));
+export const castOf = (film) => cast(film).map((c) => c.n);
 
 // Every diary title an actor is in, newest first. Found automatically from the TMDB cast lists
 // (src/data/credits.json, refreshed on every build), so each new diary entry shows up on its own.
@@ -68,24 +70,37 @@ export function actorFilms(actor) {
   );
 }
 
-// The saved top-billed cast of a diary title (empty until the build has looked it up).
-export const castOf = (film) => credits[posterKey(film)] ?? [];
+// Photos from the cast lists, for actors without one saved in posters.json.
+const castPhotos = new Map();
+for (const f of uniqueFilms) for (const c of cast(f)) if (c.p && !castPhotos.has(fold(c.n))) castPhotos.set(fold(c.n), c.p);
 
-// Actors who keep turning up in the diary, most titles first. Leading men are left out.
-export function frequentFaces(skip = [], limit = 8) {
-  const skipped = new Set(skip.map(fold));
-  const counts = new Map();
-  for (const f of uniqueFilms) {
-    for (const name of new Set(castOf(f))) {
-      if (!skipped.has(fold(name))) counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-  }
-  return [...counts]
-    .filter(([, n]) => n >= 2)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, limit)
-    .map(([name, count]) => ({ name, count }));
-}
+export const photoUrl = (name) => {
+  const path = posters[`person|${name}`] ?? castPhotos.get(fold(name));
+  return path ? 'https://image.tmdb.org/t/p/w185' + path : null;
+};
+
+const LEADING_MEN = 8;
+const initials = (name) => name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+
+// The leading men: the men who turn up most often in the diary, worked out on every build.
+// Notes, extra films and "Not in" titles saved for an actor in the admin are used when he's
+// in the list; "Never a leading man" keeps someone out. Before any cast lists exist (no TMDB key),
+// the actors saved in the admin are shown instead.
+export const leadingMen = (() => {
+  const saved = new Map(actors.map((a) => [fold(a.name), a]));
+  const men = new Map();
+  for (const f of uniqueFilms) for (const c of cast(f)) if (c.g === 2) men.set(fold(c.n), c.n);
+  for (const a of actors) men.set(fold(a.name), a.name);
+  return [...men]
+    .filter(([key]) => !saved.get(key)?.hidden)
+    .map(([key, name]) => {
+      const a = saved.get(key) ?? { name, slug: slugify(name), films: [], exclude: [] };
+      return { ...a, initials: initials(a.name), titles: actorFilms(a) };
+    })
+    .filter((a) => a.titles.length >= 2 || (saved.has(fold(a.name)) && Object.keys(credits).length === 0))
+    .sort((a, b) => b.titles.length - a.titles.length || a.name.localeCompare(b.name))
+    .slice(0, LEADING_MEN);
+})();
 
 export const resolvedCollections = collections.map((c) => ({ ...c, items: collectionFilms(c) }));
 

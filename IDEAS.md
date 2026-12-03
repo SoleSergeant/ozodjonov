@@ -10,7 +10,8 @@ Status: ✅ done on branch `claude/adoring-lovelace-qpe1w0` · ⭐ recommended n
 
 - ✅ **Leading men update by themselves.** The build saves the top-billed cast of every diary entry (`src/data/credits.json`, from TMDB). Actor pages and counts are worked out from it, so a new film shows up under its actors with no list to edit. Typed titles still work as extras, and a new **"Not in"** field in the admin removes wrong matches. Leading men are ordered by how many of their films you've seen.
 - ✅ **Search by any actor** in the diary, not only the leading men.
-- ✅ **Frequent faces**: actors who keep turning up beyond the leading men. Tapping one searches for them.
+- ✅ **Leading men are the most frequent faces**: the 8 men who appear most often in the diary, picked on every build. Admin "Actor notes" add a note, fix films, or keep someone out ("Never a leading man").
+- ✅ **Ratings and verdicts**: ½–5 stars and a one-sentence verdict per diary film, shown under the poster, with a "★ Top rated" filter.
 - ✅ **Decade chart** (by release year) that also works as a filter.
 - ✅ **"Can't decide? Pick one"** spotlights a random poster from the ones showing.
 - ✅ **Previous and next scene** links at the end of every blog post.
@@ -19,7 +20,7 @@ Status: ✅ done on branch `claude/adoring-lovelace-qpe1w0` · ⭐ recommended n
 
 ## Movies (movie.ozodjonov.com)
 
-1. ⭐ **Ratings and one-line verdicts.** Add an optional `rating` (½–5 stars, or a "Two thumbs / One thumb" scale) and a `verdict` field per diary entry. Show them on hover or under the poster, and add a "Highest rated" filter. This is what makes a film diary personal rather than a list.
+1. ✅ **Ratings and one-line verdicts.** Add an optional `rating` (½–5 stars, or a "Two thumbs / One thumb" scale) and a `verdict` field per diary entry. Show them on hover or under the poster, and add a "Highest rated" filter. This is what makes a film diary personal rather than a list.
 2. ⭐ **A page for every film** (`/film/<slug>`): poster, year, director, runtime, your rating, verdict, reflection, the leading men in it, which collections it's in, and every date you watched it. Turns posters into real links and gives search engines hundreds of pages.
 3. ⭐ **Director pages, like the leading men.** Save the director in `credits.json` alongside the cast and get "The directors" (Nolan, Scorsese, Fincher…) with no extra typing.
 4. ⭐ **Year in review ("Wrapped")** at `/movies/2026`: total titles, hours watched (runtime from TMDB), top actor, top director, most-watched decade, longest film, first and last film of the year. Plus a shareable OG image for each year.
@@ -76,8 +77,8 @@ Status: ✅ done on branch `claude/adoring-lovelace-qpe1w0` · ⭐ recommended n
 
 ### Suggested next three
 
-1. Ratings and verdicts (Movies 1)
-2. A page for every film, with director pages (Movies 2 + 3)
-3. Newsletter signup (Blog 1)
+1. A page for every film, with director pages (Movies 2 + 3)
+2. Newsletter signup (Blog 1)
+3. Year in review (Movies 4)
 
 Together they make the site something people come back to, not only visit once.
