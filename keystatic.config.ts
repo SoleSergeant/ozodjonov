@@ -263,6 +263,11 @@ export default config({
           }),
           { label: 'Honors', itemLabel: (p) => `${p.fields.year.value} · ${p.fields.title.value}` },
         ),
+        management: fields.array(fields.text({ label: 'Skill' }), {
+          label: 'Management skills',
+          description: 'Shown first under Skills, e.g. Stakeholder management',
+          itemLabel: (p) => p.value,
+        }),
         skills: fields.array(fields.text({ label: 'Skill' }), { label: 'Technical skills', itemLabel: (p) => p.value }),
         projects: fields.array(
           fields.object({

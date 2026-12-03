@@ -1,40 +1,28 @@
 {
-  "headline": "Project Manager · AI-Native Builder",
+  "headline": "Project Manager",
   "location": "Fergana, Uzbekistan",
   "email": "hi@ozodjonov.com",
   "phone": "",
-  "summary": "Student who ships real software with AI coding agents: 9 products built with Claude Code since March 2026, including the production platform that runs TuronMUN. Founded a hackathon series that raised $10,000+ and grew to 400+ participants.",
+  "summary": "Project manager who has delivered 10 student events for 1,400+ participants, led a 20+ person team across 4 departments and raised $12,000+ from government and NGO partners. Technical enough to build the tools a team runs on: sole developer of the platform that has registered 1,000+ TuronMUN delegates.",
   "stats": [
     {
-      "value": "9",
-      "label": "Products shipped"
+      "value": "10",
+      "label": "Events delivered"
     },
     {
       "value": "1,400+",
-      "label": "Participants led"
+      "label": "Participants"
     },
     {
       "value": "$12,000+",
       "label": "Funding raised"
     },
     {
-      "value": "10",
-      "label": "Events organized"
+      "value": "20+",
+      "label": "Team members led"
     }
   ],
   "experience": [
-    {
-      "organization": "Code Caravan",
-      "role": "Founder & Project Manager",
-      "start": "Jan 2025",
-      "end": "Jun 2026",
-      "place": "Fergana, Uzbekistan",
-      "about": "Hackathons for students in Uzbekistan's regions, where such events are rare.",
-      "points": [
-        "Founded and grew a hackathon series to 3 events and 400+ participants in 85+ teams across Fergana and Andijan.",
-        "Raised $10,000+ in prizes and grants from partners including the Andijan Regional Administration, IT Park Andijan and the Goethe-Institut Tashkent; closed partnerships with 2 government organizations and 4 NGOs."
-      ]
-    },
     {
       "organization": "Turon Model United Nations",
       "role": "Secretary-General",
@@ -43,46 +31,39 @@
       "place": "Fergana, Uzbekistan",
       "about": "Model UN conferences for students in Uzbekistan's regions.",
       "points": [
-        "Directed 7 conferences with 1,000+ cumulative participants and a 20+ person team across 4 departments.",
-        "Raised $2,000+ and secured 7 partners (1 government organization, 6 NGOs)."
+        "Directed 7 conferences end to end for 1,000+ cumulative participants, leading a 20+ person team across 4 departments.",
+        "Raised $2,000+ and secured 7 partners (1 government organization, 6 NGOs) to fund and host the conferences.",
+        "Moved registration, administration and live committee sessions onto one in-house platform that has registered 1,000+ delegates."
+      ]
+    },
+    {
+      "organization": "Code Caravan",
+      "role": "Founder & Project Manager",
+      "start": "Jan 2025",
+      "end": "Jun 2026",
+      "place": "Fergana, Uzbekistan",
+      "about": "Hackathons for students in Uzbekistan's regions, where such events are rare.",
+      "points": [
+        "Launched and scaled a hackathon series from zero to 3 events and 400+ participants in 85+ teams across Fergana and Andijan.",
+        "Raised $10,000+ in prizes and grants from partners including the Andijan Regional Administration, IT Park Andijan and the Goethe-Institut Tashkent.",
+        "Negotiated and managed partnerships with 2 government organizations and 4 NGOs."
       ]
     }
   ],
   "projects": [
     {
       "name": "TuronMUN Platform",
-      "description": "Solo-built and maintain the live platform that runs TuronMUN: one codebase serving registration, admin, chairs' live sessions and Turon Debate. 1,000+ delegates registered.",
-      "tech": "Jun 2026 – Present · React, TypeScript, Supabase, Vercel",
+      "description": "Scoped, built and maintain as sole developer the live platform that runs TuronMUN: registration, admin, chairs' live sessions and Turon Debate in one codebase; 1,000+ delegates registered.",
+      "tech": "Jun 2026 – Present · React, TypeScript, Supabase",
       "github": "https://github.com/SoleSergeant/turonmun",
       "live": "https://turonmun.com"
     },
     {
       "name": "MuAIlim",
-      "description": "Exam-prep app for Uzbek students: Claude finds each student's weakest topics from a mock exam and generates targeted practice to close the gap.",
-      "tech": "May 2026 · React Native (Expo), FastAPI, Supabase, Claude API",
+      "description": "Exam-prep app for Uzbek students: Claude finds each student's weakest topics from a mock exam and generates targeted practice.",
+      "tech": "May 2026 · React Native, FastAPI, Claude API",
       "github": "https://github.com/SoleSergeant/MuAIlim",
       "live": null
-    },
-    {
-      "name": "Jarvis",
-      "description": "Voice assistant for Chrome and Windows that turns natural speech into tasks, events and reminders, and controls tabs and media.",
-      "tech": "Nov 2026 · JavaScript, Electron, Groq API",
-      "github": "https://github.com/SoleSergeant/jarvis-extension",
-      "live": null
-    },
-    {
-      "name": "Also shipped",
-      "description": "ReFlora (Telegram marketplace bot), a Telegram task-management bot, ColdAF (AI cold-email generator) and this site.",
-      "tech": "",
-      "github": null,
-      "live": null
-    },
-    {
-      "name": "Writing",
-      "description": "Essays on AI, markets and building, e.g. \"Be someone AI agents can't be\".",
-      "tech": "",
-      "github": null,
-      "live": "https://blog.ozodjonov.com"
     }
   ],
   "education": [
@@ -97,21 +78,24 @@
   "honors": [
     {
       "title": "Regional Informatics Olympiad",
-      "detail": "1st place (2022), 2nd place (2023), 3rd place (2024), among 300–400 students each year",
+      "detail": "1st (2022), 2nd (2023), 3rd (2024) among 300–400 students each year",
       "year": "2022–24"
     }
   ],
+  "management": [
+    "Project planning and delivery",
+    "Stakeholder and partner management",
+    "Fundraising and sponsorship",
+    "Team leadership",
+    "Event operations"
+  ],
   "skills": [
     "Claude Code",
-    "Claude API",
     "TypeScript",
     "Python",
     "React",
-    "React Native",
-    "FastAPI",
     "Supabase (PostgreSQL)",
-    "Vercel",
-    "Docker"
+    "Vercel"
   ],
   "tests": [
     {
