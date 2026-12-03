@@ -13,7 +13,7 @@ const { collection } = Astro.props;
 
 <Base title={collection.title} description={collection.line}>
   <div class="mx-auto max-w-5xl px-5 sm:px-8">
-    <a href={url('movie', '/collections')} class="mt-10 inline-block text-sm text-dim hover:text-gold">← All collections</a>
+    <a href={url('movie', '/collections')} class="mt-8 inline-block py-2 text-sm text-dim hover:text-gold">← All collections</a>
     <header class="mt-8">
       <p class="label mb-3">{collection.kind === 'theme' ? 'Theme' : 'Saga'} · {collection.items.length} titles</p>
       <h1 class="text-3xl font-bold uppercase leading-tight text-screen sm:text-4xl">{collection.title}</h1>

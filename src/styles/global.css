@@ -205,3 +205,7 @@ body::after {
 /* The ⌘K search box sits inside its own frame, so it needs no focus ring or browser clear button. */
 .palette input:focus-visible { outline: none; }
 .palette input::-webkit-search-cancel-button { display: none; }
+
+/* Rows that scroll sideways on phones (e.g. the diary filters) without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

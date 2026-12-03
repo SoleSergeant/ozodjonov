@@ -26,7 +26,7 @@ const searchWords = [keywords, film.verdict].filter(Boolean).join(' ') || undefi
   <Tag
     href={film.post ? url('blog', `/${film.post}`) : undefined}
     class="relative block aspect-[2/3] overflow-hidden rounded-[4px] ring-1 ring-line transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60 group-hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
-    style={src ? undefined : `background:${bg}`}
+    style={`background:${bg}`}
   >
     {src ? (
       <img src={src} srcset={srcset} sizes="(min-width: 1024px) 140px, (min-width: 640px) 19vw, calc(33vw - 22px)" alt={`${film.title} poster`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
