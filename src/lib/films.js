@@ -1,6 +1,7 @@
 import { allEntries, posterKey } from '../data/movies.js';
 import { collections } from '../data/collections.js';
 import posters from '../data/posters.json';
+import credits from '../data/credits.json';
 
 const IMG = 'https://image.tmdb.org/t/p/w342';
 
@@ -50,6 +51,40 @@ export function findFilms(titles, where) {
 export function collectionFilms(c) {
   if (c.auto === 'uz') return uniqueFilms.filter((f) => f.uz);
   return findFilms(c.films, `collection "${c.slug}"`);
+}
+
+// Loose name match: ignores case and accents ("Penélope" = "Penelope").
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+// Every diary title an actor is in, newest first. Found automatically from the TMDB cast lists
+// (src/data/credits.json, refreshed on every build), so each new diary entry shows up on its own.
+// Titles listed by hand in the admin are added too; titles under "Not in" are left out.
+export function actorFilms(actor) {
+  const name = fold(actor.name);
+  const added = new Set(findFilms(actor.films ?? [], `actor "${actor.slug}"`).map((f) => f.title));
+  const removed = new Set(actor.exclude ?? []);
+  return uniqueFilms.filter(
+    (f) => !removed.has(f.title) && (added.has(f.title) || castOf(f).some((n) => fold(n) === name)),
+  );
+}
+
+// The saved top-billed cast of a diary title (empty until the build has looked it up).
+export const castOf = (film) => credits[posterKey(film)] ?? [];
+
+// Actors who keep turning up in the diary, most titles first. Leading men are left out.
+export function frequentFaces(skip = [], limit = 8) {
+  const skipped = new Set(skip.map(fold));
+  const counts = new Map();
+  for (const f of uniqueFilms) {
+    for (const name of new Set(castOf(f))) {
+      if (!skipped.has(fold(name))) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([name, count]) => ({ name, count }));
 }
 
 export const resolvedCollections = collections.map((c) => ({ ...c, items: collectionFilms(c) }));

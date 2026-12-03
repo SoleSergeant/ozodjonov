@@ -167,3 +167,16 @@ body::after {
 .skip-link:focus {
   top: 12px;
 }
+
+/* "Can't decide? Pick one": the chosen poster gets a spotlight for a few seconds. */
+.poster.picked > :first-child {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 4px;
+  animation: spotlight 1.2s ease-in-out 3;
+}
+@keyframes spotlight {
+  50% { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster.picked > :first-child { animation: none; }
+}
