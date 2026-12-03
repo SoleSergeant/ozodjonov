@@ -12,4 +12,6 @@ export const fromDiaryFile = (f) => ({
   post: f.reflection || undefined,
   poster: f.poster || undefined,
   watched: f.watched || undefined,
+  rating: f.rating ? Number(f.rating) : undefined,
+  verdict: f.verdict?.trim() || undefined,
 });

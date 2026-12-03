@@ -5,7 +5,7 @@ import { card, DIM, RED, type Line } from '../../lib/og';
 import { excerpt, getPosts } from '../../lib/posts';
 import { formatDate, runtime } from '../../lib/films.js';
 import { allEntries } from '../../data/movies.js';
-import { actors } from '../../data/people.js';
+import { leadingMen } from '../../lib/films.js';
 import { site } from '../../data/site.js';
 import cv from '../../content/cv.json';
 
@@ -54,7 +54,7 @@ export const GET: APIRoute = async ({ props }) => {
         'CUT TO: INT. CINEMA — EVERY NIGHT SINCE 2024',
         'THE FILM DIARY',
         { text: `${allEntries.length} titles · ${allEntries.filter((f) => f.rw).length} rewatches`, size: 34, gap: 32 },
-        { text: actors.map((a) => a.name.split(' ').slice(1).join(' ')).join(', ') + '.', size: 30, color: DIM, gap: 18 },
+        { text: leadingMen.slice(0, 4).map((a) => a.name.split(' ').slice(1).join(' ')).join(', ') + '.', size: 30, color: DIM, gap: 18 },
       ),
     });
   } else if (kind === 'suggest') {

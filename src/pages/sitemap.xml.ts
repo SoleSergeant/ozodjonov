@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { getPosts } from '../lib/posts';
 import { publicUrl } from '../lib/urls.js';
 import { collections } from '../data/collections.js';
-import { actors } from '../data/people.js';
+import { leadingMen } from '../lib/films.js';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -17,7 +17,7 @@ export const GET: APIRoute = async () => {
     { path: '/movies/suggest' },
     { path: '/collections' },
     ...collections.map((c) => ({ path: `/collections/${c.slug}` })),
-    ...actors.map((a) => ({ path: `/movies/actors/${a.slug}` })),
+    ...leadingMen.map((a) => ({ path: `/movies/actors/${a.slug}` })),
     { path: '/cv' },
   ];
   const body = pages

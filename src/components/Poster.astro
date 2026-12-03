@@ -3,7 +3,7 @@ import { cardColor, posterUrl } from '../lib/films.js';
 import { url } from '../lib/urls.js';
 
 interface Props {
-  film: { title: string; ry?: number | null; rw?: boolean; uz?: boolean; tv?: boolean; post?: string; year?: number };
+  film: { title: string; ry?: number | null; rw?: boolean; uz?: boolean; tv?: boolean; post?: string; year?: number; rating?: number; verdict?: string };
   showBadge?: boolean;
   /** Extra words the diary search should match, e.g. actor names. */
   keywords?: string;
@@ -17,9 +17,12 @@ const srcset = src?.startsWith('https://image.tmdb.org/t/p/w342/')
   : undefined;
 const bg = cardColor(film.title);
 const Tag = film.post ? 'a' : 'div';
+// Rating out of five, drawn as stars with a ½ (e.g. ★★★★½).
+const stars = film.rating ? '★'.repeat(Math.floor(film.rating)) + (film.rating % 1 ? '½' : '') : '';
+const searchWords = [keywords, film.verdict].filter(Boolean).join(' ') || undefined;
 ---
 
-<figure class="poster group" data-title={film.title} data-keywords={keywords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined}>
+<figure class="poster group" data-title={film.title} data-keywords={searchWords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined} data-top={film.rating && film.rating >= 4 ? '1' : undefined}>
   <Tag
     href={film.post ? url('blog', `/${film.post}`) : undefined}
     class="relative block aspect-[2/3] overflow-hidden rounded-[4px] ring-1 ring-line transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60 group-hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
@@ -39,6 +42,8 @@ const Tag = film.post ? 'a' : 'div';
   </Tag>
   <figcaption class="mt-2 text-[13px] leading-snug text-dim">
     {film.title}
+    {stars && <span class="mt-0.5 block text-gold" aria-label={`Rated ${film.rating} out of 5`}>{stars}</span>}
+    {film.verdict && <span class="mt-1 block font-[family-name:var(--font-read)] text-[14px] italic leading-snug text-dim">“{film.verdict}”</span>}
     {film.post && <a href={url('blog', `/${film.post}`)} class="mt-0.5 block text-gold">Read reflection →</a>}
   </figcaption>
 </figure>
