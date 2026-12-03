@@ -1,6 +1,6 @@
 ---
 // cv.ozodjonov.com: the CV, edited in the admin under "CV". One column, in the order a reader
-// skims (who, education, experience, projects, honors, skills); prints as a clean one-page A4.
+// skims for a project-manager role (who, experience, projects, education, skills); prints as a clean one-page A4.
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site.js';
 import cv from '../../content/cv.json';
@@ -21,12 +21,11 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
       <div>
         <p class="label mb-4 print:hidden">Curriculum vitae</p>
         <h1 class="cv-name text-3xl font-bold uppercase leading-tight text-screen sm:text-4xl">{site.fullName}</h1>
-        <p class="cv-headline mt-2 text-gold">{cv.headline}</p>
+        <p class="cv-headline mt-2 text-gold">{cv.headline}<span class="text-dim"> · {cv.location}</span></p>
         <p class="cv-contact mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-dim">
-          <span>{cv.location}</span>
-          {cv.email && <><span aria-hidden="true" class="text-faint">·</span><a href={`mailto:${cv.email}`} class="inline-block py-1 hover:text-gold">{cv.email}</a></>}
-          {cv.phone && <><span aria-hidden="true" class="text-faint">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1 hover:text-gold">{cv.phone}</a></>}
-          {links.map((l) => <><span aria-hidden="true" class="text-faint">·</span><a href={l.href} class="inline-block py-1 hover:text-gold">{l.label}</a></>)}
+          {cv.email && <span class="whitespace-nowrap"><a href={`mailto:${cv.email}`} class="inline-block py-1 hover:text-gold">{cv.email}</a></span>}
+          {cv.phone && <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 text-faint">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1 hover:text-gold">{cv.phone}</a></span>}
+          {links.map((l) => <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 text-faint">·</span><a href={l.href} class="inline-block py-1 hover:text-gold">{l.label}</a></span>)}
         </p>
       </div>
       <button
@@ -53,20 +52,6 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
     )}
 
     <section class="cv-section">
-      <h2>Education</h2>
-      {cv.education.map((e) => (
-        <div class="cv-item">
-          <div class="cv-row">
-            <h3>{e.school}</h3>
-            <p class="cv-when">{e.start} – {e.end}</p>
-          </div>
-          <p class="text-dim">{e.focus} · {e.place}</p>
-        </div>
-      ))}
-      {cv.tests?.length > 0 && <p class="mt-2 text-screen">{cv.tests.map((t) => `${t.name} ${t.score}`).join(' · ')}</p>}
-    </section>
-
-    <section class="cv-section">
       <h2>Experience</h2>
       <ol class="cv-list">
         {cv.experience.map((job) => (
@@ -86,7 +71,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
     {cv.projects?.length > 0 && (
       <section class="cv-section">
-        <h2>Projects</h2>
+        <h2>Technical projects</h2>
         <ul class="cv-list">
           {cv.projects.map((p) => (
             <li class="cv-item">
@@ -94,30 +79,15 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
                 <h3>{p.name}</h3>
                 <p class="cv-when">{p.tech}</p>
               </div>
-              <p class="text-prose">{p.description}</p>
-              {(p.github || p.live) && (
-                <p class="cv-links mt-1 flex flex-wrap gap-x-4 text-sm">
-                  {p.live && <a href={p.live} class="inline-block py-1 text-gold hover:underline">{short(p.live)}</a>}
-                  {p.github && <a href={p.github} class="inline-block py-1 text-gold hover:underline">{short(p.github)}</a>}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {cv.honors?.length > 0 && (
-      <section class="cv-section">
-        <h2>Honors</h2>
-        <ul class="cv-list">
-          {cv.honors.map((h) => (
-            <li class="cv-item">
-              <div class="cv-row">
-                <h3>{h.title}</h3>
-                <p class="cv-when">{h.year}</p>
-              </div>
-              <p class="text-prose">{h.detail}</p>
+              <p class="text-prose">
+                {p.description}
+                {(p.live || p.github) && (
+                  <span class="cv-links">
+                    {p.live && <a href={p.live}>{short(p.live)}</a>}
+                    {p.github && <a href={p.github}>{short(p.github)}</a>}
+                  </span>
+                )}
+              </p>
             </li>
           ))}
         </ul>
@@ -125,8 +95,28 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
     )}
 
     <section class="cv-section">
+      <h2>Education</h2>
+      {cv.education.map((e) => (
+        <div class="cv-item">
+          <div class="cv-row">
+            <h3>{e.school}</h3>
+            <p class="cv-when">{e.start} – {e.end}</p>
+          </div>
+          <p class="text-prose">
+            {e.focus}
+            {cv.tests?.length > 0 && <> · {cv.tests.map((t) => `${t.name} ${t.score}`).join(' · ')}</>}
+          </p>
+        </div>
+      ))}
+      {cv.honors?.map((h) => (
+        <p class="mt-1 text-prose"><span class="cv-key">{h.title}:</span> {h.detail}</p>
+      ))}
+    </section>
+
+    <section class="cv-section">
       <h2>Skills</h2>
-      <p class="text-prose"><span class="cv-key">Technical:</span> {cv.skills.join(', ')}</p>
+      {cv.management?.length > 0 && <p class="text-prose"><span class="cv-key">Management:</span> {cv.management.join(', ')}</p>}
+      <p class="mt-1 text-prose"><span class="cv-key">Technical:</span> {cv.skills.join(', ')}</p>
       {cv.languages?.length > 0 && (
         <p class="mt-1 text-prose"><span class="cv-key">Languages:</span> {cv.languages.map((l) => `${l.language} (${l.level.toLowerCase()})`).join(', ')}</p>
       )}
@@ -153,17 +143,23 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
   .cv-points li + li { margin-top: 0.3rem; }
   .cv-points li::before { content: '—'; position: absolute; left: 0; color: var(--color-faint); }
   .cv-key { font-weight: 700; color: var(--color-screen); }
+  .cv-links { margin-left: 0.4rem; font-size: 0.85rem; white-space: nowrap; }
+  .cv-links a { color: var(--color-gold); }
+  .cv-links a:hover { text-decoration: underline; }
+  .cv-links a + a::before { content: '·'; margin: 0 0.4rem; color: var(--color-faint); }
 
   @media print {
     @page { size: A4; margin: 11mm 14mm; }
     html, body { background: #fff !important; animation: none !important; }
     body::before, body::after, body > header, body > footer, body > nav { display: none !important; }
-    .cv { max-width: none; padding: 0; font-size: 9.6pt; line-height: 1.38; --color-screen: #111; --color-prose: #222; --color-dim: #444; --color-faint: #666; --color-line: #ccc; --color-gold: #7d1d14; }
+    .cv { max-width: none; padding: 0; font-size: 10pt; line-height: 1.4; --color-screen: #111; --color-prose: #222; --color-dim: #444; --color-faint: #666; --color-line: #ccc; --color-gold: #7d1d14; }
     .cv header { margin-top: 0; }
     .cv-name { font-size: 20pt !important; }
-    .cv-headline, .cv-contact { margin-top: 2pt !important; font-size: 9.6pt !important; }
+    .cv-headline { margin-top: 2pt !important; font-size: 10pt !important; }
+    .cv-contact { margin-top: 2pt !important; font-size: 9pt !important; flex-wrap: nowrap !important; column-gap: 0.5rem !important; }
+    .cv-contact a { padding: 0 !important; }
     .cv-summary { margin-top: 8pt !important; font-size: 10.5pt !important; line-height: 1.4 !important; }
-    .cv-section { margin-top: 9pt; padding-top: 5pt; }
+    .cv-section { margin-top: 11pt; padding-top: 6pt; }
     .cv-section h2 { margin-bottom: 4pt; font-size: 8pt; }
     .cv-list > * + * { margin-top: 7pt; }
     .cv-points { margin-top: 2pt; }
