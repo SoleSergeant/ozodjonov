@@ -4,6 +4,7 @@
     {
       "title": "Atonement",
       "released": 2007,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -11,6 +12,7 @@
     {
       "title": "Southpaw",
       "released": 2015,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -18,6 +20,7 @@
     {
       "title": "The Godfather Part II",
       "released": 1974,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -25,6 +28,7 @@
     {
       "title": "Good Will Hunting",
       "released": 1997,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -32,6 +36,7 @@
     {
       "title": "Children of Men",
       "released": 2006,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -39,6 +44,7 @@
     {
       "title": "The Aviator",
       "released": 2004,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -46,6 +52,7 @@
     {
       "title": "Black Swan",
       "released": 2010,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -53,6 +60,7 @@
     {
       "title": "The Curious Case of Benjamin Button",
       "released": 2008,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -60,6 +68,7 @@
     {
       "title": "Don't Look Up",
       "released": 2021,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -67,6 +76,7 @@
     {
       "title": "The Housemaid",
       "released": 2025,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -74,12 +84,14 @@
     {
       "title": "Good Morning, Vietnam",
       "released": 1987,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Sarvqomat dilbarim",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -87,6 +99,7 @@
     {
       "title": "Awakenings",
       "released": 1990,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -94,6 +107,7 @@
     {
       "title": "Sinners",
       "released": 2025,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -101,6 +115,7 @@
     {
       "title": "Dead Poets Society",
       "released": 1989,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -108,6 +123,7 @@
     {
       "title": "Patch Adams",
       "released": 1998,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -115,6 +131,7 @@
     {
       "title": "Marty Supreme",
       "released": 2025,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -122,6 +139,7 @@
     {
       "title": "Inglourious Basterds",
       "released": 2009,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -129,6 +147,7 @@
     {
       "title": "The Shawshank Redemption",
       "released": 1994,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -136,6 +155,7 @@
     {
       "title": "Eternal Sunshine of the Spotless Mind",
       "released": 2004,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -143,6 +163,7 @@
     {
       "title": "The Avengers",
       "released": 2012,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -150,6 +171,7 @@
     {
       "title": "The Amazing Spider-Man",
       "released": 2012,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -157,6 +179,7 @@
     {
       "title": "The Amazing Spider-Man 2",
       "released": 2014,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -164,6 +187,7 @@
     {
       "title": "Ford v Ferrari",
       "released": 2019,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -171,6 +195,7 @@
     {
       "title": "Before Sunrise",
       "released": 1995,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -178,6 +203,7 @@
     {
       "title": "Before Sunset",
       "released": 2004,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -185,6 +211,7 @@
     {
       "title": "Before Midnight",
       "released": 2013,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -192,6 +219,7 @@
     {
       "title": "The Devil Wears Prada",
       "released": 2006,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -199,12 +227,14 @@
     {
       "title": "Avengers: Infinity War",
       "released": 2018,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Novda",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -212,6 +242,7 @@
     {
       "title": "Avengers: Endgame",
       "released": 2019,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -219,6 +250,7 @@
     {
       "title": "The Revenant",
       "released": 2015,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -226,6 +258,7 @@
     {
       "title": "Thor: Love and Thunder",
       "released": 2022,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -233,6 +266,7 @@
     {
       "title": "Notting Hill",
       "released": 1999,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -240,6 +274,7 @@
     {
       "title": "The Martian",
       "released": 2015,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -247,6 +282,7 @@
     {
       "title": "Mrs. Doubtfire",
       "released": 1993,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -254,18 +290,21 @@
     {
       "title": "A Bronx Tale",
       "released": 1993,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Vatan",
+      "rating": "",
       "rewatch": true,
       "uzbek": true,
       "series": false
     },
     {
       "title": "Ko'zlarim yo'lingda",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -273,6 +312,7 @@
     {
       "title": "Vanilla Sky",
       "released": 2001,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -280,6 +320,7 @@
     {
       "title": "Spider-Man: Homecoming",
       "released": 2017,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -287,6 +328,7 @@
     {
       "title": "Iron Man",
       "released": 2008,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -294,6 +336,7 @@
     {
       "title": "Iron Man 2",
       "released": 2010,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -301,6 +344,7 @@
     {
       "title": "Iron Man 3",
       "released": 2013,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -308,6 +352,7 @@
     {
       "title": "Children of Heaven",
       "released": 1997,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -315,6 +360,7 @@
     {
       "title": "Kill Bill: Vol. 1",
       "released": 2003,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -322,6 +368,7 @@
     {
       "title": "Kill Bill: Vol. 2",
       "released": 2004,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -329,6 +376,7 @@
     {
       "title": "Doctor Strange",
       "released": 2016,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -336,6 +384,7 @@
     {
       "title": "Doctor Strange in the Multiverse of Madness",
       "released": 2022,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -343,6 +392,7 @@
     {
       "title": "Spider-Man: No Way Home",
       "released": 2021,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -350,6 +400,7 @@
     {
       "title": "Avengers: Age of Ultron",
       "released": 2015,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -357,6 +408,7 @@
     {
       "title": "12 Years a Slave",
       "released": 2013,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -364,12 +416,14 @@
     {
       "title": "The Godfather Part III",
       "released": 1990,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Qo'rg'oshin",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -377,6 +431,7 @@
     {
       "title": "Captain America: Brave New World",
       "released": 2025,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -384,6 +439,7 @@
     {
       "title": "Rocky",
       "released": 1976,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -391,6 +447,7 @@
     {
       "title": "Rocky II",
       "released": 1979,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -398,6 +455,7 @@
     {
       "title": "Rocky III",
       "released": 1982,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -405,6 +463,7 @@
     {
       "title": "Rocky IV",
       "released": 1985,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -412,6 +471,7 @@
     {
       "title": "Rocky V",
       "released": 1990,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -419,6 +479,7 @@
     {
       "title": "Creed",
       "released": 2015,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -426,6 +487,7 @@
     {
       "title": "Creed II",
       "released": 2018,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -433,6 +495,7 @@
     {
       "title": "Creed III",
       "released": 2023,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -440,6 +503,7 @@
     {
       "title": "Guardians of the Galaxy",
       "released": 2014,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -447,6 +511,7 @@
     {
       "title": "Guardians of the Galaxy Vol. 2",
       "released": 2017,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -454,6 +519,7 @@
     {
       "title": "Guardians of the Galaxy Vol. 3",
       "released": 2023,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -461,6 +527,7 @@
     {
       "title": "Primal Fear",
       "released": 1996,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -468,6 +535,7 @@
     {
       "title": "First Blood",
       "released": 1982,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -475,6 +543,7 @@
     {
       "title": "Rambo: First Blood Part II",
       "released": 1985,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -482,6 +551,7 @@
     {
       "title": "Rambo III",
       "released": 1988,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -489,6 +559,7 @@
     {
       "title": "Jab Tak Hai Jaan",
       "released": 2012,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -496,6 +567,7 @@
     {
       "title": "John Rambo",
       "released": 2008,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false,
@@ -504,6 +576,7 @@
     {
       "title": "Rambo: Last Blood",
       "released": 2019,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -511,6 +584,7 @@
     {
       "title": "Deadpool & Wolverine",
       "released": 2024,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -518,6 +592,7 @@
     {
       "title": "Deadpool",
       "released": 2016,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -525,6 +600,7 @@
     {
       "title": "Deadpool 2",
       "released": 2018,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -532,12 +608,14 @@
     {
       "title": "Gladiator",
       "released": 2000,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Janob Hech Kim",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -545,6 +623,7 @@
     {
       "title": "Spider-Man: Across the Spider-Verse",
       "released": 2023,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -552,12 +631,14 @@
     {
       "title": "Red Notice",
       "released": 2021,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Dacha",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -565,12 +646,14 @@
     {
       "title": "X-Men Origins: Wolverine",
       "released": 2009,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Farz",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -578,6 +661,7 @@
     {
       "title": "X-Men: Apocalypse",
       "released": 2016,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -585,6 +669,7 @@
     {
       "title": "The Wolverine",
       "released": 2013,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -592,12 +677,14 @@
     {
       "title": "Happy New Year",
       "released": 2014,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Enola Holmes 3",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -605,12 +692,14 @@
     {
       "title": "3 Idiots",
       "released": 2009,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "The Sheep Detectives",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -618,6 +707,7 @@
     {
       "title": "Harry Potter (all films)",
       "released": 2001,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false,
@@ -626,6 +716,7 @@
     {
       "title": "Thor",
       "released": 2011,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -633,6 +724,7 @@
     {
       "title": "Thor: Ragnarok",
       "released": 2017,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -640,6 +732,7 @@
     {
       "title": "Thor: The Dark World",
       "released": 2013,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -647,6 +740,7 @@
     {
       "title": "Black Panther: Wakanda Forever",
       "released": 2022,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -654,6 +748,7 @@
     {
       "title": "Captain America: Civil War",
       "released": 2016,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -661,6 +756,7 @@
     {
       "title": "Spider-Man: Brand New Day",
       "released": 2026,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -668,6 +764,7 @@
     {
       "title": "X-Men: Days of Future Past",
       "released": 2014,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -675,6 +772,7 @@
     {
       "title": "Ant-Man and the Wasp",
       "released": 2018,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -682,6 +780,7 @@
     {
       "title": "Ant-Man and the Wasp: Quantumania",
       "released": 2023,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -689,6 +788,7 @@
     {
       "title": "Real Steel",
       "released": 2011,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -696,6 +796,7 @@
     {
       "title": "The Fantastic Four: First Steps",
       "released": 2025,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -703,6 +804,7 @@
     {
       "title": "Aquaman",
       "released": 2018,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -710,12 +812,14 @@
     {
       "title": "Aquaman and the Lost Kingdom",
       "released": 2023,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "O'tkan kunlar",
+      "rating": "",
       "rewatch": false,
       "uzbek": true,
       "series": false
@@ -723,6 +827,7 @@
     {
       "title": "Serpico",
       "released": 1973,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -730,6 +835,7 @@
     {
       "title": "Supergirl",
       "released": 2026,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -737,6 +843,7 @@
     {
       "title": "...And Justice for All",
       "released": 1979,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false,
@@ -745,6 +852,7 @@
     {
       "title": "Captain America: The First Avenger",
       "released": 2011,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -752,6 +860,7 @@
     {
       "title": "Frankie and Johnny",
       "released": 1991,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -759,12 +868,14 @@
     {
       "title": "Donnie Brasco",
       "released": 1997,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
     },
     {
       "title": "Spider-Noir",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": true
@@ -772,6 +883,7 @@
     {
       "title": "Loki (Seasons 1–2)",
       "released": 2021,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": true,
@@ -780,6 +892,7 @@
     {
       "title": "Merlin (Seasons 1–5)",
       "released": 2008,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": true,
@@ -788,6 +901,7 @@
     {
       "title": "House of the Dragon (Seasons 1–3)",
       "released": 2022,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": true,
@@ -796,6 +910,7 @@
     {
       "title": "Black Panther",
       "released": 2018,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false,
@@ -804,6 +919,7 @@
     {
       "title": "Undisputed II: Last Man Standing",
       "released": 2006,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false,
@@ -812,6 +928,7 @@
     {
       "title": "Undisputed III: Redemption",
       "released": 2010,
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -819,6 +936,7 @@
     {
       "title": "A Few Good Men",
       "released": 1992,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -826,6 +944,7 @@
     {
       "title": "When Harry Met Sally",
       "released": 1989,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -833,6 +952,7 @@
     {
       "title": "Boyka: Undisputed IV",
       "released": 2016,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -840,6 +960,7 @@
     {
       "title": "Dune",
       "released": 2021,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -847,6 +968,7 @@
     {
       "title": "Dune Part 2",
       "released": 2024,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -854,6 +976,7 @@
     {
       "title": "Moon Knight",
       "watched": "2026-11-03",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": true
@@ -861,6 +984,7 @@
     {
       "title": "Dead Poets Society",
       "watched": "2026-11-08",
+      "rating": "",
       "rewatch": true,
       "uzbek": false,
       "series": false
@@ -868,6 +992,7 @@
     {
       "title": "VisionQuest",
       "watched": "2026-11-11",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": true
@@ -875,6 +1000,7 @@
     {
       "title": "The Odyssey",
       "watched": "2026-11-18",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -882,6 +1008,7 @@
     {
       "title": "Tenet",
       "watched": "2026-11-23",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -889,6 +1016,7 @@
     {
       "title": "Project Hail Mary",
       "watched": "2026-11-27",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -897,6 +1025,7 @@
       "title": "Close-Up",
       "watched": "2026-11-29",
       "released": 1990,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -904,6 +1033,7 @@
     {
       "title": "The Terminal",
       "watched": "2026-12-01",
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -912,6 +1042,7 @@
       "title": "Hunger Games",
       "watched": "2026-12-02",
       "released": 2012,
+      "rating": "",
       "rewatch": false,
       "uzbek": false,
       "series": false
@@ -920,6 +1051,25 @@
       "title": "The Hunger Games: Catching Fire",
       "watched": "2026-12-03",
       "released": 2013,
+      "rating": "",
+      "rewatch": false,
+      "uzbek": false,
+      "series": false
+    },
+    {
+      "title": "The Hunger Games: Mockingjay - Part 1",
+      "watched": "2026-11-04",
+      "rating": "5",
+      "verdict": "If we burn, you burn with us",
+      "rewatch": false,
+      "uzbek": false,
+      "series": false
+    },
+    {
+      "title": "The Hunger Games: Mockingjay - Part 2",
+      "watched": "2026-12-04",
+      "rating": "5",
+      "verdict": "Real or not real?",
       "rewatch": false,
       "uzbek": false,
       "series": false
