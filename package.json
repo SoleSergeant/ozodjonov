@@ -13,6 +13,7 @@
   "dependencies": {
     "@astrojs/react": "^7.0.0",
     "@astrojs/vercel": "^11.0.11",
+    "@fontsource/anton": "^5.3.0",
     "@fontsource/courier-prime": "^5.3.0",
     "@fontsource/newsreader": "^5.3.0",
     "@keystatic/astro": "^6.0.0",
