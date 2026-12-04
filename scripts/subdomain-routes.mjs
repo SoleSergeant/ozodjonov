@@ -52,7 +52,7 @@ const crossLinks = [
 // Guard: fail the build if a redirect could match a path that a rewrite on the same host produces.
 const rewriteTargets = {
   'blog.ozodjonov.com': ['/blog/', '/blog/some-post'],
-  'movie.ozodjonov.com': ['/movies/', '/movies/actors/someone', '/movies/suggest/', '/movies/wrapped/'],
+  'movie.ozodjonov.com': ['/movies/', '/movies/actors/someone', '/movies/suggest/'],
   'cv.ozodjonov.com': ['/cv/'],
 };
 for (const r of [...crossLinks]) {
@@ -76,11 +76,10 @@ const routes = [
   // blog.ozodjonov.com/<post>  ->  /blog/<post>
   { src: `^/(?!${shared}|blog(?:/|$))(.*)$`, has: host('blog.ozodjonov.com'), dest: '/blog/$1', continue: true },
 
-  // movie.ozodjonov.com/  ->  /movies,  /actors/<name>  ->  /movies/actors/<name>,  /suggest, /wrapped  ->  /movies/…
+  // movie.ozodjonov.com/  ->  /movies,  /actors/<name>  ->  /movies/actors/<name>,  /suggest  ->  /movies/suggest
   { src: '^/$', has: host('movie.ozodjonov.com'), dest: '/movies/', continue: true },
   { src: '^/actors/(.*)$', has: host('movie.ozodjonov.com'), dest: '/movies/actors/$1', continue: true },
   { src: '^/suggest/?$', has: host('movie.ozodjonov.com'), dest: '/movies/suggest/', continue: true },
-  { src: '^/wrapped/?$', has: host('movie.ozodjonov.com'), dest: '/movies/wrapped/', continue: true },
 
   // cv.ozodjonov.com/  ->  /cv
   { src: '^/$', has: host('cv.ozodjonov.com'), dest: '/cv/', continue: true },
