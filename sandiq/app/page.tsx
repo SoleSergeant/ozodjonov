@@ -421,6 +421,65 @@ function Browser({
     }
   }
   const f = files.find((x) => x.id === selected);
+  const target = useRef({ id: "", folder: "", suffix: "" });
+  const [renameError, setRenameError] = useState("");
+  function renameFile(x: F) {
+    if (x.trash || lock.current) return;
+    const dot = x.name.lastIndexOf(".");
+    const suffix = dot > 0 && dot < x.name.length - 1 ? x.name.slice(dot) : "";
+    target.current = { id: x.id, folder: x.folder, suffix };
+    ask("rename", x.name.slice(0, x.name.length - suffix.length));
+  }
+  function renameFolder(v: string) {
+    target.current = { id: "", folder: v, suffix: "" };
+    ask("renameFolder", v);
+  }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key !== "F2" ||
+        modal ||
+        busy ||
+        e.repeat ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey
+      )
+        return;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest("input,textarea,select,[contenteditable],dialog")) return;
+      const dir = el
+        ?.closest("[data-directory]")
+        ?.getAttribute("data-directory");
+      const rowId = el?.closest("[data-file]")?.getAttribute("data-file");
+      const currentFile =
+        count === 1
+          ? chosen[0]
+          : count
+            ? undefined
+            : (files.find((x) => x.id === rowId) ?? f);
+      if (dir) {
+        e.preventDefault();
+        renameFolder(dir);
+      } else if (currentFile && !currentFile.trash) {
+        e.preventDefault();
+        renameFile(currentFile);
+      } else if (!count && !currentFile && folder) {
+        e.preventDefault();
+        renameFolder(folder);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  useEffect(() => {
+    if (modal.startsWith("rename")) {
+      const field = document.querySelector<HTMLInputElement>("dialog input");
+      field?.focus();
+      field?.select();
+    }
+  }, [modal]);
+
   async function run(
     op: string,
     params: Record<string, string> = {},
@@ -452,13 +511,34 @@ function Browser({
     O("");
     N("");
     try {
+      const renaming = op.startsWith("rename");
+      const suffix = op === "rename" ? target.current.suffix : "";
+      let name = value.trim();
+      if (
+        renaming &&
+        (!name ||
+          name === "." ||
+          name === ".." ||
+          name.includes("/") ||
+          name.includes("\\"))
+      )
+        throw Error("Enter a name without slashes.");
+      if (suffix && !name.toLowerCase().endsWith(suffix.toLowerCase()))
+        name += suffix;
       await run(op, {
-        id: f?.id || "",
-        name: value,
-        folder: op === "move" ? value : folder,
+        id: renaming ? target.current.id : f?.id || "",
+        name,
+        folder: renaming
+          ? target.current.folder
+          : op === "move"
+            ? value
+            : folder,
       });
+      if (op === "rename") pick(new Set());
       if (["trash", "delete", "move", "clearDemo"].includes(op)) S("");
-      if (["renameFolder", "removeFolder", "folder"].includes(op)) {
+      if (op === "renameFolder" && view !== target.current.folder) {
+        H(history.map((h) => (h === target.current.folder ? name : h)));
+      } else if (["renameFolder", "removeFolder", "folder"].includes(op)) {
         const dest = op === "removeFolder" ? "All files" : value.trim();
         go(dest);
         H(["All files", dest]);
@@ -466,6 +546,10 @@ function Browser({
       }
       A("");
     } catch (e: any) {
+      if (op.startsWith("rename")) {
+        setRenameError(e.message);
+        return;
+      }
       N(e.message);
       A("");
     } finally {
@@ -499,6 +583,7 @@ function Browser({
   }
   function ask(a: string, v = "") {
     O("");
+    setRenameError("");
     W(v);
     A(a);
   }
@@ -566,15 +651,24 @@ function Browser({
         </div>
         <div className="tree">
           {data.folders.map((v) => (
-            <button
-              key={v}
-              className={"nav " + (view === v ? "active" : "")}
-              onClick={() => go(v)}
-            >
-              <ChevronRight size={16} />
-              <Folder />
-              <span>{v}</span>
-            </button>
+            <div key={v} className="directory" data-directory={v}>
+              <button
+                className={"nav " + (view === v ? "active" : "")}
+                onClick={() => go(v)}
+              >
+                <ChevronRight size={16} />
+                <Folder />
+                <span>{v}</span>
+              </button>
+              <button
+                className="pencil"
+                title="Rename folder (F2)"
+                aria-label={"Rename folder " + v}
+                onClick={() => renameFolder(v)}
+              >
+                <SquarePen size={16} />
+              </button>
+            </div>
           ))}
         </div>
         <button className="profile" onClick={() => toggle("profile")}>
@@ -690,7 +784,7 @@ function Browser({
                   </button>
                   {open === "folder" && (
                     <div className="popup left">
-                      <button onClick={() => ask("renameFolder", folder)}>
+                      <button onClick={() => renameFolder(folder)}>
                         Rename folder
                       </button>
                       <button onClick={() => ask("removeFolder")}>
@@ -772,6 +866,12 @@ function Browser({
                 <strong aria-live="polite">
                   {count.toLocaleString()} selected
                 </strong>
+                {count === 1 && !chosen[0].trash && (
+                  <button onClick={() => renameFile(chosen[0])}>
+                    <SquarePen size={17} />
+                    Rename
+                  </button>
+                )}
                 {count < files.length && (
                   <button onClick={all}>
                     Select all {files.length.toLocaleString()}
@@ -859,36 +959,48 @@ function Browser({
             )}
             <div className={grid ? "grid" : "rows"}>
               {visible.map((x) => (
-                <button
-                  key={x.id}
-                  aria-pressed={picked.has(x.id)}
-                  className={
-                    "row item " + (x === f || picked.has(x.id) ? "active" : "")
-                  }
-                  onClick={(e) => selectFile(e, x)}
-                >
-                  <span className="name">
-                    <span className="icon">
-                      <Thumb f={x} />
-                      <span
-                        title="Toggle selection"
-                        className={
-                          "tick " + (picked.has(x.id) ? "checked" : "")
-                        }
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          selectFile(e, x, true);
-                        }}
-                      >
-                        {picked.has(x.id) && <Check size={15} />}
+                <div key={x.id} className="entry" data-file={x.id}>
+                  <button
+                    aria-pressed={picked.has(x.id)}
+                    className={
+                      "row item " +
+                      (x === f || picked.has(x.id) ? "active" : "")
+                    }
+                    onClick={(e) => selectFile(e, x)}
+                  >
+                    <span className="name">
+                      <span className="icon">
+                        <Thumb f={x} />
+                        <span
+                          title="Toggle selection"
+                          className={
+                            "tick " + (picked.has(x.id) ? "checked" : "")
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            selectFile(e, x, true);
+                          }}
+                        >
+                          {picked.has(x.id) && <Check size={15} />}
+                        </span>
                       </span>
+                      <span>{x.name}</span>
+                      {x.star && <Star size={13} fill="currentColor" />}
                     </span>
-                    <span>{x.name}</span>
-                    {x.star && <Star size={13} fill="currentColor" />}
-                  </span>
-                  <span>{x.folder || "—"}</span>
-                  <span>{size(x.size)}</span>
-                </button>
+                    <span>{x.folder || "—"}</span>
+                    <span>{size(x.size)}</span>
+                  </button>
+                  {!x.trash && !count && (
+                    <button
+                      title="Rename file (F2)"
+                      aria-label={"Rename " + x.name}
+                      className="pencil"
+                      onClick={() => renameFile(x)}
+                    >
+                      <SquarePen size={16} />
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
             {!files.length && (
@@ -920,6 +1032,14 @@ function Browser({
                 <Viewer key={f.id} f={f} />
                 <div className="title">
                   <h3>{f.name}</h3>
+                  {!f.trash && (
+                    <button
+                      title="Rename file (F2)"
+                      onClick={() => renameFile(f)}
+                    >
+                      <SquarePen />
+                    </button>
+                  )}
                   <button title="Download" onClick={() => download(f)}>
                     <Download />
                   </button>
@@ -939,7 +1059,7 @@ function Browser({
                     <div className="popup">
                       {!f.trash ? (
                         <>
-                          <button onClick={() => ask("rename", f.name)}>
+                          <button onClick={() => renameFile(f)}>
                             <SquarePen />
                             Rename
                           </button>
@@ -1013,15 +1133,23 @@ function Browser({
                 ))}
               </select>
             ) : ["folder", "rename", "renameFolder"].includes(modal) ? (
-              <input
-                required
-                autoFocus
-                maxLength={240}
-                aria-label="Name"
-                placeholder="Name"
-                value={value}
-                onChange={(e) => W(e.target.value)}
-              />
+              <div className="namefield">
+                <input
+                  required
+                  autoFocus
+                  maxLength={240}
+                  aria-label="Name"
+                  placeholder="Name"
+                  value={value}
+                  onChange={(e) => {
+                    setRenameError("");
+                    W(e.target.value);
+                  }}
+                />
+                {modal === "rename" && target.current.suffix && (
+                  <span>{target.current.suffix}</span>
+                )}
+              </div>
             ) : (
               <p>
                 {modal === "batchTrash"
@@ -1033,6 +1161,7 @@ function Browser({
                       : folder}
               </p>
             )}
+            {renameError && <p role="alert">{renameError}</p>}
             <footer>
               <button type="button" onClick={() => A("")}>
                 Cancel
