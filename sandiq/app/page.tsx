@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import {
+  ListChecks,
   Folder,
   Clock3,
   Star,
@@ -238,6 +239,15 @@ function Browser({
     [drag, D] = useState(false),
     [modal, A] = useState(""),
     [value, W] = useState("");
+  const [picked, pick] = useState<Set<string>>(() => new Set());
+  const anchor = useRef("");
+  const [page, setPage] = useState(0);
+  const pane = useRef<HTMLElement>(null);
+  function resetSelection() {
+    pick(new Set());
+    anchor.current = "";
+    S("");
+  }
   const upload = useRef<HTMLInputElement>(null),
     search = useRef<HTMLInputElement>(null),
     lock = useRef(false);
@@ -264,13 +274,15 @@ function Browser({
         if (document.querySelector("dialog")) return;
         O("");
         M(false);
-        if (!document.querySelector(".popup")) S("");
+        if (!document.querySelector(".popup")) resetSelection();
       }
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   }, []);
   function go(v: string, index?: number) {
+    resetSelection();
+    setPage(0);
     V(v);
     Q("");
     Filt("All types");
@@ -283,6 +295,8 @@ function Browser({
     } else P(index);
   }
   function choose(x: F) {
+    pick(new Set());
+    anchor.current = x.id;
     S(x.id);
     O("");
     const ids = [x.id, ...recent.filter((i) => i !== x.id)].slice(0, 100);
@@ -320,6 +334,92 @@ function Browser({
               ? recent.indexOf(a.id) - recent.indexOf(b.id)
               : 0,
   );
+  const perPage = 100;
+  const current = Math.min(
+    page,
+    Math.max(0, Math.ceil(files.length / perPage) - 1),
+  );
+  const visible = files.slice(current * perPage, (current + 1) * perPage);
+  const chosen = files.filter((x) => picked.has(x.id));
+  const count = chosen.length;
+  const allStarred = count > 0 && chosen.every((x) => x.star);
+  function all() {
+    if (!files.length) return;
+    pick(new Set(files.map((x) => x.id)));
+    anchor.current = files[0].id;
+    S("");
+    O("");
+    M(false);
+  }
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (
+        modal ||
+        e.altKey ||
+        !(e.ctrlKey || e.metaKey) ||
+        e.key.toLowerCase() !== "a"
+      )
+        return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest("input,textarea,select,[contenteditable],dialog")
+      )
+        return;
+      if (!files.length) return;
+      e.preventDefault();
+      if (!e.repeat) all();
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  });
+  useEffect(() => {
+    pick(new Set());
+    anchor.current = "";
+    setPage(0);
+    pane.current?.scrollTo(0, 0);
+  }, [view, query, filter]);
+  function selectFile(e: React.MouseEvent, x: F, checkbox = false) {
+    const additive = e.ctrlKey || e.metaKey;
+    if (!checkbox && !additive && !e.shiftKey && !count) {
+      choose(x);
+      return;
+    }
+    const next = new Set(picked);
+    const start = files.findIndex((item) => item.id === anchor.current);
+    if (e.shiftKey && start >= 0) {
+      if (!additive) next.clear();
+      const end = files.indexOf(x);
+      for (let i = Math.min(start, end); i <= Math.max(start, end); i++)
+        next.add(files[i].id);
+    } else {
+      if (!count && additive && anchor.current === selected && selected)
+        next.add(selected);
+      if (next.has(x.id)) next.delete(x.id);
+      else next.add(x.id);
+      anchor.current = x.id;
+    }
+    S("");
+    pick(next);
+    O("");
+  }
+  async function bulk(op: string) {
+    if (lock.current || !count) return;
+    lock.current = true;
+    B("Saving…");
+    N("");
+    O("");
+    try {
+      save(await archive.batch(op, new Set(chosen.map((x) => x.id)), value));
+      resetSelection();
+      A("");
+    } catch (e: any) {
+      N(e.message);
+      A("");
+    } finally {
+      lock.current = false;
+      B("");
+    }
+  }
   const f = files.find((x) => x.id === selected);
   async function run(
     op: string,
@@ -408,6 +508,8 @@ function Browser({
     rename: "Rename file",
     renameFolder: "Rename folder",
     removeFolder: "Remove empty folder?",
+    batchMove: "Move " + count + " selected",
+    batchTrash: "Move " + count + " to trash?",
     move: "Move file",
     delete: "Delete permanently?",
     clearDemo: "Remove sample files?",
@@ -575,7 +677,7 @@ function Browser({
           </button>
         </header>
         <div className="body">
-          <article>
+          <article ref={pane}>
             <div className="bar">
               <h1>{view}</h1>
               {folder && (
@@ -599,6 +701,15 @@ function Browser({
                 </div>
               )}
               <div className="tools">
+                {!count && files.length > 0 && (
+                  <button
+                    title="Select all files (Ctrl+A)"
+                    aria-label="Select all files"
+                    onClick={all}
+                  >
+                    <ListChecks />
+                  </button>
+                )}
                 <button
                   title="List view"
                   className={!grid ? "active" : ""}
@@ -649,6 +760,72 @@ function Browser({
                 )}
               </div>
             </div>
+            {count > 0 && (
+              <div className="batchbar">
+                <button
+                  title="Clear selection (Esc)"
+                  aria-label="Clear selection"
+                  onClick={resetSelection}
+                >
+                  <X size={17} />
+                </button>
+                <strong aria-live="polite">
+                  {count.toLocaleString()} selected
+                </strong>
+                {count < files.length && (
+                  <button onClick={all}>
+                    Select all {files.length.toLocaleString()}
+                  </button>
+                )}
+                {view === "Trash" ? (
+                  <button disabled={!!busy} onClick={() => bulk("restore")}>
+                    <RotateCcw size={17} />
+                    Restore
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      disabled={!!busy}
+                      onClick={() => bulk(allStarred ? "unstar" : "star")}
+                    >
+                      <Star size={17} />
+                      {allStarred ? "Unstar" : "Star"}
+                    </button>
+                    <button
+                      disabled={!!busy}
+                      onClick={() => ask("batchMove", folder)}
+                    >
+                      <FolderInput size={17} />
+                      Move
+                    </button>
+                    <button disabled={!!busy} onClick={() => ask("batchTrash")}>
+                      <Trash2 size={17} />
+                      Trash
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+            {files.length > perPage && (
+              <div className="pager">
+                <button
+                  title="Previous page"
+                  disabled={current === 0}
+                  onClick={() => setPage(current - 1)}
+                >
+                  <ArrowLeft size={16} />
+                </button>
+                {current * perPage + 1}–{current * perPage + visible.length} of{" "}
+                {files.length.toLocaleString()}
+                <button
+                  title="Next page"
+                  disabled={(current + 1) * perPage >= files.length}
+                  onClick={() => setPage(current + 1)}
+                >
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            )}
             {!grid && (
               <div className="row head">
                 <button
@@ -681,15 +858,30 @@ function Browser({
               </div>
             )}
             <div className={grid ? "grid" : "rows"}>
-              {files.map((x) => (
+              {visible.map((x) => (
                 <button
                   key={x.id}
-                  className={"row item " + (x === f ? "active" : "")}
-                  onClick={() => choose(x)}
+                  aria-pressed={picked.has(x.id)}
+                  className={
+                    "row item " + (x === f || picked.has(x.id) ? "active" : "")
+                  }
+                  onClick={(e) => selectFile(e, x)}
                 >
                   <span className="name">
                     <span className="icon">
                       <Thumb f={x} />
+                      <span
+                        title="Toggle selection"
+                        className={
+                          "tick " + (picked.has(x.id) ? "checked" : "")
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          selectFile(e, x, true);
+                        }}
+                      >
+                        {picked.has(x.id) && <Check size={15} />}
+                      </span>
                     </span>
                     <span>{x.name}</span>
                     {x.star && <Star size={13} fill="currentColor" />}
@@ -807,11 +999,13 @@ function Browser({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              act(modal);
+              if (modal === "batchMove") bulk("move");
+              else if (modal === "batchTrash") bulk("trash");
+              else act(modal);
             }}
           >
             <h2>{labels[modal]}</h2>
-            {modal === "move" ? (
+            {modal === "move" || modal === "batchMove" ? (
               <select value={value} onChange={(e) => W(e.target.value)}>
                 <option value="">All files</option>
                 {data.folders.map((v) => (
@@ -830,11 +1024,13 @@ function Browser({
               />
             ) : (
               <p>
-                {modal === "clearDemo"
-                  ? "This removes all demo items. Your uploads and folders will stay."
-                  : modal === "delete"
-                    ? f?.name + " will be permanently deleted."
-                    : folder}
+                {modal === "batchTrash"
+                  ? "You can restore these files from Trash."
+                  : modal === "clearDemo"
+                    ? "This removes all demo items. Your uploads and folders will stay."
+                    : modal === "delete"
+                      ? f?.name + " will be permanently deleted."
+                      : folder}
               </p>
             )}
             <footer>
@@ -842,15 +1038,17 @@ function Browser({
                 Cancel
               </button>
               <button className="primary" disabled={!!busy}>
-                {modal === "folder"
-                  ? "Create"
-                  : modal === "delete"
-                    ? "Delete"
-                    : modal === "move"
-                      ? "Move"
-                      : modal.startsWith("rename")
-                        ? "Save"
-                        : "Remove"}
+                {modal === "batchTrash"
+                  ? "Move to trash"
+                  : modal === "folder"
+                    ? "Create"
+                    : modal === "delete"
+                      ? "Delete"
+                      : modal === "move" || modal === "batchMove"
+                        ? "Move"
+                        : modal.startsWith("rename")
+                          ? "Save"
+                          : "Remove"}
               </button>
             </footer>
           </form>

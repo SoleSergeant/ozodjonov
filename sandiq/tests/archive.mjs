@@ -74,3 +74,26 @@ await assert.rejects(
   /changed elsewhere/,
 );
 console.log("Archive and mock Supabase API checks passed");
+const ids = new Set(Array.from({ length: 10000 }, (_, i) => String(i)));
+row.contents = {
+  folders: ["Target"],
+  files: Array.from(ids, (id) => ({ id, name: id, size: 1, folder: "" })),
+};
+await a.read();
+const before = row.revision;
+await a.batch("move", ids, "Target");
+assert.equal(row.revision, before + 1);
+assert.ok(row.contents.files.every((x) => x.folder === "Target"));
+const subset = new Set(["2", "5", "9999"]);
+await a.batch("star", subset);
+await a.batch("trash", subset);
+assert.equal(row.contents.files.filter((x) => x.trash && x.star).length, 3);
+await a.batch("restore", subset);
+assert.equal(row.contents.files.filter((x) => x.trash).length, 0);
+await assert.rejects(
+  a.batch("trash", new Set(["missing"])),
+  /Selection changed/,
+);
+console.log(
+  "10,000-file batch move, subset, restore and stale selection passed",
+);

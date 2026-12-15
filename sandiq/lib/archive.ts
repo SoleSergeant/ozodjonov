@@ -97,6 +97,42 @@ export class Archive {
       task.start();
     });
   }
+  async batch(op: string, ids: Set<string>, folder = "") {
+    if (this.revision < 0 || !ids.size) throw Error("No files selected.");
+    const s = structuredClone(this.state);
+    if (op === "move" && folder && !s.folders.includes(folder))
+      throw Error("Folder no longer exists.");
+    let matched = 0;
+    for (const f of s.files) {
+      if (!ids.has(f.id)) continue;
+      if (Boolean(f.trash) !== (op === "restore"))
+        throw Error("Selection changed. Refresh the archive.");
+      matched++;
+      switch (op) {
+        case "restore":
+          f.trash = false;
+          break;
+        case "trash":
+          f.trash = true;
+          break;
+        case "star":
+          f.star = true;
+          break;
+        case "unstar":
+          f.star = false;
+          break;
+        case "move":
+          f.folder = folder;
+          break;
+        default:
+          throw Error("Unsupported selection action");
+      }
+    }
+    if (matched !== ids.size)
+      throw Error("Selection changed. Refresh the archive.");
+    await this.persist(s);
+    return s;
+  }
   async change(
     op: string,
     params: Record<string, string>,
@@ -159,6 +195,17 @@ export class Archive {
     else if (op === "move") f.folder = folder;
     else if (op === "rename") f.name = name;
     else throw Error("Unknown operation");
+    await this.persist(s, uploaded);
+    if (op === "delete" && f && !f.demo) {
+      const { error } = await this.storage.remove([this.path(f.id)]);
+      if (error)
+        throw Error(
+          "Removed from the archive, but storage cleanup failed. Check Storage and reload.",
+        );
+    }
+    return s;
+  }
+  private async persist(s: State, uploaded = "") {
     const { data, error } = await this.db
       .from("sandiq_archive")
       .update({ contents: s, revision: this.revision + 1 })
@@ -174,13 +221,5 @@ export class Archive {
     }
     this.revision = data.revision;
     this.state = s;
-    if (op === "delete" && f && !f.demo) {
-      const { error } = await this.storage.remove([this.path(f.id)]);
-      if (error)
-        throw Error(
-          "Removed from the archive, but storage cleanup failed. Check Storage and reload.",
-        );
-    }
-    return s;
   }
 }
