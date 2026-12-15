@@ -3,7 +3,7 @@ import initial from '../../defaults.json'
 declare global {namespace Cloudflare {interface Env{BUCKET:R2Bucket}}}
 export const dynamic='force-dynamic'
 const err=(s:string,status=400)=>Response.json({error:s},{status})
-function owner(req:Request){return req.headers.get('oai-authenticated-user-id')||(process.env.NODE_ENV==='development'?'preview':'')}
+// The Worker authenticates the single owner before dispatching any request.
 async function read(key:string){
  const obj=await env.BUCKET.get(key)
  const state:any=obj?await obj.json():structuredClone(initial)
@@ -11,7 +11,7 @@ async function read(key:string){
  return {state,etag:obj?.etag}
 }
 export async function GET(req:Request){
- const user=owner(req);if(!user)return err('Sign in required',401)
+ const user='owner'
  const key=user+'/archive.json'
  const u=new URL(req.url),id=u.searchParams.get('id')
  const {state}=await read(key)
@@ -30,7 +30,7 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(req.headers.get('x-sandiq')!=='1'||req.headers.get('sec-fetch-site')==='cross-site')return err('Denied',403)
- const user=owner(req);if(!user)return err('Sign in required',401)
+ const user='owner'
  const key=user+'/archive.json'
  const p=new URL(req.url).searchParams,op=p.get('op'),id=p.get('id'),name=p.get('name')?.trim(),folder=p.get('folder')||''
  const {state:s,etag}=await read(key)

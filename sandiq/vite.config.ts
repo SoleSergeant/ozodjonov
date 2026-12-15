@@ -41,11 +41,7 @@ export default defineConfig(async () => {
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
-        config: {
-          r2_buckets: [{binding:"BUCKET",bucket_name:"relay-files"}],
-          main: "./worker/index.ts",
-          compatibility_flags: ["nodejs_compat"],
-        },
+        configPath: "./wrangler.jsonc",
       }),
     ],
   };
