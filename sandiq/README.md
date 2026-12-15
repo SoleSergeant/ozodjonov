@@ -1,18 +1,28 @@
 # Sandiq
 
-Single-owner archive deployed independently from the Astro portfolio. Keep the R2 bucket private. This app does not import files from ChatGPT Sites.
+A single-owner personal file archive. Cloudflare Workers serves the UI. Supabase Auth handles email and password sign-in, Postgres stores the versioned archive index, and a private Supabase Storage bucket holds the files. No R2, Access policy, or privileged API key is required.
+
+## Set up a new Supabase project
+
+1. Use a dedicated project. In Authentication, disable public sign-ups. Create the owner in Users with email and password, mark that email confirmed, and copy the user UUID.
+2. Open [supabase/setup.sql](supabase/setup.sql) in the SQL Editor. In the editor only, replace REPLACE_WITH_OWNER_UID with that UUID and run the script once. It creates the archive, private sandiq bucket, and row-level policies. Do not run this in a shared project with existing Storage policies.
+3. Copy the project URL and **publishable** key from Connect or Settings. Never enter a secret or service-role key. Test the owner login, upload a test file, download it and sign out. Do not rely on this as your only backup.
 
 ## Cloudflare Workers Builds
 
-1. In R2 create a private bucket named `sandiq-storage`. The Worker binds it as `BUCKET`.
-2. In Workers & Pages import `SoleSergeant/ozodjonov` from GitHub. Use Worker name `sandiq`, production branch `main`, root directory `sandiq`, Node 22.16+ and npm. Build with `npm run build` and deploy with `npx wrangler deploy --config dist/server/wrangler.json`. Disable non-production branch deployments. The Worker denies requests until configured.
-3. In Zero Trust create a self-hosted Access application for `sandiq.ozodjonov.com` on all paths. Add a single Allow policy for your exact email. Copy the application Audience (AUD) tag and the team name from the team domain.
-4. In the Worker's runtime Variables and Secrets, set `ACCESS_TEAM` to just the name before .cloudflareaccess.com, `ACCESS_AUD` to the application AUD tag and `OWNER_EMAIL` to your allowed email. Deploy the updated settings. Keep these values stable, especially the owner email. Changing it transfers access to the same archive.
-5. Under Worker Settings, Domains & Routes, add the custom domain `sandiq.ozodjonov.com`. Resolve any conflicting old DNS record for that subdomain only. Do not point this hostname to ChatGPT Sites. Keep workers.dev and preview URLs disabled.
-6. Verify sign-in in a private browser window. Upload a test file and download it before moving real files. Production access requires Cloudflare Access and a signed, unexpired token matching your configured issuer, audience and email.
+Import SoleSergeant/ozodjonov under Workers & Pages, using the sandiq directory, branch main, Worker name sandiq, Node 22.16+ and npm. Build with `npm run build`. Deploy with `npx wrangler deploy --config dist/server/wrangler.json`. Keep non-production deployments off.
 
-## Local development
+Set these **runtime** variables under Worker Settings → Variables and Secrets and deploy the settings:
 
-From this directory run `npm ci`, then `npm run dev`. The local development build skips authentication and uses emulated R2. Keep the dev server private. Run `npm run build` followed by `node tests/access.mjs` for local signed-token and upload/download checks. Use `npx wrangler deploy --config dist/server/wrangler.json --dry-run` to check packaging.
+- SUPABASE_URL — https://PROJECT_REF.supabase.co with no trailing slash
+- SUPABASE_PUBLISHABLE_KEY — the key beginning with sb_publishable_
 
-Files are limited to 90 MiB each. The public demo directory contains examples only. Never commit uploaded files, secrets, or local state.
+The Worker publishes only these two browser-safe settings. Until configured, the login page reports that the archive is offline. Remove obsolete Access variables once the new login works. Add sandiq.ozodjonov.com as a custom domain under Domains & Routes. Check for a conflicting old CNAME on that subdomain only. Leave the portfolio domain unchanged.
+
+## Data and limits
+
+The new archive starts with removable samples. No legacy R2 objects are imported. Keep the old archive intact until you have downloaded and re-uploaded your files and verified them. The upload cap is 50 MiB or the project's lower limit. Transfers over 6 MiB retry in chunks within the active upload. Closing the tab ends that transfer. Preview and download URLs expire after an hour and should be treated as private. The archive index is one JSONB row with optimistic locking. Refresh after a conflicting write.
+
+## Local checks
+
+From this directory run `npm ci`, `npx tsc --noEmit`, `npm run build`, `node tests/access.mjs`, `node tests/archive.mjs` and `npx wrangler deploy --config dist/server/wrangler.json --dry-run`. Tests use synthetic configuration and mocked API responses. Use a local ignored .dev.vars file for development with `npm run dev`.

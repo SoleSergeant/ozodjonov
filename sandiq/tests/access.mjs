@@ -1,37 +1,39 @@
-import { readdirSync } from 'node:fs'
-import { Miniflare, Response } from 'miniflare'
-import { generateKeyPair, exportJWK, SignJWT } from 'jose'
-import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
+import { readdirSync } from "node:fs";
+import { Miniflare } from "miniflare";
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
 
-const issuer = 'https://test-team.cloudflareaccess.com'
-const { publicKey, privateKey } = await generateKeyPair('RS256')
-const jwk = { ...await exportJWK(publicKey), kid: 'local-key', alg: 'RS256' }
-const sign = (email, audience = 'test-aud', expires = '5m') =>
-  new SignJWT({email}).setSubject('test-id').setIssuer(issuer).setAudience(audience)
-    .setExpirationTime(expires).setProtectedHeader({alg:'RS256', kid:jwk.kid}).sign(privateKey)
-const owner = 'owner@example.org'
-const mf = new Miniflare({
-  modulesRoot:resolve('dist/server'),modules:['index.js', ...readdirSync('dist/server',{recursive:true}).filter(p=>p.endsWith('.js')&&p!=='index.js')].map(p=>({type:'ESModule',path:resolve('dist/server',p)})),
-  compatibilityDate:'2026-05-15', compatibilityFlags:['nodejs_compat'],
-  r2Buckets: ['BUCKET'], bindings:{ ACCESS_TEAM:'test-team', ACCESS_AUD:'test-aud', OWNER_EMAIL:owner },
-  outboundService: async req => {
-    assert.equal(req.url, issuer+'/cdn-cgi/access/certs')
-    return Response.json({keys:[jwk]})
+const root = resolve("dist/server");
+const modules = [
+  "index.js",
+  ...readdirSync(root, { recursive: true }).filter(
+    (p) => p.endsWith(".js") && p !== "index.js",
+  ),
+].map((p) => ({ type: "ESModule", path: resolve(root, p) }));
+const url = "https://example.supabase.co";
+for (const key of ["", "sb_secret_example", "sb_publishable_example"]) {
+  const mf = new Miniflare({
+    modulesRoot: root,
+    modules,
+    compatibilityDate: "2026-05-15",
+    compatibilityFlags: ["nodejs_compat"],
+    bindings: { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key },
+  });
+  try {
+    const response = await mf.dispatchFetch("https://example.org/api/files");
+    const body = await response.json();
+    if (key.startsWith("sb_publishable_")) {
+      assert.equal(response.status, 200);
+      assert.deepEqual(body, { url, key });
+    } else {
+      assert.equal(response.status, 503);
+      assert.equal(body.key, undefined);
+    }
+    const page = await mf.dispatchFetch("https://example.org/");
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Open your archive/);
+  } finally {
+    await mf.dispose();
   }
-})
-const request = (jwt, path='', options={}) => mf.dispatchFetch('https://example.org/api/files'+path,
-  { ...options, headers:{'Cf-Access-Jwt-Assertion':jwt, ...options.headers} })
-try {
-  assert.equal((await request('')).status,403)
-  assert.equal((await request(await sign('someone@example.org'))).status,403)
-  assert.equal((await request(await sign(owner,'other'))).status,403)
-  assert.equal((await request(await sign(owner,'test-aud','-2m'))).status,403)
-  const jwt=await sign(owner)
-  const response=await request(jwt,'?op=add&name=example.txt',{method:'POST',headers:{'x-sandiq':'1','content-length':'9'},body:'test data'})
-  assert.equal(response.status,200, response.status===200?'':await response.text())
-  const id=(await response.json()).files[0].id
-  assert.equal((await request('', '?id='+id)).status,403)
-  assert.equal(await (await request(jwt,'?id='+id+'&download=1')).text(),'test data')
-  console.log('Access checks and R2 upload/download passed.')
-} finally { await mf.dispose() }
+}
+console.log("Login and browser configuration checks passed");
