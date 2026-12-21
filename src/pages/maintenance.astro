@@ -71,50 +71,6 @@ import '@fontsource/courier-prime/latin-400.css';
     <rect x="224" y="307" width="32" height="31" rx="11" fill="url(#rubyFill)"/>
     {[[51,169],[140,52],[384,55],[418,253],[154,286],[322,305],[60,295]].map(([x,y],i)=><path transform={`translate(${x} ${y}) scale(${i%2?.75:1})`} fill="#bf812f" d="M0-17Q1 0 12 0Q0 1 0 17Q-1 0-12 0Q0-1 0-17"/>)}
   </g>
-  <linearGradient id="wrap" x2=".95" y2=".35"><stop stop-color="#bc8072"/><stop offset=".38" stop-color="#ffe8ce"/><stop offset=".65" stop-color="#fff5dc"/><stop offset="1" stop-color="#e9ac92"/></linearGradient>
-  <linearGradient id="silk" x2=".25" y2="1"><stop stop-color="#ff9292"/><stop offset=".45" stop-color="#cb2149"/><stop offset="1" stop-color="#7a0c34"/></linearGradient>
-  <g id="bud">
-    <path fill="url(#pinkFill)" d="M0 4Q-41-2-26-69L-14-57Q-4-81 6-81L24-58Q40-11 0 4"/>
-    <path fill="url(#silk)" d="M0 5Q-40-2-34-75Q6-55 8-2"/>
-    <path fill="url(#pinkFill)" d="M0 6Q-13-43 34-72Q40 0 0 6"/>
-    <path fill="none" stroke="#ffe5cf" stroke-width="1.7" d="M1 4Q-11-45 34-72M-4-3Q-27-27-33-74"/>
-  </g>
-  <g id="rose">
-    {Array.from({length:24},(_,i)=><g transform={`rotate(${i*137}) scale(${1-i*.038})`}>
-      <path fill="url(#silk)" d="M-44-16Q-37-60-6-56C19-54 44-62 47-16Q37 27 0 30Q-40 31-44-16"/>
-      <path fill="url(#pinkFill)" d="M-44-16Q-38-59-6-56C21-54 44-62 47-16Q30-46-6-43Q-36-42-44-16"/>
-    </g>)}
-  </g>
-  <g id="sprig">
-    {Array.from({length:8},(_,i)=><g transform={`translate(0 ${-11*i}) rotate(${i%2?36:-36})`}>
-      <path d="M0 0V-35" stroke="#92a16c" stroke-width="2"/>
-      <use href="#cream" transform="translate(0 -35) scale(.16)"/>
-    </g>)}
-    <path d="M0 15V-86" stroke="#859263" stroke-width="2"/>
-  </g>
-  <g id="gift">
-    <path fill="url(#wrap)" stroke="#ffe5ae" stroke-width="3" d="M254 598L25 314L152 265L271 130L384 205L475 196L456 285L513 304L304 598Z"/>
-    {[[123,233,-52],[169,184,-35],[274,163,-14],[342,178,27],[408,237,42],[425,302,56],[175,335,-71],[385,334,58],[211,202,-12]].map(([x,y,a])=><use href="#leaf" transform={`translate(${x} ${y}) rotate(${a}) scale(1.25)`}/>)}
-    {[[115,271,-29],[193,171,-24],[298,155,17],[402,222,34],[355,343,44],[154,322,-40]].map(([x,y,a])=><use href="#sprig" transform={`translate(${x} ${y}) rotate(${a})`}/>)}
-    {[[139,182,-31],[242,124,-10],[369,166,25],[448,286,48],[102,300,-46]].map(([x,y,a])=><g>
-      <path stroke="#55724c" stroke-width="6" fill="none" d={`M270 510Q${x} ${y+66} ${x} ${y-8}`}/>
-      <use href="#bud" transform={`translate(${x} ${y}) rotate(${a}) scale(1.1)`}/>
-    </g>)}
-    {[[201,177,1.02,'rose'],[316,177,.98,'pink'],[126,234,.69,'cream'],[399,234,.88,'rose'],[253,244,1.31,'rose'],[330,260,.67,'cream'],[156,304,1,'pink'],[385,322,.9,'ruby'],[234,343,.78,'cream'],[304,342,1.14,'rose']].map(([x,y,s,n],i)=><g>
-
-      <g transform={`translate(${x} ${y}) rotate(${i*47}) scale(${s})`}><use href={'#'+n} class="blossom" style={`animation-delay:${6.35+i*.1}s`}/></g>
-    </g>)}
-    <path fill="url(#wrap)" stroke="#fff4d4" stroke-width="3" d="M64 320Q176 312 335 499L355 612L212 653L238 500Z"/>
-    <path fill="url(#wrap)" stroke="#fff4d4" stroke-width="3" d="M481 322Q360 307 226 506L188 607L331 644L304 507Z"/>
-    <path fill="#a96655" opacity=".33" d="M231 506L323 399L254 499L215 614Z M304 505L379 410L286 497L326 621Z"/>
-    {[1,-1].map(sign=><g transform={`translate(269 501) scale(${sign} 1) rotate(${sign*7})`}>
-      <path fill="#790a32" d="M0 3Q-129 33-126-28Q-111-88 0 3"/>
-      <path fill="url(#silk)" d="M0 0Q-63-99-117-57Q-134-39-122-11Q-113-58 0 6M0-5Q-63 36-119-11Q-110 32 0 17"/>
-      <path fill="url(#silk)" d="M0-7C-79 28-28 118-137 160L-91 151L-87 181C-14 143-53 60 16 1"/>
-    </g>)}
-    <rect x="245" y="477" width="50" height="49" rx="17" fill="url(#silk)"/>
-    <path d="M270 514C237 493 265 485 270 497C278 482 301 496 270 514" fill="#ffde9c"/>
-  </g>
 </defs>
 </svg>
 <style is:global>
@@ -189,15 +145,20 @@ button:disabled{opacity:.55;cursor:default}
 .portrait b{position:absolute;bottom:-12px;right:-34px;background:#fff5edeb;border:3px double;transform:rotate(12deg);font:600 12px var(--type);text-transform:uppercase;padding:5px}
 body.departing{overflow:hidden}
 .departing header,.departing main,.departing footer{animation:fade .82s forwards;pointer-events:none}
-#night{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#a44b64 0%,#532342 44%,#20162e 90%);animation:appear 1.4s both}
-#night h2{outline:none;color:#fff4df;text-align:center;margin:0;font:italic 500 clamp(20px,4vw,28px)/1.4 var(--serif);letter-spacing:0;animation:appear 1.3s 1s backwards,fade 1.25s 4.9s forwards}
-#night svg{position:absolute;width:min(98vw,69svh);height:auto;filter:drop-shadow(0 12px 22px #24091e66);animation:lift 3.5s 6.2s cubic-bezier(.18,.77,.19,1) both}
-.star{position:absolute;border-radius:100%;background:#fff4c3;box-shadow:0 0 7px #ffe290}
+#night{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:#050308;animation:appear 1.4s both}
+.stage{position:relative;width:min(100vw,63.63dvh);aspect-ratio:420/660}
+.stage canvas{width:100%;display:block}
+.stage p{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#night button{background:none;color:#ffdaa1;border:0}
+#night button[hidden]{display:none}
+#night #sound{position:absolute;top:calc(12px + env(safe-area-inset-top));right:5vw}
+#seal{position:absolute;top:53%;left:50%;transform:translate(-50%,-50%);width:22%;height:14%;padding:0}
+#seal svg{width:61%;filter:drop-shadow(0 0 12px #fe2849aa);animation:pulse 1.65s ease-in-out infinite}
+#seal span,#replay{position:absolute;font:13px var(--type);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+#seal span{top:184%;left:50%;transform:translateX(-50%)}
+#replay{bottom:1%;left:50%;transform:translateX(-50%);animation:appear .7s both}
+@keyframes pulse{50%{transform:scale(1.13)}}
 @keyframes fade{to{opacity:0}}
-@keyframes lift{from{opacity:0;transform:translateY(64svh) scale(.77) rotate(-8deg)}}
-@keyframes bloom{from{transform:scale(.45) rotate(-18deg)}}
-.departing .blossom{animation:bloom 2.3s backwards}
-
 @media(max-width:800px){
 header div{height:58px;gap:6px;font-size:11px}
 header div>svg{width:30px}
@@ -233,8 +194,6 @@ header div{font-size:10px;letter-spacing:0}
 }
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}
-#night h2{animation:fade .01s 5s forwards!important}
-#night svg{animation:appear .01s 5.01s backwards!important}
 }
 @keyframes appear{from{opacity:0}}
 </style>
@@ -461,7 +420,8 @@ function bag(){
   if(form) form.onsubmit=e=>{
     e.preventDefault()
     chime(659)
-    show(`<div class="stack"><h2>Order confirmed</h2><p>Estimated delivery after graduation. One item arrived early, though.</p><small>✿ A letter from the flower department</small>${button('open','Open the letter',true)}</div>`)
+    show(`<div class="stack"><h2>Order confirmed</h2><p>Estimated delivery after graduation. One item arrived early, though.</p></div>`)
+    setTimeout(openDecision,1900)
   }
 }
 function complain(){
@@ -473,35 +433,320 @@ function complain(){
     show(`<div class="stack"><h2>Complaint filed</h2><p>Your opinion is very important to us. Please allow 7–10 business years for a response.</p>${button('All','Back to shop',true)}</div>`)
   }
 }
+// The letter and the bouquet share a fixed coordinate system, even on rotation.
 function openDecision(){
-  document.body.classList.add('departing')
-  const stars=Array.from({length:90},()=>{
-    const size=Math.random()*2+.6
-    return `<i class="star" style="width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*85}%"></i>`
-  })
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const night=document.createElement('section')
   night.id='night'
-  night.innerHTML=`${stars.join('')}<h2 tabindex="-1">we can't buy you flowers,<br/> but we can at least code.</h2>
-    <svg viewBox="0 0 540 710" role="img" aria-label="A hand-tied bouquet of roses and pink tulips in gold paper with a red satin bow"><use href="#gift"/></svg>`
+  night.innerHTML=`<div class="stage">
+    <canvas width="840" height="1320" aria-hidden="true"></canvas>
+    <button id="seal" aria-label="Tap the heart to open the letter">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="#bc1039" stroke="#ffaf83" stroke-width="1.4" d="M32 57C24 49 3 36 3 20C3 3 24 2 32 17C41 2 61 3 61 20C61 36 40 49 32 57Z"/>
+        <path fill="none" stroke="#ffd4ad" stroke-linecap="round" stroke-width="2" d="M10 22Q11 10 21 14"/>
+      </svg>
+      <span>Tap the heart</span>
+    </button>
+    <p role="status"></p>
+    <button id="replay" hidden>↻ Replay</button>
+  </div>`
   document.body.append(night)
-  night.querySelector('h2').focus({preventScroll:true})
+  night.append(sound)
+  document.body.classList.add('departing')
   document.querySelectorAll('header,main,footer').forEach(el=>el.inert=true)
-  const start=matchMedia('(prefers-reduced-motion: reduce)').matches?5:6.1
-  ;[392,523,659,784,1047].forEach((hz,i)=>chime(hz,start+i*.32,1.85))
+  const seal=night.querySelector('#seal')
+  const replay=night.querySelector('#replay')
+  const status=night.querySelector('p')
+  const canvas=night.querySelector('canvas')
+  const ctx=canvas.getContext('2d')
+  ctx.scale(2,2)
+  const lines=["we can't buy you flowers,","but we can at least code."]
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function layer(){
+    const c=document.createElement('canvas')
+    c.width=840
+    c.height=1320
+    const g=c.getContext('2d',{willReadFrequently:true})
+    g.scale(2,2)
+    return g
+  }
+  function path(g,d,fill,stroke,width=1){
+    const p=new Path2D(d)
+    if(fill){g.fillStyle=fill;g.fill(p)}
+    if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke(p)}
+  }
+  function glow(g,x,y,r,color){
+    const light=g.createRadialGradient(x,y,0,x,y,r)
+    light.addColorStop(0,color)
+    light.addColorStop(1,'transparent')
+    g.fillStyle=light
+    g.fillRect(x-r,y-r,2*r,2*r)
+  }
+  const sky=layer()
+  glow(sky,210,295,250,'#47122482')
+  for(let i=0;i<170;i++){
+    sky.fillStyle=i%5?'#ffe2ac55':'#fff2dcba'
+    sky.fillRect(Math.random()*420,Math.random()*660,Math.random()+.3,1)
+  }
+  function background(){
+    ctx.clearRect(0,0,420,660)
+    ctx.drawImage(sky.canvas,0,0,420,660)
+  }
+  // Build the three folding surfaces once from rows of gold characters.
+  function paper(d,tint,edge){
+    const g=layer()
+    path(g,d,tint,edge,1.3)
+    g.clip(new Path2D(d))
+    g.font='5px monospace'
+    const glyphs='01<>*/+.:{};'
+    for(let y=118;y<465;y+=5)for(let x=44;x<378;x+=3.4){
+      g.fillStyle=['#ffc77955','#efb97088','#fff2b799','#fda97444'][Math.floor(Math.random()*4)]
+      g.fillText(glyphs[Math.floor(Math.random()*glyphs.length)],x,y)
+    }
+    return g.canvas
+  }
+  const pocket=paper('M49 230H371V434H49Z','#21101a','#ffd58e')
+  const front=paper('M49 230L210 353L371 230V434H49Z','#291316','#f9c088')
+  const flap=paper('M49 230L210 358L371 230Z','#51251d','#ffecb4')
+  function letter(t,g=ctx){
+    const lift=ease((t-.72)/1.45)
+    const angle=Math.cos(Math.PI*ease(t/1.04))
+    g.save()
+    g.translate(0,50*lift)
+    g.drawImage(pocket,0,0,420,660)
+    function fold(){
+      g.save()
+      g.translate(0,230)
+      g.scale(1,angle)
+      g.drawImage(flap,0,-230,420,660)
+      g.restore()
+    }
+    if(angle<0)fold()
+    if(lift>0){
+      g.save()
+      g.beginPath()
+      g.rect(49,0,322,433)
+      g.clip()
+      g.translate(0,201*(1-lift))
+      g.fillStyle='#160f17'
+      g.fillRect(64,128,292,290)
+      g.strokeStyle='#e3b476'
+      g.strokeRect(64,128,292,290)
+      g.strokeRect(69,133,282,280)
+      g.textAlign='center'
+      g.fillStyle='#ffce90'
+      g.font='17px serif'
+      g.fillText('✦',210,168)
+      g.fillText('♥',210,292)
+      g.fillStyle='#fff2db'
+      g.font='italic 500 22px Newsreader, Georgia, serif'
+      lines.forEach((s,i)=>g.fillText(s,210,215+i*33,265))
+      g.restore()
+    }
+    g.drawImage(front,0,0,420,660)
+    path(g,'M49 434L166 320M371 434L254 320',null,'#ecad74')
+    if(angle>=0)fold()
+    g.restore()
+  }
+  const bouquet=layer()
+  const roses=[[136,194,54],[268,177,58],[205,132,50],[80,265,49],[337,252,51],[277,302,55],[149,315,53],[208,238,69]]
+  for(const [x,y] of roses){
+    path(bouquet,`M${x} ${y} Q${x} ${y+70} 210 463L${210+(210-x)*.32} ${542+x%32}`,null,'#62b896',3)
+  }
+  for(const [x,y,a] of [[153,210,-52],[188,167,-28],[254,190,25],[308,223,51],[113,355,-59],[298,346,55],[194,427,-55],[230,421,49],[210,458,-25],[213,465,24]]){
+    bouquet.save()
+    bouquet.translate(x,y)
+    bouquet.rotate(a*Math.PI/180)
+    path(bouquet,'M0 0Q-46-51 0-113Q40-53 0 0Z','#08604b','#65e5ac',1.6)
+    path(bouquet,'M0 0V-108M0-26L-17-54M0-40L16-68M0-59L-13-78',null,'#9bffcb')
+    bouquet.restore()
+  }
+  for(const dir of [-1,1]){
+    bouquet.save()
+    bouquet.translate(210,457)
+    bouquet.scale(dir,1)
+    path(bouquet,'M0 0C-94-95-127 13-8 1C-74 26-29 61-95 95L-62 87L-59 104C-12 76-49 34 0 9Z','#8e1837','#ffac8c',2)
+    path(bouquet,'M-7-3Q-75-46-72-16Q-67-5-7-3','#240e1b','#ff4964')
+    bouquet.restore()
+  }
+  path(bouquet,'M210 468C168 444 203 429 210 445C221 427 248 446 210 468','#de2148','#ffcca2')
+  // Overlapping petals spiral into a tight centre. Sample the painted edges
+  // to give the luminous characters the same contour as each petal.
+  roses.forEach(([x,y,r],n)=>{
+    const g=bouquet
+    g.save()
+    g.translate(x,y)
+    g.scale(r/60,r/60)
+    g.rotate(n*1.9)
+    glow(g,0,0,90,'#ff154a99')
+    for(let i=0;i<17;i++){
+      g.rotate(2.39+.18*Math.sin(i*3+n))
+      g.save()
+      const scale=Math.pow(1-i/18,1.12)
+      g.scale(scale,scale*(1+.087*Math.cos(i*3+n)))
+      const fill=g.createLinearGradient(0,-57,0,10)
+      fill.addColorStop(0,n%3?'#ff5970':'#ffadb3')
+      fill.addColorStop(.22,n%3?'#7e0928':'#ae2446')
+      fill.addColorStop(.65,'#290414')
+      path(g,'M-46-12C-51-28-37-54-9-56Q11-61 26-51C48-46 52-26 43-7Q32 18 1 24Q-37 18-46-12',fill,'#ff8395',2.2)
+      path(g,'M-44-28Q-21-53 4-44Q34-37 45-18Q35-44 9-49Q-22-56-44-28','#ff7a8d')
+      g.restore()
+    }
+    g.restore()
+  })
+  const ink=layer()
+  letter(3,ink)
+  function samples(g,step){
+    const pixels=g.getImageData(0,0,840,1320).data
+    const points=[]
+    for(let y=0;y<660;y+=step)for(let x=0;x<420;x+=step){
+      const k=4*(Math.round(y*2)*840+Math.round(x*2))
+      const r=pixels[k],green=pixels[k+1],b=pixels[k+2]
+      if(pixels[k+3]<50 || Math.max(r,green)<60)continue
+      points.push({x,y,r,green,b})
+    }
+    return points
+  }
+  const source=samples(ink,1)
+  const words=source.filter(p=>p.x>74&&p.x<346&&p.y>235&&p.y<310&&p.r>170)
+  const lights=layer()
+  lights.font='bold 3.6px monospace'
+  lights.textAlign='center'
+  lights.textBaseline='middle'
+  const particles=samples(bouquet,2).map((p,i)=>{
+    const {x,y,r,green,b}=p
+    const pool=i%3?source:words
+    const start=pool[Math.floor(Math.random()*pool.length)]||p
+    const color=`rgb(${r} ${green} ${b})`
+    lights.fillStyle=color
+    lights.fillText('love01{}*+'.charAt(i%10),x,y)
+    if(i%7===0)lights.fillRect(x,y,1.3,1.3)
+    let order=0
+    for(let j=0;j<roses.length;j++){
+      const [cx,cy,radius]=roses[j]
+      const d=Math.hypot(x-cx,y-cy)/radius
+      if(d<1)order=.18*j+d*.58
+    }
+    return {x,y,start,color,order,seed:Math.random(),arc:Math.random()*300-150}
+  })
+  const finished=layer()
+  finished.globalAlpha=.52
+  finished.drawImage(bouquet.canvas,0,0,420,660)
+  finished.globalAlpha=1
+  finished.shadowColor='#ff174f'
+  finished.shadowBlur=6
+  finished.drawImage(lights.canvas,0,0,420,660)
+  finished.shadowBlur=0
+  finished.globalCompositeOperation='lighter'
+  finished.globalAlpha=.12
+  finished.drawImage(lights.canvas,0,0,420,660)
+  function scatter(t){
+    const fade=ease(t/.95)
+    ctx.globalAlpha=1-fade
+    ctx.drawImage(ink.canvas,0,0,420,660)
+    ctx.globalAlpha=.78*fade*(1-ease((t-3.8)/.97))
+    for(const p of particles){
+      const f=ease((t-p.seed*.6)/(2.12+p.order))
+      const arc=4*f*(1-f)
+      const x=p.start.x+(p.x-p.start.x)*f+arc*p.arc
+      const y=p.start.y+(p.y-p.start.y)*f+arc*(p.seed*310-180)
+      ctx.fillStyle=f<.35?'#ffcf96':p.color
+      ctx.fillRect(x,y,.65+p.seed,.6+p.seed)
+    }
+    ctx.globalAlpha=1
+  }
+  function drawGift(t){
+    ctx.globalAlpha=ease((t-3.65)/1.15)
+    ctx.drawImage(finished.canvas,0,0,420,660)
+    ctx.globalAlpha=1
+    if(reduced)return
+    for(let i=0;i<22;i++){
+      const age=(t-4.3-i*.23)/(3+i%3)
+      if(age<0||age>1)continue
+      ctx.save()
+      ctx.globalAlpha=Math.sin(age*Math.PI)
+      ctx.translate(210+Math.sin(i*34)*142+32*Math.sin(age*7+i),173+i%5*33+age*415)
+      ctx.rotate(i+age*8)
+      ctx.scale(.65+.35*Math.sin(age*14),1)
+      path(ctx,'M0 6Q-10-4 0-6Q8-6 0 6',i%2?'#ff4963':'#ffacb0')
+      ctx.restore()
+    }
+  }
+  function music(){
+    if(!enabled)return
+    // A short original piano phrase with a percussive attack and decaying overtones.
+    for(const tone of phrase)if(tone.context===audio)tone.stop()
+    phrase=[]
+    const notes=[48,55,64,67,71,69,52,59,64,67,62,60,41,48,57,60,64,67,43,50,59,62,67,71,48,55,60,64,67,72]
+    notes.forEach((note,i)=>{
+      const start=audio.currentTime+i*.42
+      const hz=440*2**((note-69)/12)
+      for(const [partial,volume] of [[1,.069],[2.002,.026],[3.01,.013],[4.02,.005]]){
+        const wave=audio.createOscillator(),gain=audio.createGain()
+        wave.frequency.value=hz*partial
+        gain.gain.setValueAtTime(0,start)
+        gain.gain.linearRampToValueAtTime(volume,start+.009)
+        gain.gain.exponentialRampToValueAtTime(.0001,start+3.8/partial)
+        wave.connect(gain).connect(audio.destination)
+        phrase.push(wave)
+        wave.start(start)
+        wave.stop(start+4/partial)
+      }
+    })
+  }
+  function reset(){
+    replay.hidden=true
+    status.textContent=''
+    background()
+    letter(0)
+    seal.hidden=false
+    seal.focus({preventScroll:true})
+  }
+  let pending
+  let phrase=[]
+  replay.onclick=()=>{cancelAnimationFrame(pending);reset()}
+  seal.onclick=()=>{
+    seal.hidden=true
+    if(enabled&&audio.state!=='running')audio.resume().catch(()=>setSound(false))
+    music()
+    const start=performance.now()
+    let previous=-100
+    function frame(now){
+      const t=(now-start)/1000
+      if(now-previous<30){pending=requestAnimationFrame(frame);return}
+      previous=now
+      background()
+      const elapsed=t-6.25
+      if(t<6.25){
+        if(reduced||t>=2.2)ctx.drawImage(ink.canvas,0,0,420,660)
+        else letter(t)
+        if(!status.textContent&&(reduced||t>1.6))status.textContent=lines.join(' ')
+      }else if(reduced){
+        ctx.drawImage(finished.canvas,0,0,420,660)
+      }else{
+        if(elapsed<4.8)scatter(elapsed)
+        if(elapsed>3.65)drawGift(elapsed)
+      }
+      if(t>=(reduced?6.25:11.1)&&replay.hidden){
+        status.textContent='A bouquet of glowing roses tied with a red ribbon.'
+        replay.hidden=false
+      }
+      if(t<(reduced?6.25:20))pending=requestAnimationFrame(frame)
+    }
+    pending=requestAnimationFrame(frame)
+  }
+  reset()
 }
+
 view.onclick=e=>{
   const action=e.target.closest('button')?.dataset.go
   if(!action) return
-  if(action==='open'){
-    chime(392,0,1.5)
-    chime(523,.24,1.5)
-  }else chime(action==='deny'?262:action.startsWith('add')?784:523)
+  chime(action==='deny'?262:action.startsWith('add')?784:523)
   if(action==='deny'){
     document.querySelector('#note').textContent=['Lying is a punishable offence. Try again.','Your flower history says otherwise.','The tulips have identified you.'][denials++%3]
   }else if(action==='apply') apply()
   else if(action==='appeal') shop()
   else if(action==='complain') complain()
-  else if(action==='open') openDecision()
   else if(action==='home') home()
   else if(action==='bag') bag()
   else if(/\d$/.test(action)){
