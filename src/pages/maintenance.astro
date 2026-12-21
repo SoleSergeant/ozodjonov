@@ -25,154 +25,166 @@ import '@fontsource/courier-prime/latin-400.css';
     <span>Sound off</span>
   </button>
 </div></header>
-<main>
-  <article>
-    <div class="meta">File № 001 / Personal affairs <span>Confidential</span></div>
-    <section id="view"></section>
-  </article>
-</main>
-<footer>Department of Princess Maintenance</footer>
+<main id="view"></main>
+<footer><span>File № 001</span> ✦ <span>Confidential</span></footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
-  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="3" stitchTiles="stitch"/></filter>
-  <linearGradient id="petal" x2=".9" y2=".4"><stop stop-color="#ae283e"/><stop offset=".55" stop-color="#ef6872"/><stop offset="1" stop-color="#ffb5a2"/></linearGradient>
-  <linearGradient id="fold" x2=".7" y2="1"><stop stop-color="#fff6db"/><stop offset="1" stop-color="#dcc299"/></linearGradient>
-  <radialGradient id="wax"><stop stop-color="#d24a39"/><stop offset=".8" stop-color="#952320"/><stop offset=".9" stop-color="#df5840"/><stop offset="1" stop-color="#861d19"/></radialGradient>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="3" stitchTiles="stitch"/></filter>
+  <linearGradient id="leafColor" x2="1" y2=".2"><stop stop-color="#234936"/><stop offset=".5" stop-color="#557354"/><stop offset="1" stop-color="#9d9d58"/></linearGradient>
+  <path id="leafBlade" d="M0 0Q-40-48 12-106Q34-51 0 0"/>
   <g id="leaf">
-    <path fill="#355d48" d="M0 0Q-32-42 3-92Q31-40 0 0"/>
-    <path fill="#718359" d="M0 0Q-28-43 3-92Q-6-55 0 0"/>
-    <path stroke="#c7b976" d="M0 0Q-4-43 3-87M-2-31l11-19M-2-45l-9-20" fill="none"/>
+    <use href="#leafBlade" fill="url(#leafColor)"/>
+    <path d="M0 0Q-8-60 12-106Q-3-54 0 0" fill="#d3bd7c"/>
+    {Array.from({length:6},(_,i)=><path transform={`translate(${i*i*.24-2} ${-18-i*10})`} d="M0 0l11-24M0 -3l-11-21" opacity=".45" fill="none" stroke="#203921"/>)}
   </g>
-  <g id="tulip" stroke="#a93445" stroke-width=".8">
-    <path fill="url(#petal)" d="M0 4Q-46-9-21-73L-10-64Q-6-77 6-82L19-63L28-70Q43-10 0 4"/>
-    <path fill="url(#petal)" d="M0 4Q-42 0-30-76Q6-53 9-7Z"/>
-    <path fill="url(#petal)" d="M0 4Q-10-52 34-76Q40-4 0 4"/>
-    <path fill="none" opacity=".52" d="M0 2Q-23-17-28-68M-6-2Q-25-19-29-59M4 1Q6-45 31-71M9-3Q23-28 30-61"/>
-  </g>
-  <g id="daisy">
-    {Array.from({length:14},(_,i)=><ellipse transform={`rotate(${i*360/14})`} cy="-19" rx="6" ry="17" fill="#fffcf1" stroke="#b59161" stroke-width=".8"/>)}
-    <circle r="11" fill="#e2a036" stroke="#926320"/>
-    {Array.from({length:12},(_,i)=><circle transform={`rotate(${i*30})`} cy="-8" r="1.2" fill="#a55d22"/>)}
-  </g>
-  <g id="letter">
-    <path d="M71 250L215 114Q226 105 236 113L378 250V446H71Z" fill="#d0b486" stroke="#af895d"/>
-    {[[151,263,-49],[174,255,-20],[305,247,48],[249,206,39],[211,198,-7],[290,280,64],[122,239,-64],[247,255,10]].map(([x,y,a])=><use href="#leaf" transform={`translate(${x} ${y}) rotate(${a}) scale(1.23)`}/>)}
-    {[[99,167,-44,0.8],[157,125,-21,1],[244,106,12,1],[345,165,38,.92],[211,209,-12,1.08],[289,229,19,.72]].map(([x,y,a,s])=><g>
-      <path d={`M225 354 Q${x} ${y+53} ${x} ${y-5}`} fill="none" stroke="#43614a" stroke-width="5"/>
-      <use href="#tulip" transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`}/>
+  {[
+    ['ruby','#831229','#db1f3b','#ff635e'],
+    ['pink','#b22545','#ff8496','#ffc5bd'],
+    ['cream','#de8139','#fff2bb','#fffdf0'],
+    ['peach','#c54026','#ff8d63','#ffdb9d']
+  ].map(([name,base,mid,tip],index)=><>
+    <linearGradient id={name+'Fill'} x2=".14" y2="1">
+      <stop stop-color={tip}/><stop offset=".44" stop-color={mid}/><stop offset="1" stop-color={base}/>
+    </linearGradient>
+    <g id={name+'Petal'}>
+      <path fill={`url(#${name}Fill)`} stroke={base} stroke-width=".45" d="M0 1C-9-4-39-44-21-54Q-17-62-9-57Q-2-65 4-59Q13-62 16-56Q26-57 24-46C25-29 9-7 0 1"/>
+      {Array.from({length:13},(_,i)=><path d={`M0 0 Q${i*4-24} -34 ${i*3-18} ${-54+5*Math.sin(i)}`} fill="none" stroke={i%2?base:tip} opacity=".35" stroke-width={i%3?.65:1.5}/>)}
+    </g>
+    <g id={name}>
+      {[0,1].map(layer=>Array.from({length:8},(_,i)=><use href={'#'+name+'Petal'} transform={`rotate(${i*45+layer*22+2*Math.sin(i)}) scale(${index===2?.62:.96} ${1+.07*Math.sin(i*5)-layer*.21})`}/>))}
+      <circle r="14" fill="#5e231d"/>
+      {Array.from({length:42},(_,i)=><circle transform={`rotate(${i*137.5})`} cy={-2.35*Math.sqrt(i)} r={i%2?1.7:1.35} fill={i%3?'#ffbd3f':'#fff19a'}/>)}
+    </g>
+  </>)}
+  <g id="bundle">
+    {[[116,164,-57],[167,190,-32],[355,174,53],[251,128,28],[331,213,69],[212,143,-4],[129,222,-62],[275,229,35],[239,262,-61],[247,274,57]].map(([x,y,a])=><g>
+      <path d={`M240 320 Q${x} ${y+32} ${x} ${y-4}`} stroke="#455735" stroke-width="4" fill="none"/>
+      <use href="#leaf" transform={`translate(${x} ${y}) rotate(${a}) scale(.87)`}/>
     </g>)}
-    {[[72,204,.68],[144,185,.95],[193,95,.54],[291,136,1],[355,213,.73],[255,202,.54],[175,241,.7],[305,75,.48]].map(([x,y,s])=><g>
-      <path d={`M224 344 Q${x} ${y+80} ${x} ${y}`} fill="none" stroke="#536d43" stroke-width="3"/>
-      <use href="#daisy" transform={`translate(${x} ${y}) scale(${s})`}/>
+    {[[107,112,.59,'cream'],[220,79,.94,'pink'],[333,95,.64,'peach'],[407,158,.49,'cream'],[138,181,1,'ruby'],[301,178,1.07,'ruby'],[211,165,.58,'cream'],[354,227,.68,'pink'],[86,232,.52,'peach'],[223,231,.86,'pink'],[286,259,.42,'cream']].map(([x,y,s,n],i)=><g>
+      <path d={`M${x} ${y} Q${x} ${y+30} 240 322L${240+(240-Number(x))*.24} ${403+i%4*6}`} stroke={i%2?'#415e42':'#708147'} stroke-width="5" fill="none"/>
+      <use href={'#'+n} transform={`translate(${x} ${y}) rotate(${i*27}) scale(${s} ${Number(s)*.9})`}/>
     </g>)}
-    <path d="M87 310V227H362V316L220 374Z" fill="#fff9e6" stroke="#af895d"/>
-    <path d="M71 250L226 356L378 250V446H71Z" fill="url(#fold)" stroke="#af895d"/>
-    <path d="M71 446L224 327L378 446Z" fill="url(#fold)" stroke="#bf996c"/>
-    <circle cx="225" cy="345" r="35" fill="url(#wax)" stroke="#8f2c20" stroke-width="3"/>
-    <path d="M225 360C190 338 219 324 225 339C235 323 258 340 225 360" fill="#871d19" stroke="#ee8260"/>
+    {[1,-1].map(sign=><g transform={`translate(240 322) scale(${sign} 1) rotate(${sign*6})`}>
+      <path fill="#9f1634" d="M0 0Q-87-83-99-34Q-118 12 0 0M-15-6Q-95-2-85-26Q-82-53-15-6" fill-rule="evenodd"/>
+      <path fill="#ce2441" d="M0-7C-39 56-91 2-120 86L-98 73L-93 92C-86 35-23 64 6 0M0 1Q-112 17-98-37Q-95-6-8-8"/>
+    </g>)}
+    <rect x="224" y="307" width="32" height="31" rx="11" fill="url(#rubyFill)"/>
+    {[[51,169],[140,52],[384,55],[418,253],[154,286],[322,305],[60,295]].map(([x,y],i)=><path transform={`translate(${x} ${y}) scale(${i%2?.75:1})`} fill="#bf812f" d="M0-17Q1 0 12 0Q0 1 0 17Q-1 0-12 0Q0-1 0-17"/>)}
   </g>
-</defs></svg>
+</defs>
+</svg>
 <style is:global>
 *{box-sizing:border-box}
-:root{--ink:#182d45;--red:#a33332;--gold:#ecd39c;--line:#cdbd9e;--paper:#fffaf0;--type:'Courier Prime',monospace}
-body{margin:0;background:#f0e9da;color:var(--ink);font:17px/1.45 Georgia,serif;display:flex;flex-direction:column;min-height:100svh}
-body:after{content:"";position:fixed;inset:0;filter:url(#paper);opacity:.09;pointer-events:none}
-header{background:var(--ink);color:var(--gold);border-bottom:3px double var(--gold)}
-header div,.meta,footer,small,.stamp{font:14px var(--type);text-transform:uppercase;letter-spacing:.1em}
-header div,.meta,.row,button{display:flex;align-items:center;gap:12px}
-header div{width:min(92%,1100px);margin:auto;height:72px}
-button,select,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--ink);border-radius:4px;padding:12px 18px;min-height:48px}
-button{cursor:pointer;justify-content:center;line-height:1.2;transition:.18s}
-button:hover{background:#192e4510}
+:root{--ink:#421729;--red:#aa1638;--line:#debbb5;--paper:#fff5ed;--type:'Courier Prime',monospace;--serif:'Newsreader',Georgia,serif}
+body{margin:0;background:radial-gradient(ellipse at 65% 45%,#ffdfd7,transparent 60%),var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;min-height:100svh}
+body:after{content:"";position:fixed;inset:0;filter:url(#paper);opacity:.075;pointer-events:none}
+header,footer,main{width:min(88%,1080px);margin-inline:auto}
+header div,.row,button,.line,footer,.steps{display:flex;align-items:center;gap:12px}
+header div,footer,small,.stamp,.steps{font:13px var(--type);text-transform:uppercase;letter-spacing:.09em;color:var(--red)}
+header div,footer{border-bottom:1px solid var(--line);height:74px}
+footer{justify-content:space-between;border-top:1px solid var(--line);border-bottom:none;font-size:11px;height:56px}
+main{margin-block:auto;padding:40px 0}
+button,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;padding:12px 18px;background:#fffaf5;min-height:50px}
+button{cursor:pointer;justify-content:center;line-height:1.2;touch-action:manipulation;transition:transform .2s,background .2s;font-weight:550}
+button:hover{background:#ffe0da}
 button:active{transform:scale(.97)}
-button:focus-visible{outline:3px solid #c88428;outline-offset:3px}
-button:disabled{opacity:.58;cursor:default}
-#sound{margin-left:auto;font:13px var(--type);border:none;padding:0;gap:8px}
-main{width:min(92%,1080px);margin:auto;padding:36px 0 20px}
-article{position:relative;background:var(--paper);padding:36px 6% 52px;border:1px solid #bbaa87;outline:1px solid var(--line);outline-offset:-9px;box-shadow:0 6px 22px #4b39151a}
-.meta{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}
-.meta span,.stamp{color:var(--red);border:2px solid;padding:5px 10px 3px;transform:rotate(-5deg);font-weight:bold;letter-spacing:.14em}
-footer{text-align:center;margin:0 0 24px;color:#655945;font-size:12px}
-footer:before,footer:after{content:" ✦ ";color:#937237}
-section{position:relative;z-index:1}
-.intro{display:grid;grid-template-columns:56% 44%;align-items:center;padding:40px 0 28px}
-h1,h2,h3{font:500 clamp(40px,5vw,62px)/1 'Newsreader',serif;margin:32px 0 16px;letter-spacing:-.035em}
-h1{font-size:clamp(52px,6.6vw,86px);margin:0}
-em{color:var(--red)}
-p{margin:12px 0 20px}
-.intro p{margin:18px 0 0;max-width:380px}
-.art{width:108%;transform:rotate(8deg);filter:drop-shadow(4px 8px 6px #4e371624)}
-.verify{padding-top:24px;border-top:1px solid var(--line)}
-.verify p{font:500 27px/1.14 'Newsreader',serif;margin:0 0 18px}
-.primary{background:var(--ink);color:white;border-color:var(--ink)}
-.primary:hover{background:#294562}
-.primary:after{content:'→';margin-left:12px}
+:focus-visible{outline:3px solid #bf6822;outline-offset:3px}
+#sound,.back{margin-left:auto;font:14px var(--type);border:none;padding:0;gap:8px;background:none;min-height:44px}
+.back{margin:0}
+.primary{background:var(--red);color:white;border-color:transparent}
+.primary:hover{background:#86132e}
+.primary:after{content:'→';font:21px Georgia}
 .row{flex-wrap:wrap}
-.stack{max-width:580px;margin:auto}
-label{display:block;margin:20px 0 6px}
-select,textarea{display:block;width:100%;margin-top:6px;background:white}
-form button{margin-top:24px}
-small{display:block;color:#655945;font-size:12px;margin:14px 0}
-.stamp{display:inline-block;font-size:26px;margin:32px 0 8px}
-.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
-.product{padding:16px;background:#f6e6dc;display:flex;flex-direction:column;text-align:center}
-.product b{font-weight:normal}
-.product i{font-size:44px}
-.product button{margin-top:auto;font-size:16px;padding:8px}
-.line{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
-.line button{padding:8px;min-width:44px}
-.line span{margin-right:auto}
+.cover{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.art{width:100%;grid-column:2;grid-row:1/3;transform:rotate(7deg);filter:drop-shadow(2px 12px 7px #8626271c)}
+h1,h2{font:500 clamp(42px,5vw,62px)/1 var(--serif);margin:20px 0;letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(52px,7vw,94px);line-height:.93;margin:0}
+em{color:var(--red)}
+h1 span{display:block;font-size:.61em;font-style:italic;letter-spacing:-.03em;line-height:1.25}
+p{margin:12px 0 20px}
+.verify p{font:500 26px/1.2 var(--serif);text-wrap:balance;max-width:420px;margin-top:28px}
 #note{color:var(--red);margin-top:12px}
 #note:empty{display:none}
-.garden{background:#f1e6dd}
-.garden article{text-align:center;overflow:hidden}
-.garden .stack{padding-bottom:135px}
-.garden .stamp{color:#346445;animation:grow .7s}
-.garden p{font:italic 500 23px/1.4 'Newsreader',serif}
-.garden button{margin:auto}
-.flower{position:absolute;bottom:-112px;width:105px;pointer-events:none;transform-origin:bottom center;animation:grow 1.3s backwards}
-@keyframes grow{from{scale:0;opacity:0}}
-@media(max-width:760px){
-header div{height:56px;font-size:11px;letter-spacing:.05em;gap:6px}
-header div>svg{width:29px}
-#sound{font-size:11px;gap:4px}
-main{padding:16px 0;width:94%;max-width:520px}
-article{padding:24px 6% 28px;outline-offset:-6px}
-.meta{font-size:10px;gap:4px;letter-spacing:0;padding-bottom:14px}
-.meta span{font-size:10px;padding:4px;letter-spacing:.05em}
-.intro{display:flex;flex-direction:column;text-align:center;padding:24px 0 12px}
-h1{font-size:clamp(39px,11.7vw,56px);line-height:.96}
-.intro p{font-size:15px;margin:10px auto 0;max-width:275px}
-.art{height:clamp(150px,25svh,236px);width:100%;margin-top:4px}
-.verify{text-align:center;padding-top:16px}
-.verify p{font-size:22px;margin:0 auto 14px;max-width:290px}
-.row{gap:8px}
-.row button{flex:1 1 auto}
-button{font-size:16px;padding:10px}
-.primary:after{margin-left:0}
-.verify button{font-size:15px;gap:6px;padding:10px 6px}
-footer{font-size:10px;margin-bottom:16px;letter-spacing:.04em}
-.shop{grid-template-columns:1fr 1fr;gap:8px}
-.product{padding:10px;font-size:15px}
-.product button{font-size:14px}
+.stack{max-width:520px;margin:auto}
 .stack>.primary,form button{width:100%}
-.flower{width:74px;bottom:-45px;pointer-events:none}
-.garden .stack{padding-bottom:128px}
-.garden p{font-size:20px;line-height:1.3}
+.steps{justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:28px}
+.choice{width:100%;justify-content:space-between;margin:10px 0;text-align:left;min-height:60px}
+.choice:after{content:'›';font:26px var(--serif);color:var(--red)}
+label,small{display:block;margin:16px 0 8px}
+small{line-height:1.5}
+select,textarea{display:block;width:100%;margin-top:8px}
+form button{margin-top:24px}
+input{accent-color:var(--red)}
+input[type=file]{width:100%;font-size:16px;padding-block:14px}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.stamp{display:inline-block;border:3px double;padding:8px 14px 4px;transform:rotate(-6deg);font-size:24px}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:20px 0}
+.product{display:flex;flex-direction:column;text-align:center}
+.product i{display:grid;place-items:center;background:#f6dbd4;border-radius:12px;font-size:64px;height:148px;margin-bottom:16px;font-style:normal}
+.product:nth-child(even) i{background:#f7e8cf}
+.product b{font:500 24px var(--serif)}
+.product strong{color:var(--red);font:16px var(--type)}
+.product p{font-size:14px}
+.product button{margin-top:auto}
+.tabs{gap:6px}
+.tabs button{border-radius:32px;min-height:44px;font-size:14px}
+.tabs .primary:after{content:none}
+.dock{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 0 0 12px var(--paper)}
+.dock button,.stack .row button{flex:1;padding:10px}
+.line{border-bottom:1px solid var(--line);padding:12px 0}
+.line button{padding:8px;min-width:44px}
+.line span{margin-right:auto}
+.garden{background:linear-gradient(#20182f,#532648 43%,#e67579 85%,#ffd28b);overflow:hidden}
+.garden header,.garden footer{display:none}
+.garden main{padding:0;width:100%}
+.garden h2{color:#fff4df;position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;font:italic 500 clamp(20px,4vw,28px)/1.4 var(--serif);letter-spacing:0;animation:fade 1.45s 3.3s forwards}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.star{position:absolute;border-radius:100%;background:#fff4c3;box-shadow:0 0 7px #ffe290}
+.stem{position:absolute;bottom:-2%;overflow:visible;transform-origin:bottom;animation:rise 3.6s cubic-bezier(.17,.72,.27,1) both}
+.bloom{animation:unfold 1.9s ease-out both}
+@keyframes fade{to{opacity:0}}
+@keyframes rise{from{transform:translateY(calc(100% + 160px)) rotate(-9deg)}}
+@keyframes unfold{from{transform:rotate(-38deg) scale(.08)}}
+@media(max-width:800px){
+header div{height:58px;gap:6px;font-size:11px}
+header div>svg{width:30px}
+#sound{font-size:12px}
+footer{height:44px;font-size:10px;letter-spacing:.04em}
+main{padding:24px 0}
+.cover{display:flex;flex-direction:column;text-align:center}
+h1{font-size:clamp(44px,min(14vw,7.8svh),72px)}
+.art{height:clamp(180px,33svh,345px);margin:12px 0}
+.verify p{font-size:23px;margin:10px auto 18px;max-width:330px}
+.verify{width:100%;max-width:440px}
+.verify .row{flex-direction:column;gap:4px}
+.verify button{width:100%;min-height:48px}
+.verify button:last-child{background:none;border:none;color:var(--red)}
+#note{text-align:center}
+.shop{grid-template-columns:1fr 1fr;gap:24px 12px}
+.product i{height:110px;font-size:48px}
+.product b{font-size:20px}
+.product strong{font-size:14px}
+.product button,.dock button,.stack .row button{font-size:14px;padding:8px 4px;gap:3px}
+.tabs button{padding:8px 0;flex:1;font-size:13px}
 }
-@media(max-width:760px) and (max-height:700px){
-.intro{padding:14px 0 6px}
-.intro p{margin-top:4px;line-height:1.25}
-.art{height:21svh}
-.verify{padding-top:10px}
-.verify p{margin-bottom:8px;font-size:20px}
-article{padding-block:16px}
-.meta{padding-bottom:8px}
-main{padding:8px 0}
-header div{height:48px}
-h1{font-size:clamp(36px,6.2svh,42px)}
+@media(max-height:740px) and (max-width:800px){
+main{padding:12px 0}
+.art{height:28svh;min-height:130px;margin:4px 0}
+.verify p{font-size:21px;margin-bottom:12px}
+h1{font-size:min(14vw,7.2svh)}
+footer{height:34px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:359px){
+header div{font-size:10px;letter-spacing:0}
+#sound{white-space:nowrap;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important;transition:none!important}
+.garden h2{animation:fade .01s 4.7s forwards!important}
+.sky{animation:appear .01s 4.71s backwards!important}
+}
+@keyframes appear{from{opacity:0}}
 </style>
 <script is:inline>
 (() => {
@@ -198,16 +210,16 @@ sound.onclick = () => {
   chime()
 }
 const products = [
-  ['🌹','100 red roses',4999,'He said one. She heard one hundred.'],
-  ['🌷','Pink tulips',2499,'For the girl who sends subtle hints in ALL CAPS.'],
-  ['🧴','Glass skin kit',8999,'Step 12 of a two-step routine.'],
-  ['💄','Lip gloss',1499,'A completely different shade of exactly the same pink.'],
-  ['🍫','Emergency chocolate',999,'In case he says “later”.'],
+  ['💐','Luxury bouquet',1250000,'He said one flower. She heard one florist.'],
+  ['🌷','Pink tulips',350000,'For the girl who sends subtle hints in ALL CAPS.'],
+  ['🧴','Glass skin kit',890000,'Step 12 of a two-step routine.'],
+  ['💄','Lip gloss',145000,'A completely different shade of exactly the same pink.'],
+  ['🍫','Emergency chocolate',45000,'In case he says “later”.'],
   ['💌','Unlimited attention',0,'Already subscribed. No cancellation policy.']
 ]
 const cart = new Map()
 const button = (action,label,primary=false) => `<button data-go="${action}" class="${primary?'primary':''}">${label}</button>`
-const price = n => n ? '₹'+n.toLocaleString('en-IN') : 'Free'
+const price = n => n ? n.toLocaleString('uz-UZ')+' soʻm' : 'Free'
 const field = (label,choices) => `<label>${label}<select required><option disabled selected value="">Choose an answer</option>${choices.map(c=>'<option>'+c+'</option>').join('')}</select></label>`
 function show(html) {
   view.innerHTML = html+'<div role="status" id="note"></div>'
@@ -217,49 +229,74 @@ function show(html) {
   heading.style.outline = 'none'
   window.scrollTo(0,0)
 }
-let demand, denials = 0
+let denials = 0
+const questions = [
+  ['How many flowers do you need?', ['One flower','A bouquet','An entire garden','Every flower in sight']],
+  ['On what grounds?', ['I’m pretty','I exist','I saw another girl getting them','Do I need a reason?']],
+  ['How should a student afford this?', ['Get a job','Sell his left kidney','Figure it out','That’s not my department']]
+]
+const answers=[]
 function home(){
-  document.body.classList.remove('garden')
   cart.clear()
   denials = 0
-  show(`<div class="intro"><div><h1>Ministry of<br/>Unnecessary<br/><em>Demands</em></h1>
-    <p>Funded by one broke student.<br/>Kept very busy by one particular girl.</p></div>
-    <svg class="art" viewBox="0 0 450 480" role="img" aria-label="A sealed envelope full of tulips and daisies"><use href="#letter"/></svg></div>
+  show(`<div class="cover"><h1><span>Ministry of</span>Unnecessary<br/><em>Demands</em></h1>
+    <svg class="art" viewBox="0 0 480 440" role="img" aria-label="A bouquet of pink and scarlet flowers tied with a red bow"><use href="#bundle"/></svg>
     <div class="verify"><p>Are you the girl who keeps asking me for flowers?</p>
-    <div class="row">${button('apply','Yes, that’s me',true)}${button('deny','No, I’m innocent')}</div></div>`)
+    <div class="row">${button('apply','Yes, that’s me',true)}${button('deny','No, I’m innocent')}</div></div></div>`)
 }
-function apply(){
-  show(`<div class="stack"><h2>Flower application</h2><small>Form 01 • Repeat requests</small>
-    <form>${field('How many flowers do you need?', ['One flower','A bouquet','An entire garden','Every flower in sight'])}
-    ${field('On what grounds?', ['I’m pretty','I exist','I saw another girl getting them','Do I need a reason?'])}
-    ${field('How should a student afford this?', ['Get a job','Sell his left kidney','Figure it out','That’s not my department'])}
-    <label>Supporting evidence <input type="file" accept="image/*" style="display:block;width:100%;padding:12px 0;font-size:16px"></label>
-    <small>Optional selfie • stays on this device</small>
-    <label><input type="checkbox"> My existence is sufficient proof.</label>
-    <button class="primary">Submit application</button></form></div>`)
-  view.querySelector('form').onsubmit = e => {
+function apply(step=0){
+  const top=`<div class="steps"><button class="back">← Back</button>Flower request · ${step+1}/4</div>`
+  if(step<questions.length){
+    const [title,options]=questions[step]
+    show(`<div class="stack">${top}<h2>${title}</h2>${options.map(option=>`<button class="choice">${option}</button>`).join('')}</div>`)
+    view.querySelectorAll('.choice').forEach(option=>option.onclick=()=>{
+      answers[step]=option.textContent
+      chime()
+      apply(step+1)
+    })
+  }else{
+    show(`<div class="stack">${top}<h2>Proof you deserve flowers</h2>
+      <form><label>Attach a selfie (optional)<input type="file" accept="image/*"></label>
+      <small>Stays on this device</small>
+      <label><input type="checkbox"> My existence is sufficient proof.</label>
+      <button class="primary">Submit application</button></form></div>`)
+    view.querySelector('form').onsubmit=review
+  }
+  view.querySelector('.back').onclick=()=>step?apply(step-1):home()
+}
+function review(e){
     e.preventDefault()
     const form = e.target
     if(!form.querySelector('[type=file]').files.length && !form.querySelector('[type=checkbox]').checked){
       document.querySelector('#note').textContent = 'Please attach evidence or certify your existence.'
       return
     }
-    demand = form.querySelector('select').value
     show('<div class="stack"><h2>Under review…</h2><p role="status">Reviewing your evidence…</p></div>')
-    ;['Checking his pockets…','Checking the other pocket…','The financial experts have resigned.'].forEach((s,i)=>setTimeout(()=>view.querySelector('p').textContent=s,850*(i+1)))
+    const messages=['Checking his pockets…','Checking the other pocket…','The financial experts have resigned.']
+    messages.forEach((s,i)=>setTimeout(()=>view.querySelector('p').textContent=s,850*(i+1)))
     setTimeout(()=>{
       chime(180)
-      show(`<div class="stack"><div class="stamp">Rejected</div><h2>${demand}?</h2><p>Insufficient funds. Excessive audacity.</p><p>You have one appeal. Please present your strongest legal argument.</p>${button('appeal','But I’m cute 🥺',true)}</div>`)
+      show(`<div class="stack"><div class="stamp">Rejected</div><h2>${answers[0]}?</h2><p>“${answers[1]}” is a strong argument. Unfortunately, “${answers[2]}” is a terrible financial plan.</p><p>You have one appeal.</p>${button('appeal','But I’m cute 🥺',true)}</div>`)
     },3700)
-  }
+}
+function illustration(i){
+  const art=[
+    '<use href="#bundle" transform="translate(5 7) scale(.23)"/>',
+    '<path stroke="#507847" stroke-width="3" d="M49 97L33 43M59 99L84 37M54 96L58 24"/><use href="#leaf" transform="translate(52 95) rotate(-42) scale(.48)"/><use href="#leaf" transform="translate(56 92) rotate(48) scale(.47)"/>'+[[24,25,-21],[59,13,4],[91,21,19]].map(([x,y,a])=>`<path fill="url(#pinkFill)" transform="translate(${x} ${y}) rotate(${a})" d="M-13 0L-5 6L0-2L6 6L13 0Q18 36 0 36Q-17 36-13 0"/>`).join(''),
+    '<g fill="#9a643f"><rect x="29" y="18" width="24" height="28"/><rect x="64" y="43" width="20" height="13"/><rect x="69" y="26" width="10" height="22" rx="5"/></g><rect x="19" y="33" width="44" height="62" rx="7" fill="url(#creamFill)"/><rect x="55" y="55" width="38" height="40" rx="10" fill="url(#pinkFill)"/><use href="#ruby" transform="translate(37 61) scale(.17)"/>',
+    '<g transform="rotate(24 55 55)"><path fill="url(#rubyFill)" d="M44 55V27Q44 19 66 9V55Z"/><path fill="#b2864f" d="M41 42h28v20H41z"/><rect x="37" y="55" width="36" height="47" fill="#582739" rx="4"/></g>',
+    '<g transform="rotate(-16 55 55)"><path fill="#683a27" d="M27 12h56v88H27z"/><path stroke="#af7859" stroke-width="3" d="M55 12v40M27 34h56"/><path fill="url(#rubyFill)" d="M24 48h62v54H24z"/><use href="#cream" transform="translate(55 75) scale(.25)"/></g>',
+    '<path fill="#dfae80" d="M8 30h96v62H8Z"/><path fill="#fff9ee" d="M8 30h96L56 70Z"/><circle cx="56" cy="66" r="14" fill="url(#rubyFill)"/>'
+  ]
+  return `<svg width="104" height="104" viewBox="0 0 112 112">${art[i]}</svg>`
 }
 function shop(filter='All'){
   const groups=['All','Flowers','Beauty','Extras']
   show(`<h2>Delulu<em>Mart™</em></h2><p>Your appeal is pending. Naturally, you’ve gone shopping.</p>
-    <div class="row">${groups.map(g=>button(g,g,g===filter)).join('')}</div>
+    <div class="row tabs">${groups.map(g=>button(g,g,g===filter)).join('')}</div>
     <div class="shop">${products.map(([icon,name,cost,review],i)=>filter==='All'||groups[1+Math.floor(i/2)]===filter?
-      `<div class="product"><i>${icon}</i><b>${name}</b><strong>${price(cost)}</strong><p>★☆☆☆☆<br/>${review}</p>${button('add'+i,'Add to bag')}</div>`:'').join('')}</div>
-    <div class="row">${button('bag','View bag',true)}${button('complain','File a complaint')}</div>`)
+      `<div class="product"><i aria-hidden="true">${illustration(i)}</i><b>${name}</b><strong>${price(cost)}</strong><p>★☆☆☆☆<br/>${review}</p>${button('add'+i,'Add to bag')}</div>`:'').join('')}</div>
+    <div class="row dock">${button('bag','View bag',true)}${button('complain','File a complaint')}</div>`)
   updateBag()
 }
 function updateBag(){
@@ -299,17 +336,38 @@ function complain(){
   }
 }
 function openDecision(){
-  show('<div class="stack"><div class="stamp">Rejected</div><h2>Wait a second…</h2></div>')
-  setTimeout(()=>{
-    document.body.classList.add('garden')
-    chime(720)
-    show(`<div class="stack"><div class="stamp">Approved</div><h2>For you, <em>finally.</em></h2>
-    <p>You asked for ${demand.toLowerCase()}. I got a little carried away.</p>
-    <p>I tease you about the flowers and the skincare, but I love that when you see something pretty, you think to tell me.</p>
-    <p>I’m still a student, so I made you a garden with the time I should’ve spent studying.</p>
-    <p>Now go do your skincare, expensive creature. ♥</p>${button('home','Start again')}</div>
-    ${Array.from({length:17},(_,i)=>`<svg aria-hidden="true" class="flower" style="left:${i*6.6-6}%; transform:rotate(${18*Math.sin(i)}deg);animation-delay:${i*.06}s" viewBox="0 0 120 260"><path d="M60 260V85" stroke="#426044" stroke-width="5"/><use href="#leaf" transform="translate(60 200) rotate(-35)"/><use href="#leaf" transform="translate(60 220) rotate(35)"/><use href="#${i%3?'tulip':'daisy'}" x="60" y="${i%3?90:80}"/></svg>`).join('')}`)
-  },1100)
+  document.body.classList.add('garden')
+  const stars=Array.from({length:90},()=>{
+    const size=Math.random()*2+.6
+    return `<i class="star" style="width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*85}%"></i>`
+  })
+  const stems=[]
+  const palette=['pink','cream','ruby','peach','pink','cream','ruby']
+  // Draw from the distant, taller stems to the large blooms in front.
+  const layers=[[.81,123],[.59,139],[.36,126],[.14,112]]
+  layers.forEach(([height,spacing],layer)=>{
+    const count=Math.max(2,Math.round(innerWidth/spacing))
+    for(let i=0;i<count;i++){
+      const phase=i*2.4+layer*4
+      const delay=5.3+layer*.72+.47*Math.sin(phase)**2
+      const h=innerHeight*(height-.12*Math.sin(phase+1)**2)
+      const x=21*Math.cos(phase)
+      const size=Math.min(innerWidth/count/145,innerHeight/800,1.1)
+      const color=palette[(i+layer*2)%palette.length]
+      const leaves=Array.from({length:Math.ceil(h/99)},(_,j)=>{
+        const t=(j+1)/(Math.ceil(h/99)+1)
+        const side=j%2?1:-1
+        return `<use href="#leaf" transform="translate(${x*t*t} ${h*(1-t)}) rotate(${side*(28+18*t)}) scale(${1.05-.5*t})"/>`
+      })
+      stems.push(`<svg class="stem" style="left:${(i+.5)*100/count}%;height:${h}px;animation-delay:${delay}s" width="1" viewBox="0 0 1 ${h}">
+        <path d="M0 ${h} Q0 ${h/2} ${x} 0" stroke="${layer%2?'#43624a':'#758650'}" stroke-width="5" fill="none"/>
+        ${leaves.join('')}
+        <g transform="translate(${x} 0) rotate(${x}) scale(${size})">
+          <g class="bloom" style="animation-delay:${delay+.85}s"><use href="#${color}"/></g>
+        </g></svg>`)
+    }
+  })
+  show(`<h2>we can't buy you flowers,<br/> but we can at least code.</h2><div class="sky" role="img" aria-label="A garden of pink, red and golden flowers beneath the stars">${stars.join('')}${stems.join('')}</div>`)
 }
 view.onclick=e=>{
   const action=e.target.closest('button')?.dataset.go
