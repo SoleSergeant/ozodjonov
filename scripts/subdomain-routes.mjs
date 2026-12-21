@@ -63,6 +63,9 @@ for (const r of [...crossLinks]) {
 }
 
 const routes = [
+  // Temporary pause. Remove these two rules to reopen the flower page and submissions.
+  { src: "^/maintenance(?:/.*|[.]html)?$", status: 503, headers: { "Cache-Control": "no-store" } },
+  { src: "^/api/flower-photos/?$", methods: ["POST"], status: 503, headers: { "Cache-Control": "no-store" } },
   ...adminRoutes,
   // Old links on the main domain move to the subdomains.
   ...['www.ozodjonov.com', 'ozodjonov.com'].flatMap((h) => [
