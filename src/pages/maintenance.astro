@@ -13,11 +13,10 @@ import '@fontsource/courier-prime/latin-400.css';
 </head>
 <body>
 <header><div>
-  <svg width="38" height="36" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
-    <path d="M11 11l5 4 4-8 4 8 5-4-2 10H13zm2 12h14v2H13z"/>
-    {[1,-1].map(sign=><g transform={sign===1?'':'translate(40) scale(-1 1)'}>
-      {[0,1,2,3,4,5].map(i=><path transform={`rotate(${17-i*19} 20 16)`} d="M4 17Q0 13 5 9Q6 14 4 17M4 17Q5 12 10 12Q8 17 4 17"/>)}
-    </g>)}
+  <svg width="36" height="36" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+    <circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="19" fill="none" stroke="#ffdec1"/>
+    <path fill="#fff2db" d="M11 17L19 22L24 12L29 22L37 17L33 30H15ZM15 32H33V35H15Z"/>
+    <path d="M24 29C16 24 22 21 24 24C26 21 32 24 24 29"/>
   </svg>
   Official Ministry Portal
   <button id="sound" aria-pressed="false" aria-label="Sound effects">
@@ -71,6 +70,50 @@ import '@fontsource/courier-prime/latin-400.css';
     </g>)}
     <rect x="224" y="307" width="32" height="31" rx="11" fill="url(#rubyFill)"/>
     {[[51,169],[140,52],[384,55],[418,253],[154,286],[322,305],[60,295]].map(([x,y],i)=><path transform={`translate(${x} ${y}) scale(${i%2?.75:1})`} fill="#bf812f" d="M0-17Q1 0 12 0Q0 1 0 17Q-1 0-12 0Q0-1 0-17"/>)}
+  </g>
+  <linearGradient id="wrap" x2=".95" y2=".35"><stop stop-color="#bc8072"/><stop offset=".38" stop-color="#ffe8ce"/><stop offset=".65" stop-color="#fff5dc"/><stop offset="1" stop-color="#e9ac92"/></linearGradient>
+  <linearGradient id="silk" x2=".25" y2="1"><stop stop-color="#ff9292"/><stop offset=".45" stop-color="#cb2149"/><stop offset="1" stop-color="#7a0c34"/></linearGradient>
+  <g id="bud">
+    <path fill="url(#pinkFill)" d="M0 4Q-41-2-26-69L-14-57Q-4-81 6-81L24-58Q40-11 0 4"/>
+    <path fill="url(#silk)" d="M0 5Q-40-2-34-75Q6-55 8-2"/>
+    <path fill="url(#pinkFill)" d="M0 6Q-13-43 34-72Q40 0 0 6"/>
+    <path fill="none" stroke="#ffe5cf" stroke-width="1.7" d="M1 4Q-11-45 34-72M-4-3Q-27-27-33-74"/>
+  </g>
+  <g id="rose">
+    {Array.from({length:24},(_,i)=><g transform={`rotate(${i*137}) scale(${1-i*.038})`}>
+      <path fill="url(#silk)" d="M-44-16Q-37-60-6-56C19-54 44-62 47-16Q37 27 0 30Q-40 31-44-16"/>
+      <path fill="url(#pinkFill)" d="M-44-16Q-38-59-6-56C21-54 44-62 47-16Q30-46-6-43Q-36-42-44-16"/>
+    </g>)}
+  </g>
+  <g id="sprig">
+    {Array.from({length:8},(_,i)=><g transform={`translate(0 ${-11*i}) rotate(${i%2?36:-36})`}>
+      <path d="M0 0V-35" stroke="#92a16c" stroke-width="2"/>
+      <use href="#cream" transform="translate(0 -35) scale(.16)"/>
+    </g>)}
+    <path d="M0 15V-86" stroke="#859263" stroke-width="2"/>
+  </g>
+  <g id="gift">
+    <path fill="url(#wrap)" stroke="#ffe5ae" stroke-width="3" d="M254 598L25 314L152 265L271 130L384 205L475 196L456 285L513 304L304 598Z"/>
+    {[[123,233,-52],[169,184,-35],[274,163,-14],[342,178,27],[408,237,42],[425,302,56],[175,335,-71],[385,334,58],[211,202,-12]].map(([x,y,a])=><use href="#leaf" transform={`translate(${x} ${y}) rotate(${a}) scale(1.25)`}/>)}
+    {[[115,271,-29],[193,171,-24],[298,155,17],[402,222,34],[355,343,44],[154,322,-40]].map(([x,y,a])=><use href="#sprig" transform={`translate(${x} ${y}) rotate(${a})`}/>)}
+    {[[139,182,-31],[242,124,-10],[369,166,25],[448,286,48],[102,300,-46]].map(([x,y,a])=><g>
+      <path stroke="#55724c" stroke-width="6" fill="none" d={`M270 510Q${x} ${y+66} ${x} ${y-8}`}/>
+      <use href="#bud" transform={`translate(${x} ${y}) rotate(${a}) scale(1.1)`}/>
+    </g>)}
+    {[[201,177,1.02,'rose'],[316,177,.98,'pink'],[126,234,.69,'cream'],[399,234,.88,'rose'],[253,244,1.31,'rose'],[330,260,.67,'cream'],[156,304,1,'pink'],[385,322,.9,'ruby'],[234,343,.78,'cream'],[304,342,1.14,'rose']].map(([x,y,s,n],i)=><g>
+
+      <g transform={`translate(${x} ${y}) rotate(${i*47}) scale(${s})`}><use href={'#'+n} class="blossom" style={`animation-delay:${6.35+i*.1}s`}/></g>
+    </g>)}
+    <path fill="url(#wrap)" stroke="#fff4d4" stroke-width="3" d="M64 320Q176 312 335 499L355 612L212 653L238 500Z"/>
+    <path fill="url(#wrap)" stroke="#fff4d4" stroke-width="3" d="M481 322Q360 307 226 506L188 607L331 644L304 507Z"/>
+    <path fill="#a96655" opacity=".33" d="M231 506L323 399L254 499L215 614Z M304 505L379 410L286 497L326 621Z"/>
+    {[1,-1].map(sign=><g transform={`translate(269 501) scale(${sign} 1) rotate(${sign*7})`}>
+      <path fill="#790a32" d="M0 3Q-129 33-126-28Q-111-88 0 3"/>
+      <path fill="url(#silk)" d="M0 0Q-63-99-117-57Q-134-39-122-11Q-113-58 0 6M0-5Q-63 36-119-11Q-110 32 0 17"/>
+      <path fill="url(#silk)" d="M0-7C-79 28-28 118-137 160L-91 151L-87 181C-14 143-53 60 16 1"/>
+    </g>)}
+    <rect x="245" y="477" width="50" height="49" rx="17" fill="url(#silk)"/>
+    <path d="M270 514C237 493 265 485 270 497C278 482 301 496 270 514" fill="#ffde9c"/>
   </g>
 </defs>
 </svg>
@@ -135,17 +178,26 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 .line{border-bottom:1px solid var(--line);padding:12px 0}
 .line button{padding:8px;min-width:44px}
 .line span{margin-right:auto}
-.garden{background:linear-gradient(#20182f,#532648 43%,#e67579 85%,#ffd28b);overflow:hidden}
-.garden header,.garden footer{display:none}
-.garden main{padding:0;width:100%}
-.garden h2{color:#fff4df;position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;font:italic 500 clamp(20px,4vw,28px)/1.4 var(--serif);letter-spacing:0;animation:fade 1.45s 3.3s forwards}
-.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+button:disabled{opacity:.55;cursor:default}
+#sound[hidden]{display:none}
+.application{text-align:center}
+.application label:last-of-type{text-align:left;font-size:15px}
+.portrait{position:relative;margin:24px auto;width:176px;height:194px;border:9px solid white;background:#ffe4de;box-shadow:0 6px 18px #44102026;transform:rotate(-4deg);display:grid;place-items:center;color:var(--red);cursor:pointer}
+.portrait img,.portrait input{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff4eb}
+.portrait input{opacity:0;cursor:pointer}
+.portrait:focus-within{outline:3px solid var(--red)}
+.portrait b{position:absolute;bottom:-12px;right:-34px;background:#fff5edeb;border:3px double;transform:rotate(12deg);font:600 12px var(--type);text-transform:uppercase;padding:5px}
+body.departing{overflow:hidden}
+.departing header,.departing main,.departing footer{animation:fade .82s forwards;pointer-events:none}
+#night{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#a44b64 0%,#532342 44%,#20162e 90%);animation:appear 1.4s both}
+#night h2{outline:none;color:#fff4df;text-align:center;margin:0;font:italic 500 clamp(20px,4vw,28px)/1.4 var(--serif);letter-spacing:0;animation:appear 1.3s 1s backwards,fade 1.25s 4.9s forwards}
+#night svg{position:absolute;width:min(98vw,69svh);height:auto;filter:drop-shadow(0 12px 22px #24091e66);animation:lift 3.5s 6.2s cubic-bezier(.18,.77,.19,1) both}
 .star{position:absolute;border-radius:100%;background:#fff4c3;box-shadow:0 0 7px #ffe290}
-.stem{position:absolute;bottom:-2%;overflow:visible;transform-origin:bottom;animation:rise 3.6s cubic-bezier(.17,.72,.27,1) both}
-.bloom{animation:unfold 1.9s ease-out both}
 @keyframes fade{to{opacity:0}}
-@keyframes rise{from{transform:translateY(calc(100% + 160px)) rotate(-9deg)}}
-@keyframes unfold{from{transform:rotate(-38deg) scale(.08)}}
+@keyframes lift{from{opacity:0;transform:translateY(64svh) scale(.77) rotate(-8deg)}}
+@keyframes bloom{from{transform:scale(.45) rotate(-18deg)}}
+.departing .blossom{animation:bloom 2.3s backwards}
+
 @media(max-width:800px){
 header div{height:58px;gap:6px;font-size:11px}
 header div>svg{width:30px}
@@ -181,8 +233,8 @@ header div{font-size:10px;letter-spacing:0}
 }
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}
-.garden h2{animation:fade .01s 4.7s forwards!important}
-.sky{animation:appear .01s 4.71s backwards!important}
+#night h2{animation:fade .01s 5s forwards!important}
+#night svg{animation:appear .01s 5.01s backwards!important}
 }
 @keyframes appear{from{opacity:0}}
 </style>
@@ -190,25 +242,44 @@ header div{font-size:10px;letter-spacing:0}
 (() => {
 const view = document.querySelector('#view')
 const sound = document.querySelector('#sound')
-let audio, enabled = false
-function chime(hz=490) {
-  if (!enabled || !window.AudioContext) return
-  audio ??= new AudioContext()
-  const tone = audio.createOscillator(), gain = audio.createGain()
-  tone.frequency.value = hz
-  gain.gain.value = .07
-  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.29)
-  tone.connect(gain).connect(audio.destination)
-  tone.start()
-  tone.stop(audio.currentTime+.3)
+let audio, enabled=false
+const AudioEngine=window.AudioContext || window.webkitAudioContext
+if(!AudioEngine) sound.hidden=true
+function chime(hz=523, delay=0, duration=.36){
+  if(!enabled) return
+  if(audio.state!=='running') audio.resume().catch(()=>setSound(false))
+  const start=audio.currentTime+delay
+  for(const [ratio,volume] of [[1,.08],[2,.015]]){
+    const tone=audio.createOscillator(), gain=audio.createGain()
+    tone.frequency.value=hz*ratio
+    gain.gain.setValueAtTime(0,start)
+    gain.gain.linearRampToValueAtTime(volume,start+.016)
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
+    tone.connect(gain).connect(audio.destination)
+    tone.start(start)
+    tone.stop(start+duration)
+  }
 }
-sound.onclick = () => {
-  enabled = !enabled
-  sound.setAttribute('aria-pressed',String(enabled))
-  sound.querySelector('span').textContent = enabled ? 'Sound on' : 'Sound off'
-  document.querySelector('#waves').setAttribute('d',enabled?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')
-  chime()
+function setSound(on){
+  enabled=on
+  if(!on && audio){
+    audio.close().catch(()=>{})
+    audio=null
+  }
+  sound.setAttribute('aria-pressed',String(on))
+  sound.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
+  document.querySelector('#waves').setAttribute('d',on?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')
 }
+sound.onclick=()=>{
+  if(enabled) return setSound(false)
+  try{
+    audio=new AudioEngine()
+    setSound(true)
+    chime(523)
+    chime(784,.12)
+  }catch{setSound(false)}
+}
+
 const products = [
   ['💐','Luxury bouquet',1250000,'He said one flower. She heard one florist.'],
   ['🌷','Pink tulips',350000,'For the girl who sends subtle hints in ALL CAPS.'],
@@ -255,22 +326,88 @@ function apply(step=0){
       apply(step+1)
     })
   }else{
-    show(`<div class="stack">${top}<h2>Proof you deserve flowers</h2>
-      <form><label>Attach a selfie (optional)<input type="file" accept="image/*"></label>
-      <small>Stays on this device</small>
-      <label><input type="checkbox"> My existence is sufficient proof.</label>
-      <button class="primary">Submit application</button></form></div>`)
-    view.querySelector('form').onsubmit=review
-  }
-  view.querySelector('.back').onclick=()=>step?apply(step-1):home()
-}
-function review(e){
-    e.preventDefault()
-    const form = e.target
-    if(!form.querySelector('[type=file]').files.length && !form.querySelector('[type=checkbox]').checked){
-      document.querySelector('#note').textContent = 'Please attach evidence or certify your existence.'
-      return
+    show(`<div class="stack">${top}<h2>Official flower ID</h2>
+      <form class="application">
+        <label class="portrait">
+          <span>✿<br>Choose a picture</span>
+          <img hidden alt="Your flower ID preview"/>
+          <b>Wanted for<br>excessive charm</b>
+          <input type="file" required accept="image/*" aria-label="Choose or replace your picture"/>
+        </label>
+        <small>Picture required · Tap the card to change it</small>
+        <p>A selfie, your favorite flower, or even a photo of your cat will do.</p>
+        <label><input type="checkbox" required> I agree to send this picture privately to Muhammadjon. It’s stored for up to 30 days and won’t be posted publicly.</label>
+        <button class="primary" disabled>Send picture &amp; apply</button>
+      </form></div>`)
+    const form=view.querySelector('form')
+    const picker=form.querySelector('[type=file]')
+    const consent=form.querySelector('[type=checkbox]')
+    const preview=form.querySelector('img')
+    const submit=form.querySelector('button')
+    const note=document.querySelector('#note')
+    let photo
+    picker.onchange=async()=>{
+      consent.checked=false
+      submit.disabled=true
+      photo=null
+      preview.hidden=true
+      preview.removeAttribute('src')
+      note.textContent=''
+      const file=picker.files[0]
+      if(!file) return
+      if(file.size>20000000){
+        note.textContent='Choose a picture under 20 MB.'
+        return
+      }
+      const url=URL.createObjectURL(file)
+      try{
+        const img=new Image()
+        img.src=url
+        await img.decode()
+        const scale=Math.min(1,1000/Math.max(img.width,img.height))
+        const canvas=document.createElement('canvas')
+        canvas.width=Math.max(1,Math.round(img.width*scale))
+        canvas.height=Math.max(1,Math.round(img.height*scale))
+        const ctx=canvas.getContext('2d')
+        ctx.fillStyle='white'
+        ctx.fillRect(0,0,canvas.width,canvas.height)
+        ctx.drawImage(img,0,0,canvas.width,canvas.height)
+        const data=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84))
+        if(file!==picker.files[0]) return
+        if(!data || data.size>900000) throw Error()
+        photo=data
+        preview.src=canvas.toDataURL('image/jpeg',.84)
+        preview.hidden=false
+        submit.disabled=false
+        chime(660)
+      }catch{note.textContent='Try a different picture, such as a JPEG or PNG.'}
+      finally{URL.revokeObjectURL(url)}
     }
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      if(!photo || !consent.checked || submit.disabled) return
+      const back=view.querySelector('.back')
+      submit.disabled=picker.disabled=consent.disabled=back.disabled=true
+      submit.textContent='Sending…'
+      note.textContent=''
+      chime(330)
+      try{
+        const response=await fetch('/api/flower-photos',{method:'POST',headers:{'X-Share-Photo':'yes'},body:photo})
+        const result=await response.json()
+        if(!response.ok || !result.saved) throw Error(result.error)
+      }catch(err){
+        note.textContent=err.message?.startsWith('Too many')?err.message:'Couldn’t confirm delivery. Check your connection and try again.'
+        submit.disabled=picker.disabled=consent.disabled=back.disabled=false
+        submit.textContent='Send picture & apply'
+        return
+      }
+      review()
+    }
+  }
+  view.querySelector('.back').onclick=()=>{ chime(392); step?apply(step-1):home() }
+}
+function review(){
+
     show('<div class="stack"><h2>Under review…</h2><p role="status">Reviewing your evidence…</p></div>')
     const messages=['Checking his pockets…','Checking the other pocket…','The financial experts have resigned.']
     messages.forEach((s,i)=>setTimeout(()=>view.querySelector('p').textContent=s,850*(i+1)))
@@ -323,7 +460,8 @@ function bag(){
   const form=view.querySelector('form')
   if(form) form.onsubmit=e=>{
     e.preventDefault()
-    show(`<div class="stack"><h2>Order confirmed</h2><p>Estimated delivery after graduation. Degree and employment sold separately.</p><small>New message • Flower department</small><p>There’s been a decision on your appeal.</p>${button('open','Open decision',true)}</div>`)
+    chime(659)
+    show(`<div class="stack"><h2>Order confirmed</h2><p>Estimated delivery after graduation. One item arrived early, though.</p><small>✿ A letter from the flower department</small>${button('open','Open the letter',true)}</div>`)
   }
 }
 function complain(){
@@ -336,45 +474,30 @@ function complain(){
   }
 }
 function openDecision(){
-  document.body.classList.add('garden')
+  document.body.classList.add('departing')
   const stars=Array.from({length:90},()=>{
     const size=Math.random()*2+.6
     return `<i class="star" style="width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*85}%"></i>`
   })
-  const stems=[]
-  const palette=['pink','cream','ruby','peach','pink','cream','ruby']
-  // Draw from the distant, taller stems to the large blooms in front.
-  const layers=[[.81,123],[.59,139],[.36,126],[.14,112]]
-  layers.forEach(([height,spacing],layer)=>{
-    const count=Math.max(2,Math.round(innerWidth/spacing))
-    for(let i=0;i<count;i++){
-      const phase=i*2.4+layer*4
-      const delay=5.3+layer*.72+.47*Math.sin(phase)**2
-      const h=innerHeight*(height-.12*Math.sin(phase+1)**2)
-      const x=21*Math.cos(phase)
-      const size=Math.min(innerWidth/count/145,innerHeight/800,1.1)
-      const color=palette[(i+layer*2)%palette.length]
-      const leaves=Array.from({length:Math.ceil(h/99)},(_,j)=>{
-        const t=(j+1)/(Math.ceil(h/99)+1)
-        const side=j%2?1:-1
-        return `<use href="#leaf" transform="translate(${x*t*t} ${h*(1-t)}) rotate(${side*(28+18*t)}) scale(${1.05-.5*t})"/>`
-      })
-      stems.push(`<svg class="stem" style="left:${(i+.5)*100/count}%;height:${h}px;animation-delay:${delay}s" width="1" viewBox="0 0 1 ${h}">
-        <path d="M0 ${h} Q0 ${h/2} ${x} 0" stroke="${layer%2?'#43624a':'#758650'}" stroke-width="5" fill="none"/>
-        ${leaves.join('')}
-        <g transform="translate(${x} 0) rotate(${x}) scale(${size})">
-          <g class="bloom" style="animation-delay:${delay+.85}s"><use href="#${color}"/></g>
-        </g></svg>`)
-    }
-  })
-  show(`<h2>we can't buy you flowers,<br/> but we can at least code.</h2><div class="sky" role="img" aria-label="A garden of pink, red and golden flowers beneath the stars">${stars.join('')}${stems.join('')}</div>`)
+  const night=document.createElement('section')
+  night.id='night'
+  night.innerHTML=`${stars.join('')}<h2 tabindex="-1">we can't buy you flowers,<br/> but we can at least code.</h2>
+    <svg viewBox="0 0 540 710" role="img" aria-label="A hand-tied bouquet of roses and pink tulips in gold paper with a red satin bow"><use href="#gift"/></svg>`
+  document.body.append(night)
+  night.querySelector('h2').focus({preventScroll:true})
+  document.querySelectorAll('header,main,footer').forEach(el=>el.inert=true)
+  const start=matchMedia('(prefers-reduced-motion: reduce)').matches?5:6.1
+  ;[392,523,659,784,1047].forEach((hz,i)=>chime(hz,start+i*.32,1.85))
 }
 view.onclick=e=>{
   const action=e.target.closest('button')?.dataset.go
   if(!action) return
-  chime()
+  if(action==='open'){
+    chime(392,0,1.5)
+    chime(523,.24,1.5)
+  }else chime(action==='deny'?262:action.startsWith('add')?784:523)
   if(action==='deny'){
-    document.querySelector('#note').textContent=['Lying is a punishable offence. Try again.','We have screenshots.','The tulips have identified you.'][denials++%3]
+    document.querySelector('#note').textContent=['Lying is a punishable offence. Try again.','Your flower history says otherwise.','The tulips have identified you.'][denials++%3]
   }else if(action==='apply') apply()
   else if(action==='appeal') shop()
   else if(action==='complain') complain()

@@ -1,3 +1,4 @@
+import { FlowerInbox } from './src/components/FlowerInbox';
 import { collection, config, fields, singleton } from '@keystatic/core';
 
 // On your computer the admin edits files directly. On the live site it saves through
@@ -16,6 +17,7 @@ export default config({
       Reading: ['books'],
       CV: ['cv'],
       Settings: ['site'],
+      Private: ['flowerInbox'],
     },
   },
 
@@ -213,6 +215,12 @@ export default config({
   },
 
   singletons: {
+    flowerInbox: singleton({
+      label: 'Flower applications',
+      path: 'src/data/flower-inbox',
+      format: { data: 'json' },
+      schema: { inbox: { ...fields.empty(), label: 'Private inbox', Input: FlowerInbox } },
+    }),
     cv: singleton({
       label: 'CV',
       path: 'src/content/cv',
