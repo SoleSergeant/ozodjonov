@@ -1,0 +1,339 @@
+---
+import '@fontsource/newsreader/latin-500.css';
+import '@fontsource/newsreader/latin-500-italic.css';
+import '@fontsource/courier-prime/latin-400.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <title>Ministry of Unnecessary Demands</title>
+</head>
+<body>
+<header><div>
+  <svg width="38" height="36" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+    <path d="M11 11l5 4 4-8 4 8 5-4-2 10H13zm2 12h14v2H13z"/>
+    {[1,-1].map(sign=><g transform={sign===1?'':'translate(40) scale(-1 1)'}>
+      {[0,1,2,3,4,5].map(i=><path transform={`rotate(${17-i*19} 20 16)`} d="M4 17Q0 13 5 9Q6 14 4 17M4 17Q5 12 10 12Q8 17 4 17"/>)}
+    </g>)}
+  </svg>
+  Official Ministry Portal
+  <button id="sound" aria-pressed="false" aria-label="Sound effects">
+    <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 9L22 15M16 15L22 9"/></svg>
+    <span>Sound off</span>
+  </button>
+</div></header>
+<main>
+  <article>
+    <div class="meta">File № 001 / Personal affairs <span>Confidential</span></div>
+    <section id="view"></section>
+  </article>
+</main>
+<footer>Department of Princess Maintenance</footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="3" stitchTiles="stitch"/></filter>
+  <linearGradient id="petal" x2=".9" y2=".4"><stop stop-color="#ae283e"/><stop offset=".55" stop-color="#ef6872"/><stop offset="1" stop-color="#ffb5a2"/></linearGradient>
+  <linearGradient id="fold" x2=".7" y2="1"><stop stop-color="#fff6db"/><stop offset="1" stop-color="#dcc299"/></linearGradient>
+  <radialGradient id="wax"><stop stop-color="#d24a39"/><stop offset=".8" stop-color="#952320"/><stop offset=".9" stop-color="#df5840"/><stop offset="1" stop-color="#861d19"/></radialGradient>
+  <g id="leaf">
+    <path fill="#355d48" d="M0 0Q-32-42 3-92Q31-40 0 0"/>
+    <path fill="#718359" d="M0 0Q-28-43 3-92Q-6-55 0 0"/>
+    <path stroke="#c7b976" d="M0 0Q-4-43 3-87M-2-31l11-19M-2-45l-9-20" fill="none"/>
+  </g>
+  <g id="tulip" stroke="#a93445" stroke-width=".8">
+    <path fill="url(#petal)" d="M0 4Q-46-9-21-73L-10-64Q-6-77 6-82L19-63L28-70Q43-10 0 4"/>
+    <path fill="url(#petal)" d="M0 4Q-42 0-30-76Q6-53 9-7Z"/>
+    <path fill="url(#petal)" d="M0 4Q-10-52 34-76Q40-4 0 4"/>
+    <path fill="none" opacity=".52" d="M0 2Q-23-17-28-68M-6-2Q-25-19-29-59M4 1Q6-45 31-71M9-3Q23-28 30-61"/>
+  </g>
+  <g id="daisy">
+    {Array.from({length:14},(_,i)=><ellipse transform={`rotate(${i*360/14})`} cy="-19" rx="6" ry="17" fill="#fffcf1" stroke="#b59161" stroke-width=".8"/>)}
+    <circle r="11" fill="#e2a036" stroke="#926320"/>
+    {Array.from({length:12},(_,i)=><circle transform={`rotate(${i*30})`} cy="-8" r="1.2" fill="#a55d22"/>)}
+  </g>
+  <g id="letter">
+    <path d="M71 250L215 114Q226 105 236 113L378 250V446H71Z" fill="#d0b486" stroke="#af895d"/>
+    {[[151,263,-49],[174,255,-20],[305,247,48],[249,206,39],[211,198,-7],[290,280,64],[122,239,-64],[247,255,10]].map(([x,y,a])=><use href="#leaf" transform={`translate(${x} ${y}) rotate(${a}) scale(1.23)`}/>)}
+    {[[99,167,-44,0.8],[157,125,-21,1],[244,106,12,1],[345,165,38,.92],[211,209,-12,1.08],[289,229,19,.72]].map(([x,y,a,s])=><g>
+      <path d={`M225 354 Q${x} ${y+53} ${x} ${y-5}`} fill="none" stroke="#43614a" stroke-width="5"/>
+      <use href="#tulip" transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`}/>
+    </g>)}
+    {[[72,204,.68],[144,185,.95],[193,95,.54],[291,136,1],[355,213,.73],[255,202,.54],[175,241,.7],[305,75,.48]].map(([x,y,s])=><g>
+      <path d={`M224 344 Q${x} ${y+80} ${x} ${y}`} fill="none" stroke="#536d43" stroke-width="3"/>
+      <use href="#daisy" transform={`translate(${x} ${y}) scale(${s})`}/>
+    </g>)}
+    <path d="M87 310V227H362V316L220 374Z" fill="#fff9e6" stroke="#af895d"/>
+    <path d="M71 250L226 356L378 250V446H71Z" fill="url(#fold)" stroke="#af895d"/>
+    <path d="M71 446L224 327L378 446Z" fill="url(#fold)" stroke="#bf996c"/>
+    <circle cx="225" cy="345" r="35" fill="url(#wax)" stroke="#8f2c20" stroke-width="3"/>
+    <path d="M225 360C190 338 219 324 225 339C235 323 258 340 225 360" fill="#871d19" stroke="#ee8260"/>
+  </g>
+</defs></svg>
+<style is:global>
+*{box-sizing:border-box}
+:root{--ink:#182d45;--red:#a33332;--gold:#ecd39c;--line:#cdbd9e;--paper:#fffaf0;--type:'Courier Prime',monospace}
+body{margin:0;background:#f0e9da;color:var(--ink);font:17px/1.45 Georgia,serif;display:flex;flex-direction:column;min-height:100svh}
+body:after{content:"";position:fixed;inset:0;filter:url(#paper);opacity:.09;pointer-events:none}
+header{background:var(--ink);color:var(--gold);border-bottom:3px double var(--gold)}
+header div,.meta,footer,small,.stamp{font:14px var(--type);text-transform:uppercase;letter-spacing:.1em}
+header div,.meta,.row,button{display:flex;align-items:center;gap:12px}
+header div{width:min(92%,1100px);margin:auto;height:72px}
+button,select,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--ink);border-radius:4px;padding:12px 18px;min-height:48px}
+button{cursor:pointer;justify-content:center;line-height:1.2;transition:.18s}
+button:hover{background:#192e4510}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #c88428;outline-offset:3px}
+button:disabled{opacity:.58;cursor:default}
+#sound{margin-left:auto;font:13px var(--type);border:none;padding:0;gap:8px}
+main{width:min(92%,1080px);margin:auto;padding:36px 0 20px}
+article{position:relative;background:var(--paper);padding:36px 6% 52px;border:1px solid #bbaa87;outline:1px solid var(--line);outline-offset:-9px;box-shadow:0 6px 22px #4b39151a}
+.meta{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}
+.meta span,.stamp{color:var(--red);border:2px solid;padding:5px 10px 3px;transform:rotate(-5deg);font-weight:bold;letter-spacing:.14em}
+footer{text-align:center;margin:0 0 24px;color:#655945;font-size:12px}
+footer:before,footer:after{content:" ✦ ";color:#937237}
+section{position:relative;z-index:1}
+.intro{display:grid;grid-template-columns:56% 44%;align-items:center;padding:40px 0 28px}
+h1,h2,h3{font:500 clamp(40px,5vw,62px)/1 'Newsreader',serif;margin:32px 0 16px;letter-spacing:-.035em}
+h1{font-size:clamp(52px,6.6vw,86px);margin:0}
+em{color:var(--red)}
+p{margin:12px 0 20px}
+.intro p{margin:18px 0 0;max-width:380px}
+.art{width:108%;transform:rotate(8deg);filter:drop-shadow(4px 8px 6px #4e371624)}
+.verify{padding-top:24px;border-top:1px solid var(--line)}
+.verify p{font:500 27px/1.14 'Newsreader',serif;margin:0 0 18px}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:#294562}
+.primary:after{content:'→';margin-left:12px}
+.row{flex-wrap:wrap}
+.stack{max-width:580px;margin:auto}
+label{display:block;margin:20px 0 6px}
+select,textarea{display:block;width:100%;margin-top:6px;background:white}
+form button{margin-top:24px}
+small{display:block;color:#655945;font-size:12px;margin:14px 0}
+.stamp{display:inline-block;font-size:26px;margin:32px 0 8px}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.product{padding:16px;background:#f6e6dc;display:flex;flex-direction:column;text-align:center}
+.product b{font-weight:normal}
+.product i{font-size:44px}
+.product button{margin-top:auto;font-size:16px;padding:8px}
+.line{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.line button{padding:8px;min-width:44px}
+.line span{margin-right:auto}
+#note{color:var(--red);margin-top:12px}
+#note:empty{display:none}
+.garden{background:#f1e6dd}
+.garden article{text-align:center;overflow:hidden}
+.garden .stack{padding-bottom:135px}
+.garden .stamp{color:#346445;animation:grow .7s}
+.garden p{font:italic 500 23px/1.4 'Newsreader',serif}
+.garden button{margin:auto}
+.flower{position:absolute;bottom:-112px;width:105px;pointer-events:none;transform-origin:bottom center;animation:grow 1.3s backwards}
+@keyframes grow{from{scale:0;opacity:0}}
+@media(max-width:760px){
+header div{height:56px;font-size:11px;letter-spacing:.05em;gap:6px}
+header div>svg{width:29px}
+#sound{font-size:11px;gap:4px}
+main{padding:16px 0;width:94%;max-width:520px}
+article{padding:24px 6% 28px;outline-offset:-6px}
+.meta{font-size:10px;gap:4px;letter-spacing:0;padding-bottom:14px}
+.meta span{font-size:10px;padding:4px;letter-spacing:.05em}
+.intro{display:flex;flex-direction:column;text-align:center;padding:24px 0 12px}
+h1{font-size:clamp(39px,11.7vw,56px);line-height:.96}
+.intro p{font-size:15px;margin:10px auto 0;max-width:275px}
+.art{height:clamp(150px,25svh,236px);width:100%;margin-top:4px}
+.verify{text-align:center;padding-top:16px}
+.verify p{font-size:22px;margin:0 auto 14px;max-width:290px}
+.row{gap:8px}
+.row button{flex:1 1 auto}
+button{font-size:16px;padding:10px}
+.primary:after{margin-left:0}
+.verify button{font-size:15px;gap:6px;padding:10px 6px}
+footer{font-size:10px;margin-bottom:16px;letter-spacing:.04em}
+.shop{grid-template-columns:1fr 1fr;gap:8px}
+.product{padding:10px;font-size:15px}
+.product button{font-size:14px}
+.stack>.primary,form button{width:100%}
+.flower{width:74px;bottom:-45px;pointer-events:none}
+.garden .stack{padding-bottom:128px}
+.garden p{font-size:20px;line-height:1.3}
+}
+@media(max-width:760px) and (max-height:700px){
+.intro{padding:14px 0 6px}
+.intro p{margin-top:4px;line-height:1.25}
+.art{height:21svh}
+.verify{padding-top:10px}
+.verify p{margin-bottom:8px;font-size:20px}
+article{padding-block:16px}
+.meta{padding-bottom:8px}
+main{padding:8px 0}
+header div{height:48px}
+h1{font-size:clamp(36px,6.2svh,42px)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script is:inline>
+(() => {
+const view = document.querySelector('#view')
+const sound = document.querySelector('#sound')
+let audio, enabled = false
+function chime(hz=490) {
+  if (!enabled || !window.AudioContext) return
+  audio ??= new AudioContext()
+  const tone = audio.createOscillator(), gain = audio.createGain()
+  tone.frequency.value = hz
+  gain.gain.value = .07
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.29)
+  tone.connect(gain).connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime+.3)
+}
+sound.onclick = () => {
+  enabled = !enabled
+  sound.setAttribute('aria-pressed',String(enabled))
+  sound.querySelector('span').textContent = enabled ? 'Sound on' : 'Sound off'
+  document.querySelector('#waves').setAttribute('d',enabled?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')
+  chime()
+}
+const products = [
+  ['🌹','100 red roses',4999,'He said one. She heard one hundred.'],
+  ['🌷','Pink tulips',2499,'For the girl who sends subtle hints in ALL CAPS.'],
+  ['🧴','Glass skin kit',8999,'Step 12 of a two-step routine.'],
+  ['💄','Lip gloss',1499,'A completely different shade of exactly the same pink.'],
+  ['🍫','Emergency chocolate',999,'In case he says “later”.'],
+  ['💌','Unlimited attention',0,'Already subscribed. No cancellation policy.']
+]
+const cart = new Map()
+const button = (action,label,primary=false) => `<button data-go="${action}" class="${primary?'primary':''}">${label}</button>`
+const price = n => n ? '₹'+n.toLocaleString('en-IN') : 'Free'
+const field = (label,choices) => `<label>${label}<select required><option disabled selected value="">Choose an answer</option>${choices.map(c=>'<option>'+c+'</option>').join('')}</select></label>`
+function show(html) {
+  view.innerHTML = html+'<div role="status" id="note"></div>'
+  const heading = view.querySelector('h1,h2')
+  heading.tabIndex = -1
+  heading.focus({preventScroll:true})
+  heading.style.outline = 'none'
+  window.scrollTo(0,0)
+}
+let demand, denials = 0
+function home(){
+  document.body.classList.remove('garden')
+  cart.clear()
+  denials = 0
+  show(`<div class="intro"><div><h1>Ministry of<br/>Unnecessary<br/><em>Demands</em></h1>
+    <p>Funded by one broke student.<br/>Kept very busy by one particular girl.</p></div>
+    <svg class="art" viewBox="0 0 450 480" role="img" aria-label="A sealed envelope full of tulips and daisies"><use href="#letter"/></svg></div>
+    <div class="verify"><p>Are you the girl who keeps asking me for flowers?</p>
+    <div class="row">${button('apply','Yes, that’s me',true)}${button('deny','No, I’m innocent')}</div></div>`)
+}
+function apply(){
+  show(`<div class="stack"><h2>Flower application</h2><small>Form 01 • Repeat requests</small>
+    <form>${field('How many flowers do you need?', ['One flower','A bouquet','An entire garden','Every flower in sight'])}
+    ${field('On what grounds?', ['I’m pretty','I exist','I saw another girl getting them','Do I need a reason?'])}
+    ${field('How should a student afford this?', ['Get a job','Sell his left kidney','Figure it out','That’s not my department'])}
+    <label>Supporting evidence <input type="file" accept="image/*" style="display:block;width:100%;padding:12px 0;font-size:16px"></label>
+    <small>Optional selfie • stays on this device</small>
+    <label><input type="checkbox"> My existence is sufficient proof.</label>
+    <button class="primary">Submit application</button></form></div>`)
+  view.querySelector('form').onsubmit = e => {
+    e.preventDefault()
+    const form = e.target
+    if(!form.querySelector('[type=file]').files.length && !form.querySelector('[type=checkbox]').checked){
+      document.querySelector('#note').textContent = 'Please attach evidence or certify your existence.'
+      return
+    }
+    demand = form.querySelector('select').value
+    show('<div class="stack"><h2>Under review…</h2><p role="status">Reviewing your evidence…</p></div>')
+    ;['Checking his pockets…','Checking the other pocket…','The financial experts have resigned.'].forEach((s,i)=>setTimeout(()=>view.querySelector('p').textContent=s,850*(i+1)))
+    setTimeout(()=>{
+      chime(180)
+      show(`<div class="stack"><div class="stamp">Rejected</div><h2>${demand}?</h2><p>Insufficient funds. Excessive audacity.</p><p>You have one appeal. Please present your strongest legal argument.</p>${button('appeal','But I’m cute 🥺',true)}</div>`)
+    },3700)
+  }
+}
+function shop(filter='All'){
+  const groups=['All','Flowers','Beauty','Extras']
+  show(`<h2>Delulu<em>Mart™</em></h2><p>Your appeal is pending. Naturally, you’ve gone shopping.</p>
+    <div class="row">${groups.map(g=>button(g,g,g===filter)).join('')}</div>
+    <div class="shop">${products.map(([icon,name,cost,review],i)=>filter==='All'||groups[1+Math.floor(i/2)]===filter?
+      `<div class="product"><i>${icon}</i><b>${name}</b><strong>${price(cost)}</strong><p>★☆☆☆☆<br/>${review}</p>${button('add'+i,'Add to bag')}</div>`:'').join('')}</div>
+    <div class="row">${button('bag','View bag',true)}${button('complain','File a complaint')}</div>`)
+  updateBag()
+}
+function updateBag(){
+  view.querySelector('[data-go=bag]').textContent = 'View bag ('+[...cart.values()].reduce((a,b)=>a+b,0)+')'
+  for(const [i,n] of cart){
+    const add=view.querySelector('[data-go=add'+i+']')
+    if(add) add.textContent='Add more ('+n+')'
+  }
+}
+function bag(){
+  let total=0
+  const lines=[...cart].map(([i,n])=>{
+    const [icon,name,cost]=products[i]
+    total+=cost*n
+    return `<div class="line"><span>${icon} ${name}<br/>${price(cost*n)}</span>${button('minus'+i,'−')} ${n} ${button('plus'+i,'+')}</div>`
+  })
+  show(`<div class="stack"><h2>Your bag</h2>${lines.join('')||'<p>Empty. His first moment of peace.</p>'}
+    ${cart.size?`<p>Total &nbsp; <b>${price(total)}</b></p><form>${field('Charge it to…',['His future salary','His left kidney','The coins in his old jeans'])}
+    <small>Pretend checkout only. No charges or deliveries.</small><button class="primary">Place imaginary order</button></form>`:''}
+    <br/><div class="row">${button('All','Back to shop')}${button('complain','File a complaint')}</div></div>`)
+  for(const [i] of cart) for(const op of ['minus','plus']){
+    view.querySelector('[data-go='+op+i+']').ariaLabel=(op==='plus'?'Add one ':'Remove one ')+products[i][1]
+  }
+  const form=view.querySelector('form')
+  if(form) form.onsubmit=e=>{
+    e.preventDefault()
+    show(`<div class="stack"><h2>Order confirmed</h2><p>Estimated delivery after graduation. Degree and employment sold separately.</p><small>New message • Flower department</small><p>There’s been a decision on your appeal.</p>${button('open','Open decision',true)}</div>`)
+  }
+}
+function complain(){
+  show(`<div class="stack"><h2>Complaint department</h2><form><label>What did he do this time?<textarea required rows="3"></textarea></label>
+  ${field('Urgency',['Urgent','Very urgent','I’m about to start crying'])}<small>For dramatic effect only. Nothing is sent.</small>
+  <button class="primary">File complaint</button></form><br/>${button('All','Back to shop')}</div>`)
+  view.querySelector('form').onsubmit=e=>{
+    e.preventDefault()
+    show(`<div class="stack"><h2>Complaint filed</h2><p>Your opinion is very important to us. Please allow 7–10 business years for a response.</p>${button('All','Back to shop',true)}</div>`)
+  }
+}
+function openDecision(){
+  show('<div class="stack"><div class="stamp">Rejected</div><h2>Wait a second…</h2></div>')
+  setTimeout(()=>{
+    document.body.classList.add('garden')
+    chime(720)
+    show(`<div class="stack"><div class="stamp">Approved</div><h2>For you, <em>finally.</em></h2>
+    <p>You asked for ${demand.toLowerCase()}. I got a little carried away.</p>
+    <p>I tease you about the flowers and the skincare, but I love that when you see something pretty, you think to tell me.</p>
+    <p>I’m still a student, so I made you a garden with the time I should’ve spent studying.</p>
+    <p>Now go do your skincare, expensive creature. ♥</p>${button('home','Start again')}</div>
+    ${Array.from({length:17},(_,i)=>`<svg aria-hidden="true" class="flower" style="left:${i*6.6-6}%; transform:rotate(${18*Math.sin(i)}deg);animation-delay:${i*.06}s" viewBox="0 0 120 260"><path d="M60 260V85" stroke="#426044" stroke-width="5"/><use href="#leaf" transform="translate(60 200) rotate(-35)"/><use href="#leaf" transform="translate(60 220) rotate(35)"/><use href="#${i%3?'tulip':'daisy'}" x="60" y="${i%3?90:80}"/></svg>`).join('')}`)
+  },1100)
+}
+view.onclick=e=>{
+  const action=e.target.closest('button')?.dataset.go
+  if(!action) return
+  chime()
+  if(action==='deny'){
+    document.querySelector('#note').textContent=['Lying is a punishable offence. Try again.','We have screenshots.','The tulips have identified you.'][denials++%3]
+  }else if(action==='apply') apply()
+  else if(action==='appeal') shop()
+  else if(action==='complain') complain()
+  else if(action==='open') openDecision()
+  else if(action==='home') home()
+  else if(action==='bag') bag()
+  else if(/\d$/.test(action)){
+    const i=Number(action.slice(-1))
+    const count=(cart.get(i)||0)+(action.startsWith('minus')?-1:1)
+    if(count) cart.set(i,count)
+    else cart.delete(i)
+    if(action.startsWith('add')) updateBag()
+    else bag()
+  }else shop(action)
+}
+home()
+})()
+</script>
+</body>
+</html>
