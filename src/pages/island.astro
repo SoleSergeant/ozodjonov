@@ -1,0 +1,153 @@
+---
+// Private: "My 2027", a 3D island that grows with one line (and photos) a day.
+// Uses the same password as /suggestions (SUGGESTIONS_PASSWORD in Vercel; any username works).
+// The island itself lives in src/island, and is saved through /api/island.
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/figtree/700.css';
+import '@fontsource/young-serif/400.css';
+import '../island/island.css';
+import { guard } from '../lib/island';
+
+export const prerender = false;
+
+const blocked = guard(Astro.request, Astro.url);
+if (blocked) return blocked;
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>My 2027</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+</head>
+<body class="day">
+<canvas id="world" tabindex="0" aria-label="Your 2027 island. Drag to turn it, scroll or pinch to zoom, arrow keys also work. Every day is also listed in the journal."></canvas>
+
+<header>
+  <div>
+    <h1>My 2027</h1>
+    <p id="status">Opening your island…</p>
+  </div>
+  <nav>
+    <div class="seg" role="group" aria-label="Time of day">
+      <button id="t-day" data-time="day">Day</button><button id="t-dusk" data-time="dusk">Sunset</button><button id="t-night" data-time="night">Night</button>
+    </div>
+    <button id="journal-open" class="btn">Journal</button>
+  </nav>
+</header>
+
+<p id="caption" hidden><img alt=""><b></b><span></span></p>
+
+<aside id="card" class="panel" aria-label="One day" hidden>
+  <button id="card-close" class="x" aria-label="Close">×</button>
+  <img id="card-photo" alt="" hidden>
+  <p id="card-date"></p>
+  <p id="card-line"></p>
+  <div class="row" id="card-acts">
+    <button id="card-prev" class="btn">Earlier</button>
+    <button id="card-next" class="btn">Later</button>
+    <button id="card-edit" class="btn">Edit</button>
+    <button id="card-del" class="btn">Remove</button>
+  </div>
+</aside>
+
+<aside id="journal" class="panel" aria-label="Journal" hidden>
+  <button id="journal-close" class="x" aria-label="Close journal">×</button>
+  <h2>Journal</h2>
+  <input id="search" type="search" placeholder="Search your year" aria-label="Search your year">
+  <ol id="list"></ol>
+  <p id="space"></p>
+</aside>
+
+<aside id="back" class="panel" aria-label="A memory" hidden>
+  <button id="back-go"><img id="back-img" alt=""><span><b id="back-when"></b><span id="back-line"></span><u>Take me back</u></span></button>
+  <button id="back-x" class="x" aria-label="Not now">×</button>
+</aside>
+
+<section id="sort" class="panel" aria-label="Sort a batch of photos" hidden>
+  <h2 id="sort-title">Your photos, by day</h2>
+  <p id="sort-note"></p>
+  <div id="groups"></div>
+  <div class="row"><button id="sort-save" class="btn main"></button><button id="sort-cancel" class="btn">Cancel</button><span id="sort-msg" role="status"></span></div>
+</section>
+
+<section id="inside" role="dialog" aria-modal="true" aria-label="Inside a day" hidden>
+  <div id="reel" tabindex="0" aria-label="Photos from this day"></div>
+  <div id="in-text"><p id="in-date"></p><p id="in-line"></p><p id="in-count"></p></div>
+  <button id="in-prev" class="arrow" aria-label="Previous photo">‹</button>
+  <button id="in-next" class="arrow" aria-label="Next photo">›</button>
+  <div id="in-acts"><button id="in-another" class="btn">Another day</button><button id="in-close" class="btn">Back to the island</button></div>
+</section>
+
+<section id="dock" class="panel">
+  <div id="sample-bar" hidden>
+    <p id="sample-text"></p>
+    <label class="btn main"><input type="file" class="file" id="try" accept="image/*" multiple>Try my photos</label>
+    <button id="sample-exit" class="btn">Back to my island</button>
+  </div>
+
+  <div id="note" hidden><p id="note-text"></p><div class="row"><button id="note-act" class="btn"></button></div></div>
+
+  <form id="seed-form" hidden>
+    <label for="seed">What do you want to grow toward in 2027?</label>
+    <div class="row">
+      <input id="seed" maxlength="160" autocomplete="off" placeholder="One line, planted at the summit">
+      <button class="btn main" id="seed-save">Plant it</button>
+    </div>
+  </form>
+
+  <form id="day-form" hidden>
+    <div class="row top">
+      <label for="line" id="day-label"></label>
+      <span class="grow"></span>
+      <label class="date"><span>Another day</span><input id="date" type="date" aria-label="Choose another day" min="2027-01-01" max="2027-12-31"></label>
+    </div>
+    <div class="row">
+      <input id="line" maxlength="200" autocomplete="off" placeholder="One line about the day">
+      <button class="btn main" id="day-save">Grow it</button>
+    </div>
+    <div class="row opts">
+      <div class="seg" role="radiogroup" aria-label="What was it?">
+        <label><input type="radio" name="kind" id="k-win" value="win" checked><span>Win</span></label>
+        <label><input type="radio" name="kind" id="k-moment" value="moment"><span>Moment</span></label>
+        <label><input type="radio" name="kind" id="k-mood" value="mood"><span>Mood</span></label>
+      </div>
+      <div id="moods" role="radiogroup" aria-label="Which mood?" hidden></div>
+      <span id="hint"></span>
+      <span class="grow"></span>
+      <label class="btn" id="photo-btn"><input type="file" class="file" id="photo" accept="image/*" multiple>Add photos</label>
+      <label class="btn" id="batch-btn"><input type="file" class="file" id="batch" accept="image/*" multiple>Fill many days</label>
+      <button type="button" class="btn" id="day-cancel" hidden>Cancel</button>
+    </div>
+    <div id="strip" hidden></div>
+  </form>
+
+  <p id="msg" role="status"></p>
+
+  <div id="year">
+    <button id="fly" class="btn">Fly through</button>
+    <button id="again" class="btn" hidden>Take me back</button>
+    <div class="track">
+      <input id="scrub" type="range" min="0" max="364" step="1" value="0" aria-label="Move along the year">
+      <div id="months" aria-hidden="true"></div>
+    </div>
+    <button id="home" class="btn" hidden>Whole island</button>
+    <button id="sample" class="btn">See a full year</button>
+  </div>
+</section>
+
+<script>
+import '../island/app.js';
+</script>
+</body>
+</html>
