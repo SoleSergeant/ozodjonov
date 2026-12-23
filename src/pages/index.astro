@@ -1,151 +1,66 @@
 ---
-// ozodjonov.com: a screenplay's title page and opening scene, then one short scene for each
-// part of the site (films, writing, work), each closing with a "CUT TO:" link.
+// ozodjonov.com: a screenplay's title page and its opening scene, on one screen.
+// The way into the rest of the site is the menu at the top (layouts/Base.astro).
 import Base from '../layouts/Base.astro';
 import Headshot from '../components/Headshot.astro';
-import PostList from '../components/PostList.astro';
 import { site } from '../data/site.js';
-import cv from '../content/cv.json';
-import { allEntries } from '../data/movies.js';
-import { getPosts } from '../lib/posts';
-import { cardColor, posterUrl, uniqueFilms } from '../lib/films.js';
-import { url } from '../lib/urls.js';
-
-const posts = await getPosts();
-const recent = uniqueFilms.slice(0, 16);
-const since = Math.min(...allEntries.map((f) => f.year));
 ---
 
 <Base bare>
-  <div class="mx-auto max-w-5xl px-5 sm:px-8">
-    <header class="mt-2 sm:mt-4">
-      <h1 class="home-title">Ozodjonov</h1>
-      <p class="mt-5 text-dim sm:text-lg">an ongoing screenplay, written by <span class="text-screen">{site.fullName}</span></p>
-    </header>
+  <div class="home mx-auto w-full max-w-5xl px-5 sm:px-8">
+    <h1 class="home-title">Ozodjonov</h1>
+    <p class="intro text-dim">an ongoing screenplay, written by <span class="text-screen">{site.fullName}</span></p>
+    <div class="shot"><Headshot /></div>
 
-    <section class="mt-10 grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-20 lg:mt-12" aria-label="Opening scene">
-      <div class="text-lg leading-relaxed sm:text-xl">
-        <p class="text-dim">Fade in:</p>
-        <h2 class="slug mt-3">Int. A bus in Fergana — Morning</h2>
-        <p class="mt-4 text-prose">
-          Window seat. Headphones on. The same road to school as every week. MUHAMMADJON watches it like a film.
-        </p>
-        <div class="mx-auto mt-6 max-w-md text-balance text-screen">
-          <p class="text-center">MUHAMMADJON</p>
-          <p>I am not the person I want to be.</p>
-          <p class="text-center text-dim">(beat)</p>
-          <p>But I know who I am. And I know I can't be him.</p>
-        </div>
+    <section class="scene" aria-label="Opening scene">
+      <p class="text-dim">Fade in:</p>
+      <h2 class="font-bold uppercase text-screen">Int. A bus in Fergana — Morning</h2>
+      <p class="text-prose">
+        Window seat. Headphones on. The same road to school as every week. MUHAMMADJON watches it like a film.
+      </p>
+      <div class="lines text-screen">
+        <p class="text-center">MUHAMMADJON</p>
+        <p>I am not the person I want to be.</p>
+        <p class="text-center text-dim">(beat)</p>
+        <p>But I know who I am. And I know I can't be him.</p>
       </div>
-      <Headshot class="md:mr-4" />
-    </section>
-  </div>
-
-  <section class="mt-20" aria-labelledby="films">
-    <div class="mx-auto flex max-w-5xl items-end justify-between gap-6 px-5 sm:px-8">
-      <div>
-        <h2 id="films" class="slug">Int. Cinema — Night</h2>
-        <p class="mt-2 text-dim">{allEntries.length} films and series since {since}. These are the latest.</p>
-      </div>
-      <div class="hidden shrink-0 gap-2 sm:flex">
-        {[{ by: -1, label: 'Newer films', d: 'M15 5l-7 7 7 7' }, { by: 1, label: 'Older films', d: 'M9 5l7 7-7 7' }].map((b) => (
-          <button type="button" data-wind={b.by} aria-label={b.label} class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-edge text-screen transition enabled:hover:border-gold enabled:hover:text-gold disabled:opacity-35">
-            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={b.d} /></svg>
-          </button>
-        ))}
-      </div>
-    </div>
-    <div class="filmstrip mt-6">
-      <ul id="reel" class="no-scrollbar flex snap-x gap-3 overflow-x-auto py-9">
-        {recent.map((film) => {
-          const src = posterUrl(film);
-          return (
-            <li class="w-32 shrink-0 snap-start sm:w-40">
-              <a href={url('movie', `/?q=${encodeURIComponent(film.title)}`)} class="group block text-[14px] leading-snug text-[#ece8df]">
-                <span class="flex aspect-[2/3] items-end overflow-hidden rounded-[3px] transition group-hover:brightness-110" style={`background:${cardColor(film.title)}`}>
-                  {src ? <img src={src} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" /> : <span class="p-3 font-bold text-screen [overflow-wrap:anywhere]">{film.title}</span>}
-                </span>
-                <span class="mt-2 line-clamp-2 min-h-[2.75em] group-hover:underline">{film.title}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-    <div class="mx-auto max-w-5xl px-5 sm:px-8">
-      <a href={url('movie')} class="cut mt-5">Cut to: <b>The film diary</b></a>
-    </div>
-  </section>
-
-  <div class="mx-auto max-w-5xl px-5 sm:px-8">
-    <section class="mt-16" aria-labelledby="writing">
-      <h2 id="writing" class="slug mb-6">Int. The writer's room — Day</h2>
-      <PostList posts={posts} limit={4} />
-      <a href={url('blog')} class="cut mt-5">Cut to: <b>All {posts.length} posts</b></a>
     </section>
 
-    <section class="mt-16" aria-labelledby="work">
-      <h2 id="work" class="slug">Int. Conference hall — Morning</h2>
-      <p class="mt-3 max-w-3xl font-[family-name:var(--font-read)] text-xl leading-relaxed text-prose">{cv.summary}</p>
-      <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
-        {cv.stats.map((s) => (
-          <div class="flex flex-col-reverse border-t-2 border-screen pt-3">
-            <dt class="mt-1 text-[15px] text-dim">{s.label}</dt>
-            <dd class="text-3xl font-bold tracking-tight text-screen sm:text-4xl">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <a href={url('cv')} class="cut mt-5">Cut to: <b>The CV</b></a>
-    </section>
-
-    <footer id="contact" class="mt-20 border-t-2 border-screen pb-14 pt-8">
-      <div class="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 class="slug">Your line</h2>
-          <p class="mt-2 text-dim">Say something. It goes on the call sheet.</p>
-          <a href={url('main', '/guestbook')} class="mt-5 inline-block bg-gold px-6 py-3 font-bold text-ink transition hover:bg-screen">Sign the guestbook</a>
-        </div>
-        <ul class="sm:text-right" aria-label="Contact">
-          {site.links.map((link) => (
-            <li>
-              <a
-                href={link.href}
-                target={link.href.startsWith('http') ? '_blank' : undefined}
-                rel={link.href.startsWith('http') ? 'noopener' : undefined}
-                class="inline-block py-1.5 text-screen underline decoration-line decoration-2 underline-offset-4 hover:text-gold hover:decoration-gold"
-              >{link.label === 'Email' ? link.handle : link.label}</a>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p class="mt-12 text-dim">Fade out.</p>
-    </footer>
+    <ul id="contact" class="contact" aria-label="Contact">
+      {site.links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            target={link.href.startsWith('http') ? '_blank' : undefined}
+            rel={link.href.startsWith('http') ? 'noopener' : undefined}
+            class="inline-block py-2 text-dim underline decoration-line underline-offset-4 hover:text-gold hover:decoration-gold"
+          >{link.label}</a>
+        </li>
+      ))}
+    </ul>
   </div>
 </Base>
 
-<script>
-  // The two buttons wind the film strip; on touch screens it simply swipes.
-  const reel = document.getElementById('reel')!;
-  const winders = document.querySelectorAll<HTMLButtonElement>('[data-wind]');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const update = () =>
-    winders.forEach((b) => {
-      b.disabled = b.dataset.wind === '-1' ? reel.scrollLeft < 8 : reel.scrollLeft + reel.clientWidth > reel.scrollWidth - 8;
-    });
-  winders.forEach((b) =>
-    b.addEventListener('click', () =>
-      reel.scrollBy({ left: Number(b.dataset.wind) * reel.clientWidth * 0.7, behavior: calm.matches ? 'auto' : 'smooth' }),
-    ),
-  );
-  reel.addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
-  update();
-</script>
+<style is:global>
+  /* This page fills exactly one screen. Sizes follow the window's height as well as its width,
+     so nothing needs scrolling; on a tiny window it grows rather than cutting anything off. */
+  body { display: flex; flex-direction: column; min-height: 100svh; }
+  body > header { width: 100%; }
+  body > main { display: flex; flex: 1; }
 
-<style>
+  .home {
+    --u: clamp(0.875rem, min(2.35svh, 2.1vw), 1.4rem);
+    display: grid;
+    grid-template: 'title title' auto 'intro shot' auto 'scene shot' 1fr 'contact contact' auto / minmax(0, 1fr) auto;
+    column-gap: 5rem;
+    font-size: var(--u);
+    line-height: 1.55;
+  }
   /* Nine typewriter letters, each 0.6em wide, set to fill the page's width. */
   .home-title {
-    font-size: min(calc((100vw - 2.5rem) / 5.45), 11rem);
+    grid-area: title;
+    width: fit-content;
+    font-size: min(calc((100vw - 4rem) / 5.45), 11rem, 24svh);
     font-weight: 700;
     line-height: 0.82;
     text-transform: uppercase;
@@ -153,10 +68,45 @@ const since = Math.min(...allEntries.map((f) => f.year));
     color: var(--color-screen);
     border-bottom: 0.045em solid currentColor;
   }
-  /* The strip runs edge to edge, but its first frame lines up with the page. */
-  #reel {
-    --edge: max(1.25rem, calc((100vw - 64rem) / 2 + 2rem));
-    padding-inline: var(--edge);
-    scroll-padding-inline: var(--edge);
+  .home .intro { grid-area: intro; margin-top: 1em; white-space: nowrap; }
+  .home .scene { grid-area: scene; align-self: center; padding-block: 1em; }
+  .home .scene > h2 { margin-top: 0.4em; font-size: 1.2em; line-height: 1.25; }
+  .home .scene > h2 + p { margin-top: 0.7em; }
+  .home .lines { max-width: 24em; margin: 1em auto 0; text-wrap: balance; }
+  .home .shot { grid-area: shot; align-self: center; margin-right: 1rem; }
+  .home .shot figure { width: min(17rem, 31svh, 26vw); }
+  .home .shot figcaption { font-size: min(14px, 1.8svh); white-space: nowrap; }
+  .home .contact { grid-area: contact; display: flex; gap: 0 2em; padding-bottom: 1.2svh; }
+
+  /* A phone held sideways: the same screen, packed tighter. */
+  @media (min-width: 640px) and (max-height: 480px) {
+    body > header { padding-block: 0.4rem; }
+    .home { --u: clamp(0.75rem, 3.6svh, 0.9rem); line-height: 1.35; }
+    .home .home-title { font-size: 15svh; }
+    .home .intro { margin-top: 0.4em; }
+    .home .scene { padding-block: 0.3em; }
+    .home .lines, .home .scene > h2 + p { margin-top: 0.4em; }
+    .home .shot figcaption { display: none; }
+    .home .contact a { padding-block: 0.1rem; }
+  }
+
+  /* Phones: a small photo beside the byline, the scene underneath. */
+  @media (max-width: 639px) {
+    body > header { padding-block: clamp(0.5rem, 1.8svh, 1.25rem); row-gap: clamp(0.1rem, 1svh, 0.75rem); }
+    .home-title { font-size: calc((100vw - 2.5rem) / 5.45); }
+    .home {
+      --u: clamp(0.8125rem, min(2.05svh, 4.1vw), 1.125rem);
+      grid-template: 'title title' auto 'intro shot' auto 'scene scene' 1fr 'contact contact' auto / minmax(0, 1fr) auto;
+      column-gap: 1.5rem;
+      line-height: 1.45;
+    }
+    .home .intro { align-self: center; margin-top: 0; white-space: normal; }
+    .home .scene { padding-block: 0.6em; }
+    .home .shot { margin: clamp(0.9rem, 2.4svh, 1.5rem) 0.4rem 0 0; }
+    .home .shot figure { width: clamp(4rem, calc(26svh - 5.25rem), 9rem); padding: 5px; }
+    .home .shot figcaption { display: none; }
+    .home .shot figure > svg { top: -0.9rem; left: 0.8rem; height: 2.2rem; }
+    .home .contact { justify-content: space-between; gap: 0; }
+    .home .contact a { padding-block: clamp(0.2rem, 1svh, 0.6rem); }
   }
 </style>
