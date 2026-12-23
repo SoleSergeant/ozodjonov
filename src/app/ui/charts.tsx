@@ -18,6 +18,9 @@ export function MonthLines({ now, before, cur, name, nameBefore, month }: { now:
   const last = before ? before.length - 1 : 0;
   const near = before && end > days - 8; // the two ends are close: name the earlier month further left
   const spot = near ? Math.round(days * 0.55) : last;
+  // Below a rising line there's only room to the right, unless the month is nearly over.
+  const beside = x(end) + 95 < width;
+  const nameX = beside ? x(end) - (higher ? 30 : 4) : width - 8;
   const pick = (clientX: number, box: DOMRect) => setAt(Math.max(0, Math.min(days - 1, Math.round(((clientX - box.left - 8) / (width - 16)) * (days - 1)))));
   const left = at === null ? 0 : Math.min(Math.max(x(at) - 105, 0), Math.max(0, width - 210));
   return (
@@ -31,7 +34,7 @@ export function MonthLines({ now, before, cur, name, nameBefore, month }: { now:
           {before && <text x={Math.min(x(spot), width - 8)} y={near ? (higher ? y(before[spot]) + 22 : y(before[spot]) - 12) : y(before[last]) - 10} textAnchor="end">{nameBefore}</text>}
           {end > 0 && <path d={line(now)} className="now" />}
           <circle cx={x(end)} cy={y(now[end] ?? 0)} r={6} className="dot" />
-          <text className="strong" x={x(end) + (end > days * 0.75 ? 4 : 0)} textAnchor={end > days * 0.75 ? 'end' : end < days * 0.2 ? 'start' : 'middle'}
+          <text className="strong" x={nameX} textAnchor={beside ? 'start' : 'end'}
             y={higher ? Math.max(14, y(now[end] ?? 0) - 14) : Math.min(base - 6, y(now[end] ?? 0) + 24)}>{name}</text>
           <text x={8} y={h - 6}>1</text>
           <text x={x(14)} y={h - 6} textAnchor="middle">15</text>
