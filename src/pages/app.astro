@@ -1,0 +1,25 @@
+---
+// The private app: Money and the website's tools (src/app). This page holds no data; everything
+// is encrypted, and is only opened in the browser with the owner's password.
+const refresh = import.meta.env.DEV;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0f15" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <title>Money</title>
+    {refresh && <script type="module" is:inline>import r from '/@react-refresh'; r.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => (t) => t; window.__vite_plugin_react_preamble_installed__ = true;</script>}
+  </head>
+  <body>
+    <div class="oz"></div>
+    <noscript>This app needs JavaScript.</noscript>
+    <script>import '../app/main.tsx';</script>
+  </body>
+</html>

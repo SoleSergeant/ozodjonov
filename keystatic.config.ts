@@ -1,5 +1,6 @@
 import { FlowerInbox } from './src/components/FlowerInbox';
 import { GuestbookInbox, SuggestionInbox } from './src/components/Inbox';
+import { MoneyInAdmin } from './src/admin/Money';
 import { collection, config, fields, singleton } from '@keystatic/core';
 
 // On your computer the admin edits files directly. On the live site it saves through
@@ -13,6 +14,7 @@ export default config({
   ui: {
     brand: { name: 'Muhammadjon.' },
     navigation: {
+      Money: ['money'],
       Inbox: ['guestbookInbox', 'suggestionInbox'],
       Writing: ['blog'],
       Movies: ['diary', 'collections', 'actors'],
@@ -217,6 +219,13 @@ export default config({
   },
 
   singletons: {
+    // The private app's spending (src/app). Nothing about it is ever saved to this file or to GitHub.
+    money: singleton({
+      label: 'Spending',
+      path: 'src/data/money',
+      format: { data: 'json' },
+      schema: { money: { ...fields.empty(), label: 'Money', Input: MoneyInAdmin } },
+    }),
     // The two inboxes only show what's in the database (src/components/Inbox.tsx); their files stay empty.
     guestbookInbox: singleton({
       label: 'Guestbook messages',

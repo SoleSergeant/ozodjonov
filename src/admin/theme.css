@@ -1,0 +1,83 @@
+/* The private app's look on Keystatic. Keystatic draws everything from its own named colours,
+   sizes and fonts, so most of the work is giving those new values. */
+html .kui-theme.kui-theme, html.kui-theme.kui-theme {
+  --font-inter: 'Onest Variable';
+  --kui-color-scale-slate1: light-dark(#f4f5f8, #0d0f15);
+  --kui-color-scale-slate2: light-dark(#fff, #191c26);
+  --kui-color-scale-slate3: light-dark(#f0f1f5, #222633);
+  --kui-color-scale-slate4: light-dark(#e6e8ee, #2a2e3b);
+  --kui-color-scale-slate5: light-dark(#dcdfe7, #343948);
+  --kui-color-scale-slate6: light-dark(#d2d5df, #414759);
+  --kui-color-scale-slate7: light-dark(#a9aebb, #646a7c);
+  --kui-color-scale-slate8: light-dark(#6b7082, #969bab);
+  --kui-color-scale-slate9: light-dark(#5f6475, #a0a5b5);
+  --kui-color-scale-slate10: light-dark(#12141c, #f3f4f8);
+  --kui-color-scale-slate11: light-dark(#000, #fff);
+  --kui-color-scale-indigo3: light-dark(#e9ebfe, #262b4d);
+  --kui-color-scale-indigo4: light-dark(#dfe3fd, #2d3359);
+  --kui-color-scale-indigo5: light-dark(#d2d7fc, #353c69);
+  --kui-color-scale-indigo6: light-dark(#bcc4fa, #414a83);
+  --kui-color-scale-indigo7: light-dark(#a0abf7, #525da5);
+  --kui-color-scale-indigo8: light-dark(#7a88f1, #6b77cf);
+  --kui-color-scale-indigo9: light-dark(#3346e8, #4b5cf0);
+  --kui-color-scale-indigo10: light-dark(#2838cc, #5f6ff5);
+  --kui-color-scale-indigo11: light-dark(#3346e8, #a4aeff);
+  --kui-size-radius-small: 9px;
+  --kui-size-radius-regular: 12px;
+  --kui-size-radius-medium: 16px;
+  --kui-size-radius-large: 20px;
+  --kui-size-element-regular: 38px;
+  --kui-size-element-medium: 44px;
+}
+body { margin: 0; font-feature-settings: 'tnum'; }
+
+/* the menu */
+.kui-theme.kui-theme [data-split-pane='primary'] > div { background: var(--kui-color-background-surface); }
+.kui-theme.kui-theme nav h3 { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 550; padding-block: 4px; color: var(--kui-color-foreground-neutral-secondary); }
+.kui-theme.kui-theme nav > ul > li + li { margin: 10px 0 0; }
+.kui-theme.kui-theme nav > ul { gap: 0; }
+.kui-theme.kui-theme nav li a > div { border-radius: 12px; }
+.kui-theme.kui-theme nav li a span { font-size: 15px; font-weight: 550; }
+.kui-theme.kui-theme nav li a[aria-current] > div { background: var(--kui-color-background-accent) !important; }
+.kui-theme.kui-theme nav li a[aria-current] :is(span, span *) { color: var(--kui-color-foreground-accent); }
+.kui-theme.kui-theme nav li a[aria-current]::before { background: none; }
+
+/* the page: white cards and fields on light grey */
+.kui-theme.kui-theme #keystatic-main-panel {
+  background: light-dark(#f4f5f8, #0d0f15);
+  --kui-color-background-canvas: light-dark(#fff, #191c26);
+  --kui-color-background-surface: light-dark(#fff, #191c26);
+}
+.kui-theme.kui-theme #keystatic-main-panel > header { background: light-dark(#f4f5f8, #0d0f15); border-color: transparent; }
+.kui-theme.kui-theme #keystatic-main-panel h1 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+.kui-theme.kui-theme #keystatic-main-panel h2, .kui-theme.kui-theme [role='dialog'] h2 { text-transform: none; letter-spacing: -.01em; font-weight: 650; }
+.kui-theme.kui-theme #keystatic-main-panel section > h2, .kui-theme.kui-theme #keystatic-main-panel section > h2 * { text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--kui-color-foreground-neutral); }
+.kui-theme.kui-theme #keystatic-main-panel section a { font-weight: 600; }
+.kui-theme.kui-theme button[data-prominence='high'] { font-weight: 650; }
+
+/* Money fills its page: its own Save buttons are inside, so Keystatic's are hidden there. */
+.kui-theme.kui-theme #keystatic-main-panel:has(.money-frame) { position: relative; }
+.kui-theme.kui-theme #keystatic-main-panel:has(.money-frame) header :is([role='toolbar'], h1 ~ *, button[data-prominence='high']) { display: none; }
+.kui-theme.kui-theme #keystatic-main-panel:has(.money-frame) form, .kui-theme.kui-theme #keystatic-main-panel form :has(.money-frame) { position: static; }
+.money-frame { position: absolute; inset: 64px 0 0; width: 100%; height: calc(100% - 64px); border: 0; }
+
+/* the inboxes */
+.inbox { max-width: 680px; font: 400 16px/1.5 'Onest Variable', system-ui, sans-serif; color: var(--kui-color-foreground-neutral); }
+.inbox :is(h3, p) { margin: 0; }
+.inbox h3 { font-size: 17px; font-weight: 650; }
+.inbox > * + *, .inbox .group + .group { margin-top: 20px; }
+.inbox .items { margin-top: 10px; background: var(--kui-color-background-surface); border-radius: 20px; padding: 2px 20px; }
+.inbox article, .inbox .none { padding: 18px 0; overflow-wrap: anywhere; }
+.inbox article + article { border-top: 1px solid var(--kui-color-border-muted); }
+.inbox article.film { display: flex; gap: 16px; }
+.inbox article.film > div { min-width: 0; }
+.inbox img { object-fit: cover; border-radius: 10px; }
+.inbox a { color: inherit; }
+.inbox .quiet { font-size: 14px; color: var(--kui-color-foreground-neutral-secondary); }
+.inbox article > * + *, .inbox article.film > div > * + * { margin-top: 8px; }
+.inbox article.film > * { margin-top: 0; }
+.inbox .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.inbox button { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; border: 0; border-radius: 12px; background: var(--kui-color-background-surface-tertiary); color: inherit; cursor: pointer; }
+.inbox button.go { background: var(--kui-color-background-accent-emphasis); color: #fff; }
+.inbox button:disabled { opacity: .5; cursor: default; }
+.inbox button:focus-visible { outline: 2px solid var(--kui-color-alias-focus-ring); outline-offset: 2px; }
