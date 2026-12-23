@@ -2,7 +2,7 @@
 //   guestbook:entry:<id>   hash: name, place, message, at
 //   guestbook:pending      sorted set of ids waiting for approval (score: time)
 //   guestbook:approved     sorted set of ids shown on the site (score: time)
-// Nothing is public until approved in /keystatic (or at /guestbook/admin).
+// Nothing is public until approved in /keystatic.
 import { redis } from './server';
 
 export type Entry = { id: string; name: string; place: string; message: string; at: number };
