@@ -68,7 +68,7 @@ public final class MainActivity extends PageActivity {
         if (failed) retry(); else hideCover();
     }
     private void retry() { failed = false; load(); }
-    @Override public void gone() { failed = false; load(); if (locked) cover(); }
+    @Override public void gone() { failed = false; super.gone(); if (locked) cover(); }
 
     @SuppressWarnings("deprecation")
     private void ask() {

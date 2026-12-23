@@ -3,6 +3,7 @@ package com.ozodjonov.money;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -20,6 +21,7 @@ abstract class PageActivity extends Activity implements Page.Owner {
     private LinearLayout cover;
     private TextView words;
     private Button button;
+    private long loadedAt;
 
     protected abstract Phone phone();
     protected abstract String query();
@@ -36,12 +38,15 @@ abstract class PageActivity extends Activity implements Page.Owner {
         load();
     }
 
-    protected final void load() {
+    protected final void load() { load(query()); }
+
+    private void load(String query) {
         if (page != null) { root.removeView(page); page.destroy(); }
+        loadedAt = SystemClock.elapsedRealtime();
         page = new Page(this, phone(), this);
         root.addView(page, 0, new FrameLayout.LayoutParams(-1, -1));
         hideCover();
-        page.open(query());
+        if (query != null) page.open(query);
     }
 
     private void makeCover() {
@@ -84,7 +89,12 @@ abstract class PageActivity extends Activity implements Page.Owner {
     }
 
     @Override public void failed() { showCover(R.string.offline, R.string.try_again, this::load); }
-    @Override public void gone() { load(); }
+    /** Android stopped the web view, usually to free memory: open the page again, but not over and over. */
+    @Override public void gone() {
+        boolean soon = SystemClock.elapsedRealtime() - loadedAt < 30_000;
+        load(soon ? null : query());
+        if (soon) failed();
+    }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         if (request == Page.PICK_FILE) page.picked(WebChromeClient.FileChooserParams.parseResult(result, data));

@@ -34,8 +34,10 @@ public final class Reminder extends BroadcastReceiver {
         PendingIntent remind = PendingIntent.getBroadcast(c, 0, new Intent(c, Reminder.class).setAction(TIME), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String time = Prefs.reminder(c);
         if (time.isEmpty()) { alarms.cancel(remind); return; }
-        // Android may be some minutes late, which is fine here and needs no special permission.
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next(ZonedDateTime.now(), LocalTime.parse(time)).toInstant().toEpochMilli(), remind);
+        long at = next(ZonedDateTime.now(), LocalTime.parse(time)).toInstant().toEpochMilli();
+        // Without an exact alarm Android may be up to an hour late.
+        if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, remind);
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, remind);
     }
     static ZonedDateTime next(ZonedDateTime now, LocalTime time) {
         ZonedDateTime today = now.with(time);
