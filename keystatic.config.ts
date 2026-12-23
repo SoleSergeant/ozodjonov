@@ -1,4 +1,5 @@
 import { FlowerInbox } from './src/components/FlowerInbox';
+import { GuestbookInbox, SuggestionInbox } from './src/components/Inbox';
 import { collection, config, fields, singleton } from '@keystatic/core';
 
 // On your computer the admin edits files directly. On the live site it saves through
@@ -12,6 +13,7 @@ export default config({
   ui: {
     brand: { name: 'Muhammadjon.' },
     navigation: {
+      Inbox: ['guestbookInbox', 'suggestionInbox'],
       Writing: ['blog'],
       Movies: ['diary', 'collections', 'actors'],
       Reading: ['books'],
@@ -215,6 +217,19 @@ export default config({
   },
 
   singletons: {
+    // The two inboxes only show what's in the database (src/components/Inbox.tsx); their files stay empty.
+    guestbookInbox: singleton({
+      label: 'Guestbook messages',
+      path: 'src/data/guestbook-inbox',
+      format: { data: 'json' },
+      schema: { inbox: { ...fields.empty(), label: 'Guestbook messages', Input: GuestbookInbox } },
+    }),
+    suggestionInbox: singleton({
+      label: 'Film suggestions',
+      path: 'src/data/suggestion-inbox',
+      format: { data: 'json' },
+      schema: { inbox: { ...fields.empty(), label: 'Film suggestions', Input: SuggestionInbox } },
+    }),
     flowerInbox: singleton({
       label: 'Flower applications',
       path: 'src/data/flower-inbox',

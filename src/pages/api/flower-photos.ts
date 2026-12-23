@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import sharp from 'sharp';
 import { ipOf, json, rateLimited, redis, redisEnabled } from '../../lib/server';
+import { isOwner } from '../../lib/owner';
 
 export const prerender = false;
 const index = 'flowers:photos';
@@ -10,14 +11,6 @@ const invalid = () => json({ error: 'Choose a different picture and try again.' 
 
 // This inbox is private even when the repository is public. Never include
 // submitted data in Keystatic's file-backed content or in static builds.
-async function owner(token?: string) {
-  if (!token) return false;
-  const res = await fetch('https://api.github.com/user', {
-    headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'ozodjonov-photo-inbox' },
-    redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(6000),
-  });
-  return res.ok && (await res.json()).id === 155448668;
-}
 
 export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   if (request.headers.get('origin') !== url.origin || request.headers.get('x-share-photo') !== 'yes')
@@ -49,7 +42,7 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
 
 export const GET: APIRoute = async ({ cookies, url }) => {
   try {
-    if (!await owner(cookies.get('keystatic-gh-access-token')?.value)) return json({}, 403);
+    if (!await isOwner(cookies.get('keystatic-gh-access-token')?.value)) return json({}, 403);
     if (!redisEnabled) return unavailable();
     const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
     const [list] = await redis([
@@ -65,7 +58,7 @@ export const GET: APIRoute = async ({ cookies, url }) => {
 export const DELETE: APIRoute = async ({ cookies, request, url }) => {
   try {
     if (request.headers.get('origin') !== url.origin ||
-        !await owner(cookies.get('keystatic-gh-access-token')?.value)) return json({}, 403);
+        !await isOwner(cookies.get('keystatic-gh-access-token')?.value)) return json({}, 403);
     const id = url.searchParams.get('id') || '';
     if (!/^[a-f0-9-]{36}$/.test(id)) return invalid();
     await redis([['DEL', index + ':' + id], ['ZREM', index, id]]);
