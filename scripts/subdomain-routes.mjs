@@ -20,12 +20,28 @@ const securityHeaders = {
       'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-      // Only the rules that can't break anything: no framing by other sites, no <base>/<object>
-      // tricks, forms post back to this site, and any stray http:// asset is upgraded.
-      'Content-Security-Policy': "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://github.com; upgrade-insecure-requests",
     },
     continue: true,
   },
+};
+const privateApp = '/app(?:/.*)?$';
+// Only the rules that can't break anything: no framing by other sites, no <base>/<object>
+// tricks, forms post back to this site, and any stray http:// asset is upgraded.
+const contentPolicy = {
+  src: `^(?!${privateApp})/.*$`,
+  headers: { 'Content-Security-Policy': "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://github.com; upgrade-insecure-requests" },
+  continue: true,
+};
+// The private app (/app) runs only its own scripts and talks only to this site, so nothing
+// injected could send the owner's entries anywhere. 'wasm-unsafe-eval' is for reading screenshots.
+const appPolicy = {
+  src: `^${privateApp}`,
+  headers: {
+    'Content-Security-Policy': "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests",
+    'Cache-Control': 'no-cache',
+    'X-Robots-Tag': 'noindex, nofollow',
+  },
+  continue: true,
 };
 
 // The admin is for www only, and never belongs in search results.
@@ -33,6 +49,10 @@ const adminRoutes = [
   { src: '^/(keystatic|api/keystatic)(?:/.*)?$', headers: { 'X-Robots-Tag': 'noindex, nofollow' }, continue: true },
   ...['blog.ozodjonov.com', 'movie.ozodjonov.com', 'cv.ozodjonov.com'].map((h) => ({
     src: '^/keystatic(/.*)?$', has: host(h), status: 308, headers: { Location: 'https://www.ozodjonov.com/keystatic$1' },
+  })),
+  // The private app keeps its data per address, so it lives on www only.
+  ...['blog.ozodjonov.com', 'movie.ozodjonov.com', 'cv.ozodjonov.com', 'ozodjonov.com'].map((h) => ({
+    src: '^/app/?$', has: host(h), status: 308, headers: { Location: 'https://www.ozodjonov.com/app' },
   })),
   // The old password pages moved into Keystatic's inboxes.
   ...['www.ozodjonov.com', 'ozodjonov.com'].flatMap((h) => [
@@ -97,6 +117,6 @@ const config = JSON.parse(await readFile(CONFIG, 'utf8'));
 const fsIndex = config.routes.findIndex((r) => r.handle === 'filesystem');
 config.routes.splice(fsIndex, 0, ...routes);
 // Headers go first, so every response gets them, including redirects and Astro's own routes.
-config.routes.unshift(securityHeaders.route);
+config.routes.unshift(securityHeaders.route, contentPolicy, appPolicy);
 await writeFile(CONFIG, JSON.stringify(config, null, 2));
 console.log(`[subdomains] Added ${routes.length} host routes and security headers to Vercel config.`);

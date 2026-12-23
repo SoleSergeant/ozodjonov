@@ -27,14 +27,14 @@ export function FlowerInbox() {
     setRefresh(n => n + 1);
   }
 
-  return <section>
+  return <section className="inbox">
     <p>Private photos expire after 30 days. No GitHub save is needed.</p>
     <p role="status">{error || (!page ? 'Loading…' : !page.photos.length ? 'No photos here yet.' : '')}</p>
     {page?.photos.map(({ id, at, image }) => <figure key={id}>
       <img style={{ width: '100%', maxWidth: 480 }} alt="Flower applicant" src={'data:image/jpeg;base64,' + image} />
       <figcaption>{new Date(at).toLocaleString()} <button type="button" onClick={() => remove(id)}>Delete</button></figcaption>
     </figure>)}
-    <div style={{ display: "flex", gap: 12, marginTop: 16 }}>
+    <div className="actions">
     <button type="button" disabled={!offset} onClick={() => setOffset(offset - 4)}>Previous</button>
     <button type="button" onClick={() => setRefresh(n => n + 1)}>Refresh</button>
     <button type="button" disabled={!page?.more} onClick={() => setOffset(offset + 4)}>Next</button>

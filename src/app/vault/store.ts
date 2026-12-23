@@ -223,7 +223,7 @@ export class Store {
   }
   remove = (doc: Doc) => this.save({ ...doc, deleted: true });
 
-  private async addDue() {
+  async addDue() {
     if (this.status !== 'open') return;
     const due = dueEntries(this.settings.repeats, (id) => this.docs.has(id));
     if (due.length) await this.save(...due);
@@ -293,7 +293,7 @@ export class Store {
     const dirty = [...this.rows.values()].filter((r) => r.dirty);
     while (dirty.length) {
       const batch: LocalRow[] = [];
-      for (let size = 0; dirty.length && batch.length < 50 && (!batch.length || size + dirty[0].box.length < 1_000_000);) {
+      for (let size = 0; dirty.length && batch.length < 50 && (!batch.length || size + dirty[0].box.length < 500_000);) {
         size += dirty[0].box.length;
         batch.push(dirty.shift()!);
       }

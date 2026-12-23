@@ -74,7 +74,7 @@ test('repeating items: short months, missed ones, and never twice', () => {
 
 test('possible duplicates', () => {
   const list = [e('2026-12-23', 100, { shop: 'Bahor', time: '12:00' })];
-  const again = (time, shop = 'bahor') => looksRepeated(list, { id: 'x', amount: 10000, cur: 'UZS', shop, date: '2026-12-23', time });
+  const again = (time, shop = 'bahor') => looksRepeated(list, { id: 'x', amount: 10000, cur: 'UZS', shop, cat: 'food', date: '2026-12-23', time });
   assert.equal(again('12:10'), true);
   assert.equal(again('12:11'), false);
   assert.equal(again('12:00', 'Other'), false);

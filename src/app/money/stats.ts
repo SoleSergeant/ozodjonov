@@ -83,10 +83,10 @@ export function shopCategories(entries: Entry[]) {
   return map;
 }
 
-/** The same amount at the same shop within ten minutes. */
-export const looksRepeated = (entries: Entry[], e: Pick<Entry, 'amount' | 'cur' | 'shop' | 'date' | 'time' | 'id'>) => {
+/** The same amount, category and shop within ten minutes. */
+export const looksRepeated = (entries: Entry[], e: Pick<Entry, 'amount' | 'cur' | 'shop' | 'cat' | 'date' | 'time' | 'id'>) => {
   const at = (x: { date: string; time: string }) => +new Date(`${x.date}T${x.time}:00`);
-  return entries.some((x) => !x.deleted && x.id !== e.id && x.amount === e.amount && x.cur === e.cur && fold(x.shop) === fold(e.shop) && Math.abs(at(x) - at(e)) <= 600_000);
+  return entries.some((x) => !x.deleted && x.id !== e.id && x.amount === e.amount && x.cur === e.cur && x.cat === e.cat && fold(x.shop) === fold(e.shop) && Math.abs(at(x) - at(e)) <= 600_000);
 };
 
 /** The days a repeating item falls on, from its first day to today. The 31st becomes a short month's last day. */

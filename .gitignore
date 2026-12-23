@@ -4,3 +4,5 @@ dist/
 .env
 .vercel/
 .env.local
+# Copied from node_modules by scripts/copy-ocr.mjs
+public/ocr/

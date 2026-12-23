@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "build": "node --env-file-if-exists=.env scripts/fetch-posters.mjs --optional && node scripts/fetch-covers.mjs && astro build && node scripts/subdomain-routes.mjs",
+    "dev": "node scripts/copy-ocr.mjs && astro dev",
+    "build": "node --env-file-if-exists=.env scripts/fetch-posters.mjs --optional && node scripts/fetch-covers.mjs && node scripts/copy-ocr.mjs && astro build && node scripts/subdomain-routes.mjs",
     "preview": "astro preview",
     "posters": "node --env-file-if-exists=.env scripts/fetch-posters.mjs",
     "test": "node --test tests/*.test.mjs",
@@ -14,6 +14,7 @@
   "dependencies": {
     "@astrojs/react": "^7.0.0",
     "@astrojs/vercel": "^11.0.11",
+    "@fontsource-variable/onest": "^5.3.2",
     "@fontsource/courier-prime": "^5.3.0",
     "@fontsource/figtree": "^5.3.1",
     "@fontsource/newsreader": "^5.3.0",
@@ -22,11 +23,18 @@
     "@keystatic/core": "^0.6.9",
     "@tabler/icons": "^3.48.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/rus": "^1.0.0",
+    "@tesseract.js-data/uzb": "^1.0.0",
+    "@tesseract.js-data/uzb_cyrl": "^1.0.0",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.3.5",
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "tailwindcss": "^4.3.3",
+    "tesseract.js": "^7.0.0",
     "three": "^0.159.0"
   }
 }

@@ -1,0 +1,20 @@
+---
+// The admin, in the same look as the private app (see src/admin/theme.css).
+// Used instead of Keystatic's own page: astro.config.mjs swaps it in.
+import '@fontsource-variable/onest';
+import './theme.css';
+import { Keystatic } from './Keystatic';
+
+export const prerender = false;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Website admin</title>
+  </head>
+  <body><Keystatic client:only="react" /></body>
+</html>
