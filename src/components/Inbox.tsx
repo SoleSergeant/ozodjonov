@@ -44,7 +44,7 @@ function useInbox<T>(box: string) {
 
 function Frame({ intro, error, busy, loaded, load, children }: { intro: string; error: string; busy: boolean; loaded: boolean; load: () => void; children: ReactNode }) {
   return (
-    <section style={{ lineHeight: 1.5, maxWidth: 680 }}>
+    <section style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 15, lineHeight: 1.5, maxWidth: 680 }}>
       <p style={{ marginTop: 0 }}>{intro} Changes here happen straight away; you don’t need to press Save.</p>
       <button type="button" style={button} disabled={busy} onClick={load}>Refresh</button>
       <p role="status">{error || (busy && !loaded ? 'Loading…' : '')}</p>
@@ -61,7 +61,7 @@ export function GuestbookInbox() {
       {items.length === 0 && <p style={{ ...row, margin: 0 }}>{none}</p>}
       {items.map((e) => (
         <article key={e.id} style={row}>
-          <p style={{ margin: 0, fontSize: 17, overflowWrap: 'anywhere' }}>{e.message}</p>
+          <p style={{ margin: 0, fontSize: 16, overflowWrap: 'anywhere' }}>{e.message}</p>
           <p style={quiet}>{[e.name, e.place, when(e.at)].filter(Boolean).join(', ')}</p>
           <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
             {waiting && <button type="button" style={primary} disabled={busy} onClick={() => act('approve', e.id)}>Approve</button>}
