@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { amountOf } from '../money/parse';
 import { dueDays } from '../money/stats';
 import { addDays, INCOME, toDate, type Category, type Currency, type Kind, type Pay, type Repeat } from '../money/types';
+import { phone } from '../phone';
 import { useApp } from './context';
 import { checkPair, PasswordPair } from './Gate';
 import { newId } from './Money';
@@ -105,6 +106,24 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Only in the Android app. */
+function OnThisPhone() {
+  const [time, setTime] = useState(() => phone!.reminder());
+  const [note, setNote] = useState('');
+  const set = (t: string) => { setTime(t); phone!.setReminder(t); };
+  return (
+    <>
+      <h3 className="head">On this phone</h3>
+      <div className="card">
+        <div className="row"><Toggle label="Remind me in the evening" checked={!!time} onChange={(on) => set(on ? '21:00' : '')} /></div>
+        {time && <div className="row"><Field label="Time"><input type="time" value={time} onChange={(e) => { if (e.target.value) set(e.target.value); }} /></Field></div>}
+        <button type="button" className="row add" onClick={() => { if (!phone!.addButton()) setNote('Hold an empty place on your home screen, choose Widgets, then Money.'); }}><Icon name="plus" />Put an Add button on my home screen</button>
+      </div>
+      <p className="dim foot">{note || 'The reminder comes only when nothing was added that day, on any device.'}</p>
+    </>
+  );
+}
+
 export function Settings() {
   const { store, today } = useApp();
   const [open, setOpen] = useState<{ category: Category } | { repeat: Repeat | null } | 'password' | null>(null);
@@ -125,6 +144,7 @@ export function Settings() {
         {categories.map((c) => <button key={c.id} type="button" className="row" onClick={() => setOpen({ category: c })}><Tile icon={c.icon} color={c.color} /><span className="grow"><b>{c.name}</b>{c.hidden && <small>Hidden when adding</small>}</span><Icon name="chevron-right" size={18} /></button>)}
         <button type="button" className="row add" onClick={() => setOpen({ category: { id: newId(), name: '', icon: 'dots', color: 'grey' } })}><Icon name="plus" />New category</button>
       </div>
+      {phone && <OnThisPhone />}
       <h3 className="head">This device</h3>
       <div className="card">
         <button type="button" className="row add" onClick={() => setOpen('password')}><Icon name="lock" />Change password</button>
@@ -132,7 +152,7 @@ export function Settings() {
         <button type="button" className="row add" onClick={() => run(() => store.forget())}><Icon name="trash" />Remove my data from this device</button>
       </div>
       {error && <Problem text={error} />}
-      <p className="dim foot">The app locks by itself after 12 hours without use. Removing your data from this device doesn’t delete it anywhere else.</p>
+      <p className="dim foot">{phone?.secure() ? 'Your fingerprint or screen lock opens the app here.' : 'The app locks by itself after 12 hours without use.'} Removing your data from this device doesn’t delete it anywhere else.</p>
       {open && open !== 'password' && 'category' in open && <CategorySheet start={open.category} onClose={close} />}
       {open && open !== 'password' && 'repeat' in open && <RepeatSheet start={open.repeat} onClose={close} />}
       {open === 'password' && <PasswordSheet onClose={close} />}

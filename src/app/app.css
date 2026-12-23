@@ -301,3 +301,5 @@ body:has(> .oz) { margin: 0; background: #f4f5f8; }
   .oz .prose { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .oz * { transition: none !important; } }
+.oz .shared { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--bg); white-space: pre-line; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+.oz .row > .toggle, .oz .row > .field { flex: 1; }

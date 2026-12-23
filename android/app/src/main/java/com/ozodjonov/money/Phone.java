@@ -1,0 +1,45 @@
+package com.ozodjonov.money;
+
+import android.app.KeyguardManager;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+
+/** What the page can ask the phone for (src/app/phone.ts). Called from the web view's own thread. */
+class Phone {
+    protected final Context context;
+    protected final Handler main = new Handler(Looper.getMainLooper());
+
+    Phone(Context context) { this.context = context; }
+
+    @JavascriptInterface public final boolean secure() { return isSecure(context); }
+    @JavascriptInterface public void opened() {}
+    @JavascriptInterface public String shared() { return ""; }
+    @JavascriptInterface public void checked(int count) {}
+    @JavascriptInterface public void close() {}
+
+    @JavascriptInterface public final void logged(String day) {
+        if (day != null && day.matches("|\\d{4}-\\d{2}-\\d{2}")) Prefs.of(context).edit().putString(Prefs.LOGGED, day).apply();
+    }
+    @JavascriptInterface public final String reminder() { return Prefs.reminder(context); }
+    @JavascriptInterface public final void setReminder(String time) {
+        if (time == null || !time.matches("|([01]\\d|2[0-3]):[0-5]\\d")) return;
+        Prefs.of(context).edit().putString(Prefs.REMINDER, time).commit();
+        Reminder.plan(context);
+        if (!time.isEmpty()) main.post(this::askForNotifications);
+    }
+    @JavascriptInterface public final boolean addButton() {
+        AppWidgetManager widgets = context.getSystemService(AppWidgetManager.class);
+        return widgets != null && widgets.isRequestPinAppWidgetSupported()
+            && widgets.requestPinAppWidget(new ComponentName(context, AddButton.class), null, null);
+    }
+
+    protected void askForNotifications() {}
+
+    static boolean isSecure(Context context) {
+        return context.getSystemService(KeyguardManager.class).isDeviceSecure();
+    }
+}

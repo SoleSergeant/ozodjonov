@@ -1,0 +1,5 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/plus_round" android:shortcutShortLabel="@string/add_payment">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.ozodjonov.money" android:targetClass="com.ozodjonov.money.QuickActivity" />
+    </shortcut>
+</shortcuts>

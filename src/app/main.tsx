@@ -2,11 +2,17 @@ import { createRoot } from 'react-dom/client';
 import { browserDisk } from './vault/disk';
 import { Store } from './vault/store';
 import { App } from './ui/App';
+import { Quick } from './ui/Quick';
+import { closeSheet, phone, sharedFromPhone } from './phone';
+import { dayOf } from './money/types';
 import '@fontsource-variable/onest';
 import './app.css';
 
 const store = new Store(browserDisk());
 const params = new URLSearchParams(location.search);
+// On a phone that asks for a fingerprint, the password isn't needed again every 12 hours.
+if (phone?.secure()) store.idleMs = Infinity;
+(globalThis as { ozBack?: () => boolean }).ozBack = closeSheet;
 
 // Other open tabs hear about changes, and lock together.
 const channel = new BroadcastChannel('oz-app');
@@ -17,6 +23,16 @@ store.subscribe(() => {
   if (was === 'open' && store.status === 'locked') channel.postMessage('locked');
   was = store.status;
 });
+if (phone) {
+  let told = '', open = false;
+  store.subscribe(() => {
+    const today = dayOf(new Date());
+    if (store.status !== 'open') return;
+    if (!open && !params.has('check')) { open = true; phone!.opened(); }
+    const day = store.entries.some((e) => e.date === today && !e.auto) ? today : '';
+    if (told !== day) phone!.logged((told = day)); // empty again after an undo
+  });
+}
 
 const wake = async () => {
   if (document.visibilityState !== 'visible') return;
@@ -35,8 +51,9 @@ for (const type of ['focus', 'online']) addEventListener(type, wake);
 document.addEventListener('visibilitychange', wake);
 setInterval(wake, 60_000);
 
-// A picture shared from another app (see public/app-sw.js).
+// A picture or text shared from another app: from the Android app, or see public/app-sw.js.
 async function sharedPicture() {
+  if (phone) return sharedFromPhone();
   if (!params.has('shared')) return undefined;
   history.replaceState(null, '', '/app');
   const cache = await caches.open('app-shared');
@@ -47,7 +64,12 @@ async function sharedPicture() {
 
 const root = createRoot(document.querySelector('.oz')!);
 void sharedPicture().catch(() => undefined).then((shared) => {
-  root.render(<App store={store} inAdmin={params.get('in') === 'admin'} shared={shared} />);
+  if (params.has('check')) {
+    // The Android app asks, unseen, before its evening reminder: was anything added today, on any device?
+    return store.start().then(() => phone?.checked(store.status === 'open' ? store.entries.filter((e) => e.date === dayOf(new Date()) && !e.auto).length : -1));
+  }
+  if (params.has('quick')) root.render(<Quick store={store} shared={shared} close={() => (phone ? phone.close() : location.assign('/app'))} />);
+  else root.render(<App store={store} inAdmin={params.get('in') === 'admin'} shared={shared} />);
   return store.start();
 });
 

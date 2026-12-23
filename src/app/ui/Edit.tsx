@@ -5,6 +5,7 @@ import { readReceipt, type Receipt } from '../money/receipt';
 import { looksRepeated, shopCategories } from '../money/stats';
 import { digits, INCOME, money, timeOf, type Entry, type Kind, type Pay, type Currency } from '../money/types';
 import { textOf } from '../receipt/read';
+import type { Shared } from '../phone';
 import { useApp } from './context';
 import { newId } from './Money';
 import { Field, Icon, plain, Problem, Seg, Sheet, Sum, Tile, useWork } from './parts';
@@ -79,13 +80,14 @@ export function Pad({ onClose, onMore }: { onClose: () => void; onMore: (e: Entr
 
 /** Every detail of one entry. */
 function Form({ start, isNew, onDone, choices }: { start: Entry; isNew: boolean; onDone: () => void; choices?: Receipt['amounts'] }) {
-  const { store, toast, today } = useApp();
+  const { store, toast, today, to } = useApp();
   const [e, setE] = useState(start);
   const [amount, setAmount] = useState(typed(start.amount));
   const [sure, setSure] = useState(!isNew || !!start.cat);
   const { busy, error, run } = useWork();
   const shops = useMemo(() => shopCategories(store.entries), []);
-  const names = useMemo(() => [...new Set(store.entries.map((x) => x.shop).filter(Boolean))], []);
+  // Quick add opens without the phone app's lock, so it doesn't list the shops used before.
+  const names = useMemo(() => (to === 'quick' ? [] : [...new Set(store.entries.map((x) => x.shop).filter(Boolean))]), []);
   const set = (change: Partial<Entry>) => setE((old) => ({ ...old, ...change }));
   const setShop = (shop: string) => set({ shop, ...(!sure && shops.has(fold(shop)) ? { cat: shops.get(fold(shop)) } : {}) });
   const save = (ev: FormEvent) => {
@@ -146,15 +148,16 @@ export const EntrySheet = ({ entry, onClose }: { entry: Entry; onClose: () => vo
   return <Sheet title={isNew ? 'Add' : 'Change entry'} onClose={onClose}><Form start={entry} isNew={isNew} onDone={onClose} /></Sheet>;
 };
 
-/** Reads a payment screenshot, then asks before saving anything. */
-export function ReceiptSheet({ file, onClose }: { file: Blob; onClose: () => void }) {
+/** Reads a payment screenshot (or shared text), then asks before saving anything. */
+export function ReceiptSheet({ file, onClose }: { file: Shared; onClose: () => void }) {
   const { store, today } = useApp();
   const [found, setFound] = useState<{ receipt: Receipt; entry: Entry } | null>(null);
   const [failed, setFailed] = useState('');
-  const picture = useMemo(() => URL.createObjectURL(file), [file]);
+  const words = typeof file === 'string';
+  const picture = useMemo(() => (typeof file === 'string' ? '' : URL.createObjectURL(file)), [file]);
   useEffect(() => {
     let gone = false;
-    textOf(file).then((text) => {
+    (typeof file === 'string' ? Promise.resolve(file) : textOf(file)).then((text) => {
       if (gone) return;
       const r = readReceipt(text);
       const date = r.date && r.date <= today && r.date > '2015' ? r.date : today;
@@ -166,7 +169,7 @@ export function ReceiptSheet({ file, onClose }: { file: Blob; onClose: () => voi
           cat: shopCategories(store.entries).get(fold(r.shop)) ?? '',
         },
       });
-      if (!r.amounts.length) setFailed('No amount was found in this picture. Type it yourself.');
+      if (!r.amounts.length) setFailed(`No amount was found in this ${words ? 'text' : 'picture'}. Type it yourself.`);
     }).catch(() => {
       if (gone) return;
       setFailed('This picture couldn’t be read. Type the details yourself.');
@@ -176,7 +179,7 @@ export function ReceiptSheet({ file, onClose }: { file: Blob; onClose: () => voi
   }, [file]);
   return (
     <Sheet title="Check and save" onClose={onClose}>
-      <img className="shot" src={picture} alt="The screenshot you chose" />
+      {words ? <p className="shared">{file.slice(0, 600)}</p> : <img className="shot" src={picture} alt="The screenshot you chose" />}
       {!found && <p className="reading" role="status"><Icon name="refresh" size={20} />Reading the screenshot. The first time takes a little longer.</p>}
       {failed && <Problem text={failed} />}
       {found && !found.receipt.sure && found.receipt.amounts.length > 1 && <p>There are several amounts. Which one did you pay?</p>}

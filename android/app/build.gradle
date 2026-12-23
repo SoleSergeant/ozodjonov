@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// The key that signs the app must never be in this public repository. Its place and password come
+// from the environment: MONEY_KEY (a file outside the repository) and MONEY_KEY_PASSWORD.
+def key = System.getenv('MONEY_KEY')
+
+android {
+    namespace 'com.ozodjonov.money'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.ozodjonov.money'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'SITE', '"https://www.ozodjonov.com"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        if (key) owner { storeFile file(key); storePassword System.getenv('MONEY_KEY_PASSWORD'); keyAlias 'money'; keyPassword System.getenv('MONEY_KEY_PASSWORD') }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            // The site on the developer's own computer: adb reverse tcp:4400 tcp:4400
+            buildConfigField 'String', 'SITE', '"http://localhost:4400"'
+        }
+        release { if (key) signingConfig signingConfigs.owner }
+    }
+    lint { abortOnError true; warningsAsErrors false }
+}

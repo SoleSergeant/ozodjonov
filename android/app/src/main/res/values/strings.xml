@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Money</string>
+    <string name="add_payment">Add payment</string>
+    <string name="share_label">Add to Money</string>
+    <string name="site_label">Website admin</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_title">Unlock Money</string>
+    <string name="try_again">Try again</string>
+    <string name="offline">Money needs the internet the first time it opens. Connect, then try again.</string>
+    <string name="reminder_channel">Evening reminder</string>
+    <string name="reminder_title">Nothing added today</string>
+    <string name="reminder_text">Did you pay for anything? Tap to add it.</string>
+</resources>

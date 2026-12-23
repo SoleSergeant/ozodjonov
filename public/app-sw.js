@@ -31,6 +31,9 @@ const keep = async (name, request) => {
 
 async function page(request) {
   const cache = await caches.open(CACHE);
+  // Quick add from the phone's home screen opens at once, without waiting for the network.
+  const kept = new URL(request.url).searchParams.has('quick') && (await cache.match('/app'));
+  if (kept) return kept;
   try {
     const res = await fetch(request);
     if (res.ok) await cache.put('/app', res.clone());

@@ -1,0 +1,13 @@
+<resources>
+    <color name="page">#0D0F15</color>
+    <color name="ink">#F3F4F8</color>
+    <color name="accent">#8C98FF</color>
+    <color name="on_accent">#0D0F15</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

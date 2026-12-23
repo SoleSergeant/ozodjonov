@@ -19,6 +19,7 @@ export class Store {
   entries: Entry[] = [];
   drafts: Draft[] = [];
   settings: Settings = { type: 'settings', id: 'settings', categories: CATEGORIES, repeats: [], updated: 0 };
+  idleMs = IDLE_MS;
   version = 0; // goes up with every change, for React
 
   private docs = new Map<string, Doc>();
@@ -83,7 +84,7 @@ export class Store {
     const vault = await this.disk.get<Vault>('vault');
     const key = await this.disk.get<CryptoKey>('key');
     this.token = await this.disk.get<string>('token');
-    if (vault && key && now - ((await this.disk.get<number>('used')) ?? 0) < IDLE_MS) return this.enter(key);
+    if (vault && key && now - ((await this.disk.get<number>('used')) ?? 0) < this.idleMs) return this.enter(key);
     if (vault) return void (await this.lock());
     try {
       const { data } = await this.call('/api/app/vault');
@@ -199,7 +200,7 @@ export class Store {
 
   used = () => this.disk.set({ used: Date.now() });
   async lockIfIdle(now = Date.now()) {
-    if (this.status === 'open' && now - ((await this.disk.get<number>('used')) ?? 0) >= IDLE_MS) await this.lock();
+    if (this.status === 'open' && now - ((await this.disk.get<number>('used')) ?? 0) >= this.idleMs) await this.lock();
   }
 
   // ---- saving and syncing

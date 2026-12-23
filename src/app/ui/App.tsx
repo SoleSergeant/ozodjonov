@@ -8,23 +8,24 @@ import { CategoryPage, History, Home, Insights, QuickLine } from './Money';
 import { Settings } from './Settings';
 import { Blog, Movies, Suggestions } from './Website';
 import { Icon } from './parts';
+import type { Shared } from '../phone';
 
 const MONEY = [['home', 'Home', 'home'], ['history', 'History', 'list'], ['insights', 'Insights', 'chart-bar']] as const;
 const SITE = [['movies', 'Movies', 'movie'], ['suggestions', 'Suggestions', 'bulb'], ['blog', 'Blog', 'writing']] as const;
 const hash = () => decodeURIComponent(location.hash.slice(1)) || 'home';
 
 /** `inAdmin`: shown inside Keystatic, which has its own menu and its own website tools. */
-export function App({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shared?: Blob }) {
+export function App({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shared?: Shared }) {
   useSyncExternalStore(store.subscribe, () => store.version);
   if (store.status !== 'open') return <Gate store={store} />;
   return <Main store={store} inAdmin={inAdmin} shared={shared} />;
 }
 
-function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shared?: Blob }) {
+function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shared?: Shared }) {
   const [today, setToday] = useState(() => dayOf(new Date()));
   const [month, setMonth] = useState(today.slice(0, 7));
   const [to, setTo] = useState(hash);
-  const [sheet, setSheet] = useState<{ entry: Entry } | { file: Blob } | 'pad' | null>(shared ? { file: shared } : null);
+  const [sheet, setSheet] = useState<{ entry: Entry } | { file: Shared } | 'pad' | null>(shared ? { file: shared } : null);
   const [note, setNote] = useState<{ text: string; undo?: () => void; id: number } | null>(null);
   const [site, setSite] = useState<Site>();
   const [siteError, setSiteError] = useState('');
@@ -63,6 +64,13 @@ function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shar
     try { setSite(await store.ask<Site>('/api/app/site')); } catch (e) { setSiteError((e as Error).message); }
   }, [store]);
   useEffect(() => { if (!inAdmin) void loadSite(); }, []);
+  // Back from signing in to the website admin: publishing works now.
+  useEffect(() => {
+    if (site?.canPublish !== false) return;
+    const again = () => { if (document.visibilityState === 'visible') void loadSite(); };
+    document.addEventListener('visibilitychange', again);
+    return () => document.removeEventListener('visibilitychange', again);
+  }, [site?.canPublish]);
 
   const app: AppContext = useMemo(() => ({
     store, today, yesterday: addDays(today, -1), month, setMonth, to, site, siteError, loadSite, setSite,

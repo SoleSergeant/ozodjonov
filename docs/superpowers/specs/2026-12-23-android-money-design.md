@@ -18,6 +18,11 @@ On weekdays the owner is on a laptop and can't reach their phone. So the laptop 
 
 1. Web app at `/app`, for laptop and phone browsers: Money, then Website (movies, suggestions, blog). Keystatic gets the same look and a Money page.
 2. Android app: the same screens in a native shell (Capacitor), adding the home-screen button, fingerprint, Android's Share menu and the evening reminder. This replaces the Kotlin plan below, so the screens are built once.
+   - Built as a small native shell in `android/` without Capacitor or any other library: a web view that shows only `www.ozodjonov.com/app`. The page is kept on the phone, so it also opens without internet after the first time, and website updates reach the app without a new install.
+   - `src/app/phone.ts` is everything the page asks the phone for. The home-screen button, the Quick Settings tile and the Share menu open `/app?quick=1`, which shows only adding: no totals, history or past shops, because it opens without the lock.
+   - Before the evening reminder the app opens `/app?check=1` unseen, so something added on the laptop also counts.
+   - Publishing uses the website admin's GitHub sign-in, once, inside the app.
+   - The app is signed with the owner's own key, which is never in this repository (`android/app/build.gradle` says how to pass it). An update must use the same key and a higher `versionCode`.
 
 ## Look
 
