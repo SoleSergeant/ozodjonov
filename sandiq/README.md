@@ -19,6 +19,10 @@ Set these **runtime** variables under Worker Settings → Variables and Secrets 
 
 The Worker publishes only these two browser-safe settings. Until configured, the login page reports that the archive is offline. Remove obsolete Access variables once the new login works. Add sandiq.ozodjonov.com as a custom domain under Domains & Routes. Check for a conflicting old CNAME on that subdomain only. Leave the portfolio domain unchanged.
 
+## Security headers
+
+`worker/headers.ts` sets a strict content policy on every page: only the app's own scripts run, and it can only talk to itself and the Supabase project in SUPABASE_URL. `public/_headers` covers the files Cloudflare serves directly. A new outside service has to be added to the policy before the browser will allow it.
+
 ## Data and limits
 
 The new archive starts with removable samples. No legacy R2 objects are imported. Keep the old archive intact until you have downloaded and re-uploaded your files and verified them. The upload cap is 50 MiB or the project's lower limit. Transfers over 6 MiB retry in chunks within the active upload. Closing the tab ends that transfer. Preview and download URLs expire after an hour and should be treated as private. The archive index is one JSONB row with optimistic locking. Refresh after a conflicting write.
