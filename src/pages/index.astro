@@ -1,168 +1,80 @@
 ---
-// ozodjonov.com: a screenplay's title page and its opening scene, then a look at the film
-// diary and the blog. The way into the rest of the site is the menu (layouts/Base.astro).
+// ozodjonov.com: who this is, how to reach them, then the newest films and posts.
+// The way into the rest of the site is the menu (layouts/Base.astro).
 import Base from '../layouts/Base.astro';
 import Headshot from '../components/Headshot.astro';
 import { site } from '../data/site.js';
-import { diary, years, allEntries } from '../data/movies.js';
-import { cardColor, formatDate, posterUrl, uniqueFilms } from '../lib/films.js';
-import { getPosts, opening } from '../lib/posts';
+import { allEntries } from '../data/movies.js';
+import { cardColor, posterUrl, uniqueFilms } from '../lib/films.js';
+import { getPosts } from '../lib/posts';
 import { url } from '../lib/urls.js';
 
-const lastWatched = diary[years[0]]?.[0];
-const posts = await getPosts();
-// The newest film and post are already in the strip under the opening scene, so the
-// sections further down carry on from the second.
-const films = uniqueFilms.filter((f) => f.title !== lastWatched?.title).slice(0, 6);
-const morePosts = posts.slice(1, 4);
+const films = uniqueFilms.slice(0, 4);
+const posts = (await getPosts()).slice(0, 3);
+const day = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+// Email, the CV, then the profiles. Telegram is in the footer.
+const email = site.links.find((l) => l.href.startsWith('mailto:'));
+const profiles = site.links.filter((l) => /linkedin|github/i.test(l.href));
 ---
 
 <Base>
-  <div class="home wrap">
-    <h1 class="home-title">Ozodjonov</h1>
-    <div class="opening">
-      <p class="intro text-dim">An ongoing screenplay, written by <span class="font-semibold text-screen">{site.fullName}</span></p>
-      <Headshot class="shot" />
-      <section class="scene" aria-label="Opening scene">
-        <p class="font-script text-dim">Fade in:</p>
-        <h2 class="slug mt-2">Int. A bus in Fergana — Morning</h2>
-        <p class="mt-2.5 max-w-[600px] text-[1.0625rem] text-prose sm:text-[1.1875rem]">
-          Window seat. Headphones on. The same road to school as every week. MUHAMMADJON watches it like a film.
-        </p>
-        <div class="lines">
-          <p class="text-center">MUHAMMADJON</p>
-          <p>I am not the person I want to be.</p>
-          <p class="text-center text-dim">(beat)</p>
-          <p>But I know who I am. And I know I can't be him.</p>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1 class="hero-title">{site.fullName}</h1>
+        <p class="hero-text">I am not the person I want to be. But I know who I am. And I know I can’t be him.</p>
+        <div id="contact" class="actions">
+          {email && <a href={email.href} class="btn">Email me</a>}
+          <a href={url('cv')} class="btn btn-quiet">CV</a>
+          {profiles.map((l) => <a href={l.href} target="_blank" rel="noopener" class="btn btn-quiet">{l.label}</a>)}
         </div>
-      </section>
+      </div>
+      <Headshot class="hero-photo" />
     </div>
 
-    <div class="now">
-      {lastWatched && (
-        <a href={url('movie')} class="group flex items-center gap-3.5">
-          {posterUrl(lastWatched) && <img src={posterUrl(lastWatched)} alt="" width="44" height="66" class="h-[66px] w-11 shrink-0 rounded-[7px] object-cover" />}
-          <span class="min-w-0 leading-snug">
-            <span class="label block">Last watched</span>
-            <span class="font-semibold transition-colors group-hover:text-gold">{lastWatched.title}</span>
-          </span>
-        </a>
-      )}
-      {posts[0] && (
-        <a href={url('blog', `/${posts[0].id}`)} class="group block leading-snug">
-          <span class="label block">Latest post</span>
-          <span class="font-semibold transition-colors group-hover:text-gold">{posts[0].data.title}</span>
-        </a>
-      )}
-      <ul id="contact" class="contact" aria-label="Contact">
-        {site.links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              target={link.href.startsWith('http') ? '_blank' : undefined}
-              rel={link.href.startsWith('http') ? 'noopener' : undefined}
-              class="link inline-block py-2"
-            >{link.label}</a>
-          </li>
-        ))}
-      </ul>
-    </div>
-
-    {/* From here down is optional: delete these two sections and the page ends with the opening scene. */}
-    {films.length > 0 && (
-      <section class="mt-16 sm:mt-24" aria-labelledby="home-films">
-        <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 id="home-films" class="slug">The film diary</h2>
-          <a href={url('movie')} class="link link-accent py-1.5">All {allEntries.length} films and series</a>
+    <div class="mt-9 grid gap-3 sm:gap-5 lg:grid-cols-[1.12fr_1fr]">
+      <section class="card min-w-0" aria-labelledby="home-films">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 id="home-films" class="card-title"><a href={url('movie')} class="hover:text-gold">Film diary</a></h2>
+          <p class="text-dim">{allEntries.length} films and series</p>
         </div>
-        <ul class="poster-grid">
+        <ul class="grid grid-cols-4 gap-2 sm:gap-3">
           {films.map((film) => (
             <li>
-              <a href={`${url('movie')}?q=${encodeURIComponent(film.title)}`} class="cover-link block">
-                <span class="cover" style={`background:${cardColor(film.title)}`}>
-                  {posterUrl(film)
-                    ? <img src={posterUrl(film)} alt={film.title} loading="lazy" decoding="async" />
-                    : <span class="cover-blank"><span></span><b>{film.title}</b></span>}
-                </span>
+              <a href={`${url('movie')}?q=${encodeURIComponent(film.title)}`} class="cover" style={`background:${cardColor(film.title)}`}>
+                {posterUrl(film)
+                  ? <img src={posterUrl(film)} alt={film.title} decoding="async" />
+                  : <span class="cover-blank home-blank"><b>{film.title}</b></span>}
               </a>
             </li>
           ))}
         </ul>
       </section>
-    )}
 
-    {morePosts.length > 0 && (
-      <section class="mt-16 sm:mt-24" aria-labelledby="home-posts">
-        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 id="home-posts" class="slug">The blog</h2>
-          <a href={url('blog')} class="link link-accent py-1.5">All {posts.length} posts</a>
-        </div>
-        <ul>
-          {morePosts.map((post) => (
-            <li class="border-t border-line last:border-b">
-              <a href={url('blog', `/${post.id}`)} class="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
-                <span class="min-w-0">
-                  <span class="text-xl font-semibold leading-tight tracking-tight transition-colors group-hover:text-gold">{post.data.title}</span>
-                  {opening(post) && <span class="mt-1 block max-w-2xl text-dim">{opening(post)}</span>}
-                </span>
-                <span class="label shrink-0">{formatDate(post.data.date)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
+      {posts.length > 0 && (
+        <section class="card min-w-0" aria-labelledby="home-posts">
+          <h2 id="home-posts" class="card-title mb-1.5"><a href={url('blog')} class="hover:text-gold">Latest posts</a></h2>
+          <ul>
+            {posts.map((post) => (
+              <li class="border-t border-line first:border-t-0">
+                <a href={url('blog', `/${post.id}`)} class="group flex items-baseline justify-between gap-5 py-3.5">
+                  <span class="min-w-0 font-semibold transition-colors group-hover:text-gold">{post.data.title}</span>
+                  <span class="shrink-0 text-dim">{day(post.data.date)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   </div>
 </Base>
 
-<style is:global>
-  /* Nine typewriter letters, each 0.6em wide, set to fill the column. */
-  .home-title {
-    margin: 0.5rem 0 0 -0.02em;
-    font-family: var(--font-script);
-    font-size: min(calc((100vw - 2.5rem) / 5.36), 12.6rem);
-    font-weight: 700;
-    line-height: 0.8;
-    letter-spacing: -0.005em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .home .opening {
-    display: grid;
-    grid-template: 'intro shot' auto 'scene shot' auto / minmax(0, 1fr) auto;
-    column-gap: 5rem;
-    border-top: 7px solid var(--color-screen);
-  }
-  .home .intro { grid-area: intro; margin-top: 1.25rem; font-size: 1.25rem; }
-  .home .shot { grid-area: shot; width: 262px; height: 326px; margin-top: 2.6rem; border-radius: 14px; }
-  .home .scene { grid-area: scene; margin-top: 1.75rem; }
-  .home .lines {
-    width: min(100%, 27rem);
-    margin: 1.4rem 0 0 5.25rem;
-    font-family: var(--font-script);
-    font-size: 1.3125rem;
-    line-height: 1.45;
-  }
-  .home .now {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 3.6rem;
-    margin-top: 2.1rem;
-    border-top: 1px solid var(--color-line);
-    padding-top: 1.4rem;
-  }
-  .home .contact { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-left: auto; }
-
-  @media (min-width: 640px) {
-    .home-title { margin-top: 1rem; font-size: min(calc((100vw - 4rem) / 5.36), 12.6rem); }
-  }
-  /* Small windows and phones: a small photo beside the byline, the scene underneath. */
-  @media (max-width: 860px) {
-    .home .opening { grid-template: 'intro shot' auto 'scene scene' auto / minmax(0, 1fr) auto; column-gap: 1.25rem; border-top-width: 5px; }
-    .home .intro { align-self: center; margin-top: 1rem; font-size: 1.1875rem; line-height: 1.4; }
-    .home .shot { width: 104px; height: 130px; margin-top: 1rem; }
-    .home .lines { width: min(100%, 25rem); margin-inline: auto; padding-inline: 0.5rem; font-size: min(1.125rem, 4.3vw); }
-    .home .contact { width: 100%; margin-left: 0; justify-content: space-between; }
+<style>
+  /* A film without a poster yet: its title, small enough for a phone. */
+  @media (max-width: 639px) {
+    .home-blank { padding: 0.5rem; }
+    .home-blank b { font-size: 0.75rem; }
   }
 </style>

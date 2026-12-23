@@ -10,8 +10,8 @@ const { collection } = Astro.props;
 const stack = collection.items.slice(0, 3);
 ---
 
-<a href={url('movie', `/collections/${collection.slug}`)} class="group block">
-  <div class="relative flex aspect-[4/3] items-end justify-center overflow-hidden rounded-[18px] bg-reel">
+<a href={url('movie', `/collections/${collection.slug}`)} class="group block rounded-[26px] bg-reel p-3 pb-5">
+  <div class="relative flex aspect-[4/3] items-end justify-center overflow-hidden rounded-[18px] bg-ink">
     {stack.map((film, i) => {
       const src = posterUrl(film);
       const rot = [-8, 0, 8][stack.length === 1 ? 1 : stack.length === 2 ? i * 2 : i];
@@ -29,9 +29,9 @@ const stack = collection.items.slice(0, 3);
       );
     })}
   </div>
-  <div class="mt-3 flex items-baseline justify-between gap-3">
+  <div class="mx-2 mt-4 flex items-baseline justify-between gap-3">
     <h3 class="text-lg font-semibold leading-tight text-screen transition-colors group-hover:text-gold">{collection.title}</h3>
     <span class="label shrink-0">{collection.items.length} {collection.items.length === 1 ? 'title' : 'titles'}</span>
   </div>
-  <p class="mt-1 text-[15px] text-dim">{collection.line}</p>
+  <p class="mx-2 mt-1 text-[15px] text-dim">{collection.line}</p>
 </a>

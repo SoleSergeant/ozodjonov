@@ -4,16 +4,15 @@ import { photoUrl } from '../lib/films.js';
 interface Props {
   actor: { name: string; initials: string };
   class?: string;
-  highlight?: boolean;
 }
 
-const { actor, class: className = '', highlight = false } = Astro.props;
+const { actor, class: className = '' } = Astro.props;
 const src = photoUrl(actor.name);
 ---
 
 <div
   class:list={[
-    'relative flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full bg-reel font-semibold text-dim',
+    'relative flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full bg-line font-semibold text-dim',
     className,
   ]}
 >
@@ -22,10 +21,7 @@ const src = photoUrl(actor.name);
       src={src}
       alt=""
       loading="lazy"
-      class:list={[
-        'h-full w-full object-cover object-[50%_20%] transition duration-500',
-        !highlight && 'contrast-110 grayscale group-hover:grayscale-0',
-      ]}
+      class="h-full w-full object-cover object-[50%_20%]"
     />
   ) : (
     actor.initials

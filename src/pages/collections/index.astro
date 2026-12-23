@@ -16,16 +16,16 @@ const franchises = resolvedCollections.filter((c) => c.kind === 'franchise');
       <MovieTabs active="collections" slot="side" />
     </PageHead>
 
-    <section class="mt-14">
-      <h2 class="slug mb-6">Reel 01 · Themes</h2>
-      <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <section class="mt-10">
+      <h2 class="slug mb-5">Reel 01 · Themes</h2>
+      <div class="grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {themes.map((c) => <CollectionCover collection={c} />)}
       </div>
     </section>
 
-    <section class="mt-20">
-      <h2 class="slug mb-6">Reel 02 · Sagas and franchises</h2>
-      <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <section class="mt-14">
+      <h2 class="slug mb-5">Reel 02 · Sagas and franchises</h2>
+      <div class="grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {franchises.map((c) => <CollectionCover collection={c} />)}
       </div>
     </section>

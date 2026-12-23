@@ -65,9 +65,9 @@ const grids = Array.from({ length: lastYear - 2025 }, (_, i) => lastYear - i).ma
 const describe = (list: Event[]) => list.map((e) => (e.kind === 'post' ? `Wrote “${e.title}”` : `Watched ${e.title}`)).join(' · ');
 ---
 
-<section aria-labelledby="montage">
-  <h2 id="montage" class="slug">Montage — a life in days</h2>
-  <p class="mt-2 flex flex-wrap gap-x-4 text-dim">
+<section class="card" aria-labelledby="montage">
+  <h2 id="montage" class="card-title">Montage — a life in days</h2>
+  <p class="mt-1 flex flex-wrap gap-x-4 text-dim">
     <span>One square a day since 2 November 2026.</span>
     <span class="whitespace-nowrap"><span class="inline-block h-3 w-3 rounded-[3px] bg-screen/75 align-middle"></span> film</span>
     {!filmsOnly && <span class="whitespace-nowrap"><span class="inline-block h-3 w-3 rounded-[3px] bg-gold align-middle"></span> post</span>}

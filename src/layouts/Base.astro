@@ -1,9 +1,7 @@
 ---
-// Fonts are served from this site (no request to Google): the everyday face, the screenplay face
-// and the reading serif for posts.
+// Fonts are served from this site (no request to Google): one for everything, and the reading
+// serif for posts.
 import '@fontsource-variable/onest';
-import '@fontsource/courier-prime/400.css';
-import '@fontsource/courier-prime/700.css';
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/400-italic.css';
 import '../styles/global.css';
@@ -36,7 +34,7 @@ const card = /^\/blog\/[^/]+$/.test(route) ? route.slice(1)
   : route.startsWith('/cv') ? 'cv'
   : 'home';
 const ogImage = `${hosts.main}/og/${card}.png`;
-// The same links on every page; the one you're in is red.
+// The same links on every page; the one you're in is blue.
 const path = Astro.url.pathname;
 const nav = [
   { label: 'Movies', href: url('movie'), here: /^\/(movies|collections)/.test(path) },
@@ -61,17 +59,17 @@ const sections = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f5ef" />
+    <meta name="theme-color" content="#f4f5f8" />
     <script is:inline>
       // Pick the theme before anything is drawn, so the page never flashes the wrong one:
-      // the saved choice (a cookie shared across the subdomains), otherwise script paper.
+      // the saved choice (a cookie shared across the subdomains), otherwise light.
       (function () {
         var saved = (document.cookie.match(/(?:^|; )theme=(light|dark)/) || [])[1];
         var theme = saved || 'light';
         // Also color the phone's browser bar to match.
         function setTheme(t) {
           document.documentElement.dataset.theme = t;
-          document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f7f5ef' : '#121110';
+          document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f4f5f8' : '#0f1117';
         }
         setTheme(theme);
         // The fade-from-black intro plays once per visit, not on every page (a session cookie
@@ -139,18 +137,16 @@ const sections = [
       <slot />
     </main>
 
-    <footer class="mt-24 border-t border-line">
-      <div class="wrap py-14 text-center">
-        <p class="scene-line">The end</p>
-        <p class="mt-3 font-script text-xl font-bold uppercase text-balance text-screen">Written and directed by {site.name}</p>
-        <nav aria-label="The whole site" class="mt-6 flex flex-wrap justify-center gap-x-6">
+    <footer class="wrap mt-16 pb-10 print:hidden sm:mt-24">
+      <div class="flex flex-col gap-x-10 gap-y-3 border-t border-line pt-6 md:flex-row md:flex-wrap md:justify-between">
+        <nav aria-label="The whole site" class="flex flex-wrap gap-x-6">
           {sections.map((l) => <a href={l.href} class="link inline-block py-2">{l.label}</a>)}
         </nav>
-        <p class="mt-1 flex flex-wrap justify-center gap-x-6 text-dim">
+        <p class="flex flex-wrap gap-x-6 text-dim">
           {site.links.map((l) => <a href={l.href} class="inline-block py-2 transition-colors hover:text-gold">{l.label}</a>)}
         </p>
-        <p class="label mt-6">© {new Date().getFullYear()} {site.fullName}</p>
       </div>
+      <p class="label mt-4">© {new Date().getFullYear()} {site.fullName}</p>
     </footer>
     <SearchPalette />
   </body>

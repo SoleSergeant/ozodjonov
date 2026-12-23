@@ -26,7 +26,7 @@ const searchWords = [keywords, film.verdict].filter(Boolean).join(' ') || undefi
 <figure class="poster" hidden={folded} data-folded={folded ? '' : undefined} data-title={film.title} data-keywords={searchWords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined} data-top={film.rating && film.rating >= 4 ? '1' : undefined}>
   <Tag href={film.post ? url('blog', `/${film.post}`) : undefined} class="cover" style={`background:${bg}`}>
     {src ? (
-      <img src={src} srcset={srcset} sizes="(min-width: 1144px) 165px, (min-width: 900px) 15vw, (min-width: 640px) 23vw, calc(33vw - 22px)" alt={`${film.title} poster`} loading="lazy" decoding="async" />
+      <img src={src} srcset={srcset} sizes="(min-width: 1144px) 151px, (min-width: 900px) calc(16vw - 34px), (min-width: 640px) calc(33vw - 48px), calc(50vw - 42px)" alt={`${film.title} poster`} loading="lazy" decoding="async" />
     ) : (
       <span class="cover-blank"><span>{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span><b>{film.title}</b></span>
     )}

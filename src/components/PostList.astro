@@ -13,15 +13,15 @@ const { posts } = Astro.props;
 ---
 
 {posts.length === 0 ? (
-  <p class="border-t border-line py-6 text-dim">Scene 1 is still being written.</p>
+  <p class="card text-dim">Scene 1 is still being written.</p>
 ) : (
-  <ol>
+  <ol class="card py-2! sm:py-3!">
     {posts.map((post, i) => (
-      <li class="border-t border-line last:border-b">
-        <a href={url('blog', `/${post.id}`)} class="group flex flex-col gap-1.5 py-6 sm:flex-row sm:items-baseline sm:gap-5">
-          <span class="shrink-0 font-script text-lg text-dim sm:w-10">{posts.length - i}.</span>
+      <li class="border-t border-line first:border-t-0">
+        <a href={url('blog', `/${post.id}`)} class="group flex flex-col gap-1.5 py-5 sm:flex-row sm:items-baseline sm:gap-4">
+          <span class="shrink-0 text-dim max-sm:text-[15px] sm:w-7">{posts.length - i}.</span>
           <span class="min-w-0 flex-1">
-            <span class="text-xl font-semibold leading-tight tracking-tight text-screen transition-colors group-hover:text-gold sm:text-2xl">{post.data.title}</span>
+            <span class="text-xl font-semibold leading-snug tracking-tight text-screen transition-colors group-hover:text-gold">{post.data.title}</span>
             {post.data.draft && <span class="label ml-2 !text-gold">Draft</span>}
             {opening(post) && <span class="mt-1.5 block max-w-2xl text-dim">{opening(post)}</span>}
           </span>

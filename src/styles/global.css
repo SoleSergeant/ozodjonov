@@ -1,37 +1,38 @@
 @import "tailwindcss";
 
 @theme {
-  /* Dark: a script read under a desk lamp. ("gold" is the accent token: revision red now.) */
-  --color-ink: #121110;
-  --color-reel: #211f1c;
-  --color-screen: #ece8df;
-  --color-dim: #a8a296;
-  --color-faint: #8d877b;
-  --color-line: #34312c;
-  --color-gold: #e0675a;
-  --color-edge: #4a463f;
-  --color-prose: #dcd7cc;
-  --color-danger: #e2572b;
+  /* The same look as the app: a cool grey page, plain boxes, one blue. This is the dark set.
+     (ink = page, reel = boxes, screen = text, gold = the accent, star = ratings.) */
+  --color-ink: #0f1117;
+  --color-reel: #1a1d27;
+  --color-screen: #eceef4;
+  --color-dim: #a3a9ba;
+  --color-faint: #8a90a2;
+  --color-line: #2c303d;
+  --color-gold: #8f9bff;
+  --color-star: #f0b429;
+  --color-edge: #434959;
+  --color-prose: #d6d9e3;
+  --color-danger: #ff8a6b;
 
-  /* Onest for everything you read or press; Courier Prime (font-script) only for big titles,
-     scene headings and dialogue; Newsreader (font-read) for the text of blog posts. */
+  /* Onest for everything; Newsreader (font-read) for the text of blog posts. */
   --font-sans: "Onest Variable", system-ui, sans-serif;
-  --font-script: "Courier Prime", "Courier New", monospace;
   --font-read: "Newsreader", Georgia, serif;
 }
 
-/* Light theme: script paper, the default (see the script in layouts/Base.astro). */
+/* Light theme, the default (see the script in layouts/Base.astro). */
 :root[data-theme="light"] {
-  --color-ink: #f7f5ef;
-  --color-reel: #eeebe3;
-  --color-screen: #161513;
-  --color-dim: #4e4a43;
-  --color-faint: #67625a;
-  --color-line: #dcd7cc;
-  --color-gold: #a3261b;
-  --color-edge: #c9c3b6;
-  --color-prose: #262420;
-  --color-danger: #c2410c;
+  --color-ink: #f4f5f8;
+  --color-reel: #ffffff;
+  --color-screen: #12141c;
+  --color-dim: #5d6272;
+  --color-faint: #6b7080;
+  --color-line: #e1e4eb;
+  --color-gold: #3346e8;
+  --color-star: #e09a00;
+  --color-edge: #c5cad6;
+  --color-prose: #2a2e3a;
+  --color-danger: #b93815;
   color-scheme: light;
 }
 
@@ -107,35 +108,62 @@ body::before {
   color: var(--color-dim);
 }
 
-/* The one big heading on each page. */
+/* The one big heading on each page, and the headings inside a page. */
 .page-title {
-  font-family: var(--font-script);
-  font-size: clamp(2.25rem, 7vw, 3.875rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  font-size: clamp(2.25rem, 7vw, 3rem);
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
   text-wrap: balance;
   overflow-wrap: break-word;
   color: var(--color-screen);
 }
-
-/* A scene heading, as in a script: INT. CINEMA — NIGHT. */
 .slug {
-  font-family: var(--font-script);
-  font-size: clamp(1.375rem, 3vw, 1.6875rem);
-  font-weight: 700;
-  line-height: 1.2;
-  text-transform: uppercase;
+  font-size: 1.5625rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--color-screen);
 }
-.scene-line {
-  font-family: var(--font-script);
-  font-size: clamp(0.875rem, 3.85vw, 1.0625rem);
-  line-height: 1.3;
-  text-wrap: balance;
-  text-transform: uppercase;
-  color: var(--color-dim);
+.slug .count { margin-left: 0.15em; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0; color: var(--color-dim); }
+
+/* A plain box on the page; most things sit in one. */
+.card { border-radius: 26px; padding: 1.25rem; background: var(--color-reel); }
+.card-title { font-size: 1.25rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; color: var(--color-screen); }
+@media (min-width: 640px) { .card { padding: 1.625rem; } }
+
+/* Name, a few lines, buttons, and the photo on the right (home and the CV). */
+.hero { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+.hero-title {
+  font-size: clamp(2.5rem, 12vw, 4.125rem);
+  font-weight: 680;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  color: var(--color-screen);
+}
+.hero-text { margin-top: 1.25rem; max-width: 37.5rem; font-size: 1.25rem; line-height: 1.45; color: var(--color-dim); }
+.hero-photo { order: -1; width: 8.25rem; height: 9.5rem; border-radius: 28px; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.75rem; }
+/* Phones: each row of buttons fills the width. */
+@media (max-width: 639px) {
+  .actions { gap: 0.5rem; }
+  .actions .btn { flex: 1 1 auto; padding-inline: 0.75rem; }
+}
+@media (min-width: 768px) {
+  .hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3.5rem; }
+  .hero-text { font-size: 1.4375rem; }
+  .hero-photo { order: 0; width: 16.875rem; height: 19.375rem; border-radius: 32px; }
+}
+
+/* Small boxes with one number each. */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.tile { display: flex; flex-direction: column-reverse; justify-content: flex-end; border-radius: 20px; padding: 1rem 1.125rem; background: var(--color-reel); }
+.tile dt { font-size: 0.9375rem; line-height: 1.35; color: var(--color-dim); }
+.tile dd { font-size: 1.75rem; font-weight: 680; line-height: 1.25; letter-spacing: -0.03em; color: var(--color-screen); }
+@media (min-width: 768px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+  .tile { border-radius: 22px; padding: 1.25rem 1.625rem; }
+  .tile dd { font-size: 2.125rem; }
 }
 
 /* Buttons and filters. */
@@ -188,36 +216,34 @@ body::before {
 .field::placeholder { color: var(--color-dim); opacity: 1; }
 .search-field { border-color: transparent; border-radius: 15px; padding: 0.9rem 1rem 0.9rem 3.1rem; font-size: 1.0625rem; }
 
-/* Posters and book covers, with the title, stars and a line underneath. */
+/* Films and books: a white box each, with the cover, title, stars and a line underneath. */
 .poster-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
+.poster { border-radius: 20px; padding: 0.5rem 0.5rem 0.875rem; background: var(--color-reel); }
 .cover {
   position: relative;
   display: block;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 14px;
 }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
 /* Keeps a poster reached with Tab clear of the diary's pinned search bar. */
 .poster a { scroll-margin-top: 11rem; }
-a.cover, .cover-link .cover { transition: filter 0.2s; }
-a.cover:hover, .cover-link:hover .cover { filter: brightness(1.08); }
+a.cover { transition: filter 0.2s; }
+a.cover:hover { filter: brightness(1.08); }
 .cover-blank { display: flex; height: 100%; flex-direction: column; justify-content: space-between; padding: 0.75rem; font-size: 0.8125rem; color: var(--color-dim); }
 .cover-blank b { font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--color-screen); overflow-wrap: anywhere; }
-.cover-badge { position: absolute; right: 0.4rem; top: 0.4rem; border-radius: 7px; padding: 0.15rem 0.45rem; font-size: 0.75rem; font-weight: 600; background: var(--color-gold); color: var(--color-ink); }
-.cover-text { margin-top: 0.6rem; font-size: 0.8125rem; line-height: 1.42; color: var(--color-dim); overflow-wrap: break-word; }
-.cover-text b { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--color-screen); }
-.cover-text .stars { margin-top: 0.4rem; }
-.cover-text .quote { display: block; margin-top: 0.4rem; }
+.cover-badge { position: absolute; right: 0.4rem; top: 0.4rem; border-radius: 8px; padding: 0.15rem 0.5rem; font-size: 0.75rem; font-weight: 600; background: var(--color-gold); color: var(--color-ink); }
+.cover-text { margin: 0.65rem 0.3rem 0; font-size: 0.875rem; line-height: 1.45; color: var(--color-dim); overflow-wrap: break-word; }
+.cover-text b { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.32; color: var(--color-screen); }
+.cover-text .stars { margin-top: 0.3rem; }
+.cover-text .quote { display: block; margin-top: 0.35rem; }
 @media (min-width: 640px) {
-  .poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.875rem 1.125rem; }
-  .cover { border-radius: 12px; }
-  .cover-text { font-size: 0.90625rem; }
-  .cover-text b { font-size: 0.96875rem; }
+  .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 }
 @media (min-width: 900px) {
   .poster-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -230,7 +256,7 @@ a.cover:hover, .cover-link:hover .cover { filter: brightness(1.08); }
   max-width: 100%;
   aspect-ratio: 85 / 16;
   forced-color-adjust: none;
-  background: linear-gradient(to right, var(--color-gold) var(--r), var(--color-edge) var(--r));
+  background: linear-gradient(to right, var(--color-star) var(--r), var(--color-line) var(--r));
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25.5 24'%3E%3Cpath d='m8.243 7.34-6.38.925-.113.023a1 1 0 0 0-.44 1.684l4.622 4.499-1.09 6.355-.013.11a1 1 0 0 0 1.464.944l5.706-3 5.693 3 .1.046a1 1 0 0 0 1.352-1.1l-1.091-6.355 4.624-4.5.078-.085a1 1 0 0 0-.633-1.62l-6.38-.926-2.852-5.78a1 1 0 0 0-1.794 0z'/%3E%3C/svg%3E") 0 0 / 20% 100% repeat-x;
 }
 }
@@ -245,11 +271,11 @@ a.cover:hover, .cover-link:hover .cover { filter: brightness(1.08); }
 .prose-film > * + * { margin-top: 1.25em; }
 .prose-film h2,
 .prose-film h3 {
-  font-family: var(--font-script);
-  font-weight: 700;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.02em;
   color: var(--color-screen);
-  line-height: 1.2;
+  line-height: 1.25;
   margin-top: 1.9em;
 }
 .prose-film h2 { font-size: 1.45rem; }
@@ -265,11 +291,11 @@ a.cover:hover, .cover-link:hover .cover { filter: brightness(1.08); }
 }
 .prose-film ul { list-style: disc; padding-left: 1.25rem; }
 .prose-film ol { list-style: decimal; padding-left: 1.25rem; }
-.prose-film code { font-family: var(--font-script); font-size: 0.9em; color: var(--color-gold); }
+.prose-film code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; color: var(--color-gold); }
 .prose-film img { border-radius: 14px; }
 .prose-film hr { border-color: var(--color-line); }
 
-/* Keyboard focus: a red ring on whatever is selected with Tab (mouse clicks don't show it). */
+/* Keyboard focus: a blue ring on whatever is selected with Tab (mouse clicks don't show it). */
 :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 3px;
@@ -293,17 +319,17 @@ a.cover:hover, .cover-link:hover .cover { filter: brightness(1.08); }
   top: 12px;
 }
 
-/* "Can't decide? Pick one": the chosen poster gets a spotlight for a few seconds. */
-.poster.picked > :first-child {
+/* "Can't decide? Pick one": the chosen film gets a spotlight for a few seconds. */
+.poster.picked {
   outline: 3px solid var(--color-gold);
   outline-offset: 4px;
   animation: spotlight 1.2s ease-in-out 3;
 }
 @keyframes spotlight {
-  50% { transform: scale(1.05); }
+  50% { transform: scale(1.04); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .poster.picked > :first-child { animation: none; }
+  .poster.picked { animation: none; }
 }
 
 /* Moving between pages: the old page fades to black, the new one fades in, like a cut in a film.

@@ -20,29 +20,29 @@ const stats = [
 
 <Base title="Books" description="A diary of every book I finish.">
   <div class="wrap">
-    <PageHead title="The bookshelf" scene="Int. A bus in Fergana — Every morning">
+    <PageHead title="The bookshelf">
       <p>Every book I've finished, newest first.</p>
     </PageHead>
 
     {allBooks.length === 0 ? (
-      <p class="mt-12 rounded-[20px] bg-reel px-6 py-10 text-dim sm:px-10">The shelf is empty. The first book goes here.</p>
+      <p class="card mt-9 text-dim">The shelf is empty. The first book goes here.</p>
     ) : (
       <>
-        <dl class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <dl class="tiles mt-9">
           {stats.map((s) => (
-            <div class="flex flex-col-reverse border-t border-line pt-3">
-              <dt class="label mt-1">{s.label}</dt>
-              <dd class="text-3xl font-semibold tracking-tight text-screen">{s.value}</dd>
+            <div class="tile">
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
             </div>
           ))}
         </dl>
 
         {bookYears.map((year) => (
           <section class="mt-14">
-            <h2 class="slug mb-5">{year} <span class="ml-2 font-sans text-[17px] font-normal normal-case text-dim">{shelf[year].length} {shelf[year].length === 1 ? 'book' : 'books'}</span></h2>
+            <h2 class="slug mb-5">{year} <span class="count">{shelf[year].length} {shelf[year].length === 1 ? 'book' : 'books'}</span></h2>
             <div class="poster-grid">
               {shelf[year].map((b) => (
-                <figure>
+                <figure class="poster">
                   <div class="cover" style={`background:${cardColor(b.title)}`}>
                     {b.cover ? (
                       <img src={b.cover} alt={`${b.title} cover`} loading="lazy" decoding="async" />

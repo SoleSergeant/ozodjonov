@@ -19,7 +19,7 @@ const { collection } = Astro.props;
       <p>{collection.line}</p>
     </PageHead>
 
-    <div class="mt-12 poster-grid">
+    <div class="mt-9 poster-grid">
       {collection.items.map((film) => <Poster film={film} showBadge={false} />)}
     </div>
   </div>

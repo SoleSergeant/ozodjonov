@@ -14,14 +14,14 @@ const cuts = [
 
 <Base title="Scene not found" description="This page isn't in the script." noindex>
   <div class="wrap">
-    <PageHead title="This scene was cut." scene="404 · Int. The cutting room floor — Night">
+    <PageHead title="This scene was cut.">
       <p>The page you're looking for isn't in the script. It may have moved, or the link has a typo.</p>
     </PageHead>
-    <nav aria-label="Where to go" class="mt-10">
+    <nav aria-label="Where to go" class="card mt-9 py-2! sm:py-3!">
       {cuts.map((c) => (
-        <a href={c.href} class="group flex items-baseline gap-3 border-t border-line py-4 last:border-b">
-          <span class="font-script uppercase text-dim">Cut to:</span>
-          <span class="text-xl font-semibold text-screen transition-colors group-hover:text-gold">{c.label}</span>
+        <a href={c.href} class="group flex items-baseline gap-3 border-t border-line py-4 first:border-t-0">
+          <span class="text-dim">Cut to:</span>
+          <span class="text-lg font-semibold text-screen transition-colors group-hover:text-gold">{c.label}</span>
         </a>
       ))}
     </nav>

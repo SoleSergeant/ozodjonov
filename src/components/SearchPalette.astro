@@ -6,7 +6,7 @@
 <dialog
   id="palette"
   aria-label="Search the site"
-  class="palette m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-[20px] border border-line bg-ink p-0 text-screen shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+  class="palette m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-[26px] border border-line bg-reel p-0 text-screen shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
 >
   <div class="flex items-center gap-3 border-b border-line px-4">
     <svg aria-hidden="true" class="h-5 w-5 shrink-0 text-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -84,7 +84,7 @@
         kind.textContent = item.k;
         a.addEventListener('mousemove', () => select(n));
         li.append(a);
-        if (n === active) li.classList.add('bg-reel');
+        if (n === active) li.classList.add('bg-ink');
         return li;
       }),
     );
@@ -101,7 +101,7 @@
     active = n;
     list.querySelectorAll('li').forEach((li, i) => {
       li.setAttribute('aria-selected', String(i === active));
-      li.classList.toggle('bg-reel', i === active);
+      li.classList.toggle('bg-ink', i === active);
     });
     point();
     list.children[active]?.scrollIntoView({ block: 'nearest' });

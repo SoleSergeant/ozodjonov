@@ -4,7 +4,7 @@
 ---
 
 <div id="suggest">
-  <form id="suggest-form" class="max-w-xl" novalidate>
+  <form id="suggest-form" novalidate>
     <div class="relative">
       <label for="suggest-title" class="mb-2 text-base font-semibold block">Film or series</label>
       <input
@@ -20,17 +20,17 @@
         aria-controls="suggest-list"
         aria-autocomplete="list"
         placeholder="Start typing a title…"
-        class="field"
+        class="field bg-ink"
       />
       <ul
         id="suggest-list"
         role="listbox"
         hidden
-        class="absolute inset-x-0 top-full z-20 mt-2 max-h-96 overflow-auto rounded-[14px] border border-edge bg-ink p-1.5 shadow-xl"
+        class="absolute inset-x-0 top-full z-20 mt-2 max-h-96 overflow-auto rounded-[14px] border border-edge bg-reel p-1.5 shadow-xl"
       ></ul>
     </div>
 
-    <div id="suggest-picked" hidden class="mt-4 flex items-center gap-4 rounded-[14px] bg-reel p-3">
+    <div id="suggest-picked" hidden class="mt-4 flex items-center gap-4 rounded-[14px] bg-ink p-3">
       <div class="picked-poster h-[72px] w-12 shrink-0 overflow-hidden rounded-lg bg-line"></div>
       <div class="min-w-0 flex-1">
         <p class="picked-title truncate text-lg font-semibold text-screen"></p>
@@ -46,7 +46,7 @@
       rows="3"
       maxlength="280"
       placeholder="One or two lines is plenty."
-      class="field resize-y"
+      class="field resize-y bg-ink"
     ></textarea>
 
     <label for="suggest-name" class="mb-2 text-base font-semibold mt-5 block">Your name <span class="font-normal text-dim">(optional)</span></label>
@@ -56,7 +56,7 @@
       type="text"
       maxlength="40"
       autocomplete="given-name"
-      class="field sm:w-72"
+      class="field bg-ink sm:w-72"
     />
 
     <!-- Hidden from people; bots that fill it in are ignored. -->
@@ -112,7 +112,7 @@
       li.id = `suggest-opt-${i}`;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(i === active));
-      li.className = `flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 ${i === active ? 'bg-line' : 'hover:bg-reel'}`;
+      li.className = `flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 ${i === active ? 'bg-line' : 'hover:bg-ink'}`;
       const img = document.createElement('div');
       img.className = 'h-12 w-8 shrink-0 overflow-hidden rounded-[5px] bg-line';
       if (r.poster) {

@@ -22,14 +22,14 @@ const strip = uniqueFilms.filter((f) => !f.tv && posterUrl(f)).slice(0, 7);
       <MovieTabs active="suggest" slot="side" />
     </PageHead>
 
-    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
-      <div>
+    <div class="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div class="card">
         <SuggestFilm />
       </div>
 
-      <aside class="hidden lg:block" aria-hidden="true">
-        <p class="label mb-4">Recently in the diary</p>
-        <div class="grid grid-cols-3 gap-4">
+      <aside class="card hidden self-start lg:block" aria-hidden="true">
+        <p class="card-title mb-4">Recently in the diary</p>
+        <div class="grid grid-cols-3 gap-3">
           {strip.slice(0, 6).map((film) => (
             <img
               src={posterUrl(film)}

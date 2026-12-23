@@ -37,14 +37,14 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
 
 <Base title="Movies" description="A diary of every film and series I've watched since 2024.">
   <div class="wrap">
-    <PageHead title="The film diary" scene="Int. Cinema — Every night since 2024">
+    <PageHead title="Film diary">
       <p>{allEntries.length} films and series in {years.length} years. {rewatches} rewatches, {uzbek} Uzbek.</p>
       <MovieTabs active="diary" slot="side" />
     </PageHead>
 
     <!-- The search bar stays pinned only while scrolling through the diary. -->
     <div>
-    <div class="diary-bar sticky top-0 z-10 -mx-5 mt-4 bg-ink px-5 py-3 sm:-mx-8 sm:px-8">
+    <div class="diary-bar sticky top-0 z-10 -mx-5 mt-3 bg-ink px-5 py-3 sm:-mx-8 sm:px-8">
       <label class="relative block [grid-area:search]">
         <span class="sr-only">Search the diary</span>
         <svg aria-hidden="true" class="pointer-events-none absolute left-[18px] top-1/2 h-[21px] w-[21px] -translate-y-1/2 text-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -63,12 +63,12 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
 
     {years.map((year) => (
       <section class="year-block mt-8" data-year={year}>
-        <h2 class="slug mb-5">{year} <span class="ml-2 font-sans text-[17px] font-normal normal-case text-dim"><span class="year-count">{diary[year].length}</span> titles</span></h2>
+        <h2 class="slug mb-5">{year} <span class="count"><span class="year-count">{diary[year].length}</span> titles</span></h2>
         <div class="poster-grid">
           {diary[year].map((film, i) => <Poster film={{ ...film, year }} keywords={castByTitle.get(film.title)} folded={i >= FOLD} />)}
         </div>
         {diary[year].length > FOLD && (
-          <button type="button" class="unfold btn btn-quiet mt-10 w-full">Show all {diary[year].length} from {year}</button>
+          <button type="button" class="unfold btn btn-quiet mt-4 w-full">Show all {diary[year].length} from {year}</button>
         )}
       </section>
     ))}
@@ -80,9 +80,9 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
 
     </div>
 
-    <section class="mt-24">
-      <h2 class="slug">The leading men</h2>
-      <p class="mb-8 mt-2 text-dim">The faces I see most.</p>
+    <section class="card mt-16">
+      <h2 class="card-title">The leading men</h2>
+      <p class="mb-7 mt-1 text-dim">The faces I see most.</p>
       <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
         {leadingMen.map((a) => (
           <a href={url('movie', `/actors/${a.slug}`)} class="group text-center">
@@ -95,9 +95,9 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     </section>
 
     {decades.length > 1 && (
-      <section class="mt-24" aria-labelledby="decades">
-        <h2 id="decades" class="slug">By decade of release</h2>
-        <p class="mb-8 mt-2 text-dim">Tap a decade to see its films.</p>
+      <section class="card mt-3 sm:mt-5" aria-labelledby="decades">
+        <h2 id="decades" class="card-title">By decade of release</h2>
+        <p class="mb-7 mt-1 text-dim">Tap a decade to see its films.</p>
         <div class="flex h-40 items-end gap-2 sm:gap-3">
           {decades.map((d) => (
             <button
@@ -116,14 +116,14 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
       </section>
     )}
 
-    <div class="mt-24">
+    <div class="mt-3 sm:mt-5">
       <LifeInDays filmsOnly />
     </div>
 
-    <a href={url('movie', '/suggest')} class="group mt-24 flex flex-col gap-4 rounded-[20px] bg-reel px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
+    <a href={url('movie', '/suggest')} class="card group mt-3 flex flex-col gap-4 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">
       <span>
         <span class="label block">Your turn</span>
-        <span class="slug mt-1 block">What should I watch next?</span>
+        <span class="card-title mt-0.5 block">What should I watch next?</span>
       </span>
       <span class="btn shrink-0 self-start sm:self-auto">Recommend me a film</span>
     </a>

@@ -10,9 +10,9 @@ const posts = await getPosts();
 
 <Base title="Blog" description="Essays on leadership, MUN, building things, and films.">
   <div class="wrap">
-    <PageHead title="Thinking out loud." scene="Int. The writer's room — Day">
+    <PageHead title="Thinking out loud.">
       <p>Every post is a scene, newest first. <a href={`${hosts.blog}/rss.xml`} class="link link-accent">Follow by RSS</a>.</p>
     </PageHead>
-    <div class="mt-10"><PostList posts={posts} /></div>
+    <div class="mt-9"><PostList posts={posts} /></div>
   </div>
 </Base>

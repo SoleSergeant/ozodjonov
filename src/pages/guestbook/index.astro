@@ -7,12 +7,12 @@ import PageHead from '../../components/PageHead.astro';
 
 <Base title="Guestbook" description="Sign the call sheet: leave a line for Muhammadjon.">
   <div class="wrap">
-    <PageHead title="Sign the call sheet" scene="Ext. The studio gate — Night">
+    <PageHead title="Sign the call sheet">
       <p>Passing through? Leave a line. Every name here was part of the crew, even for one scene.</p>
     </PageHead>
 
-    <div class="mt-10 grid gap-x-14 gap-y-14 lg:grid-cols-2">
-    <form id="gb-form" class="relative self-start rounded-[20px] bg-reel p-5 sm:p-7" novalidate>
+    <div class="mt-9 grid gap-3 sm:gap-5 lg:grid-cols-2">
+    <form id="gb-form" class="card relative self-start" novalidate>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block">
           <span class="mb-2 block font-semibold">Your name</span>
@@ -36,10 +36,10 @@ import PageHead from '../../components/PageHead.astro';
       </div>
     </form>
 
-    <section aria-labelledby="crew">
-      <h2 id="crew" class="slug mb-4">The crew so far</h2>
+    <section class="card self-start" aria-labelledby="crew">
+      <h2 id="crew" class="card-title mb-1">The crew so far</h2>
       <ol id="gb-list"></ol>
-      <p id="gb-empty" class="border-t border-line py-6 text-dim">Loading the call sheet…</p>
+      <p id="gb-empty" class="pt-2 text-dim">Loading the call sheet…</p>
     </section>
     </div>
   </div>
@@ -59,7 +59,7 @@ import PageHead from '../../components/PageHead.astro';
       list.replaceChildren(
         ...entries.map((e) => {
           const li = document.createElement('li');
-          li.className = 'border-t border-line py-4 last:border-b';
+          li.className = 'border-t border-line py-4 first:border-t-0 last:pb-0';
           const msg = document.createElement('p');
           msg.className = 'text-prose';
           msg.textContent = `“${e.message}”`;
