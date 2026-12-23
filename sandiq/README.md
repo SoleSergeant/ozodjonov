@@ -12,10 +12,10 @@ A single-owner personal file archive. Cloudflare Workers serves the UI. Supabase
 
 Import SoleSergeant/ozodjonov under Workers & Pages, using the sandiq directory, branch main, Worker name sandiq, Node 22.16+ and npm. Build with `npm run build`. Deploy with `npx wrangler deploy --config dist/server/wrangler.json`. Keep non-production deployments off.
 
-Set these **runtime** variables under Worker Settings → Variables and Secrets and deploy the settings:
+The two Supabase settings live in `wrangler.jsonc`, so a first deployment works without touching the dashboard. To use another Supabase project, change them there:
 
 - SUPABASE_URL — https://PROJECT_REF.supabase.co with no trailing slash
-- SUPABASE_PUBLISHABLE_KEY — the key beginning with sb_publishable_
+- SUPABASE_PUBLISHABLE_KEY — the key beginning with sb_publishable_, never a secret key
 
 The Worker publishes only these two browser-safe settings. Until configured, the login page reports that the archive is offline. Remove obsolete Access variables once the new login works. Add sandiq.ozodjonov.com as a custom domain under Domains & Routes. Check for a conflicting old CNAME on that subdomain only. Leave the portfolio domain unchanged.
 
