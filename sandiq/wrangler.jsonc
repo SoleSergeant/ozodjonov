@@ -5,5 +5,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
-  "keep_vars": true
+  "keep_vars": true,
+  // Both are public: the app sends them to every browser. Row-level security
+  // protects the data. Never put a secret key here.
+  "vars": {
+    "SUPABASE_URL": "https://xgabypdmeeanbtzumgxn.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_wSLT0jyuD_hX3PjJHCNCMw_lNY2PEY9"
+  }
 }
