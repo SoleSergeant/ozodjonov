@@ -33,7 +33,8 @@ const card = /^\/blog\/[^/]+$/.test(route) ? route.slice(1)
   : route.startsWith('/movies') || route.startsWith('/collections') ? 'movies'
   : route.startsWith('/cv') ? 'cv'
   : 'home';
-const ogImage = `${hosts.main}/og/${card}.png`;
+// The number is only there so apps that saved the old picture fetch the new one.
+const ogImage = `${hosts.main}/og/${card}.png?v=2`;
 // The same links on every page; the one you're in is blue.
 const path = Astro.url.pathname;
 const nav = [
