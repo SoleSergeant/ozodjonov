@@ -33,7 +33,8 @@ const card = /^\/blog\/[^/]+$/.test(route) ? route.slice(1)
   : route.startsWith('/movies') || route.startsWith('/collections') ? 'movies'
   : route.startsWith('/cv') ? 'cv'
   : 'home';
-const ogImage = `${hosts.main}/og/${card}.png`;
+// The number is only there so apps that saved the old picture fetch the new one.
+const ogImage = `${hosts.main}/og/${card}.png?v=2`;
 // The same links on every page; the one you're in is blue.
 const path = Astro.url.pathname;
 const nav = [
@@ -139,10 +140,10 @@ const sections = [
 
     <footer class="wrap mt-16 pb-10 print:hidden sm:mt-24">
       <div class="flex flex-col gap-x-10 gap-y-3 border-t border-line pt-6 md:flex-row md:flex-wrap md:justify-between">
-        <nav aria-label="The whole site" class="flex flex-wrap gap-x-6">
+        <nav aria-label="The whole site" class="grid grid-cols-3 gap-x-4 sm:flex sm:flex-wrap sm:gap-x-6">
           {sections.map((l) => <a href={l.href} class="link inline-block py-2">{l.label}</a>)}
         </nav>
-        <p class="flex flex-wrap gap-x-6 text-dim">
+        <p class="flex flex-wrap gap-x-6 text-dim max-sm:justify-between max-sm:gap-x-3">
           {site.links.map((l) => <a href={l.href} class="inline-block py-2 transition-colors hover:text-gold">{l.label}</a>)}
         </p>
       </div>

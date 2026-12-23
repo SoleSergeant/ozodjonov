@@ -11,7 +11,7 @@ const stack = collection.items.slice(0, 3);
 ---
 
 <a href={url('movie', `/collections/${collection.slug}`)} class="group block rounded-[26px] bg-reel p-3 pb-5">
-  <div class="relative flex aspect-[4/3] items-end justify-center overflow-hidden rounded-[18px] bg-ink">
+  <div class="relative flex aspect-[8/5] items-end justify-center overflow-hidden rounded-[18px] bg-ink">
     {stack.map((film, i) => {
       const src = posterUrl(film);
       const rot = [-8, 0, 8][stack.length === 1 ? 1 : stack.length === 2 ? i * 2 : i];

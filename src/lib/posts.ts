@@ -12,6 +12,7 @@ export function excerpt(post: { body?: string; data: { description?: string } },
   const text = (post.body ?? '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\\+\s*$/gm, ' ') // line breaks written as a backslash
     .replace(/[#>*_`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();

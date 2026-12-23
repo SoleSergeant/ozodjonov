@@ -141,7 +141,7 @@ body::before {
   letter-spacing: -0.045em;
   color: var(--color-screen);
 }
-.hero-text { margin-top: 1.25rem; max-width: 37.5rem; font-size: 1.25rem; line-height: 1.45; color: var(--color-dim); }
+.hero-text { text-wrap: pretty; margin-top: 1.25rem; max-width: 37.5rem; font-size: 1.25rem; line-height: 1.45; color: var(--color-dim); }
 .hero-photo { order: -1; width: 8.25rem; height: 9.5rem; border-radius: 28px; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.75rem; }
 /* Phones: each row of buttons fills the width. */
@@ -239,7 +239,7 @@ a.cover:hover { filter: brightness(1.08); }
 .cover-blank b { font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--color-screen); overflow-wrap: anywhere; }
 .cover-badge { position: absolute; right: 0.4rem; top: 0.4rem; border-radius: 8px; padding: 0.15rem 0.5rem; font-size: 0.75rem; font-weight: 600; background: var(--color-gold); color: var(--color-ink); }
 .cover-text { margin: 0.65rem 0.3rem 0; font-size: 0.875rem; line-height: 1.45; color: var(--color-dim); overflow-wrap: break-word; }
-.cover-text b { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.32; color: var(--color-screen); }
+.cover-text b { display: block; text-wrap: balance; font-size: 0.9375rem; font-weight: 600; line-height: 1.32; color: var(--color-screen); }
 .cover-text .stars { margin-top: 0.3rem; }
 .cover-text .quote { display: block; margin-top: 0.35rem; }
 @media (min-width: 640px) {

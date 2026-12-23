@@ -13,7 +13,7 @@ const { title, note } = Astro.props;
   <div class="min-w-0">
     {note && <p class="label mb-2">{note}</p>}
     <h1 class="page-title">{title}</h1>
-    {Astro.slots.has('default') && <div class="mt-2 max-w-2xl text-lg text-dim"><slot /></div>}
+    {Astro.slots.has('default') && <div class="mt-2 max-w-2xl text-pretty text-lg text-dim"><slot /></div>}
   </div>
   <slot name="side" />
 </header>
