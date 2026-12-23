@@ -1,6 +1,63 @@
-# Android app, first release: Money
+# The app: Money and Website
 
-Status: draft, waiting for the owner's approval.
+Status: approved by the owner on 23 December 2026 ("Build the app here"), with one later addition: restyle the Keystatic admin and put Money inside it.
+
+**This first part is current. Where the older Money notes below disagree with it, this part wins.**
+
+## What changed and why
+
+On weekdays the owner is on a laptop and can't reach their phone. So the laptop is a full way to use Money, not an extra, and it comes first. The app also adds movies, shows visitors' film suggestions and publishes blog posts.
+
+| Way to log on weekdays | Good | Bad |
+|---|---|---|
+| **Private web page plus phone app (chosen)** | Full Money on both, kept in step | Data has to pass through a server |
+| Telegram bot | Very quick | Telegram can see the spending |
+| Catch up later on the phone | No syncing | Payments get forgotten |
+
+## Order
+
+1. Web app at `/app`, for laptop and phone browsers: Money, then Website (movies, suggestions, blog). Keystatic gets the same look and a Money page.
+2. Android app: the same screens in a native shell (Capacitor), adding the home-screen button, fingerprint, Android's Share menu and the evening reminder. This replaces the Kotlin plan below, so the screens are built once.
+
+## Look
+
+As drawn in `docs/mockups/app/`. Laptop: a side menu with Money (Home, History, Insights) and Website (Movies, Suggestions, Blog). Phone: tabs for Home, History, Insights and Website, plus Add.
+
+## Entering a payment on a laptop
+
+One line, then Enter: `25000 taxi`. What was understood shows beside it before saving.
+
+- Amounts: `25000`, `25 000`, `25k`, `1.2m`, `$12.50`, `12.50 usd`. A leading `+` means received.
+- Words: a category name, `card` or `cash`, `yesterday`. Anything else is the shop, whose last category is reused. An unknown shop goes to Other.
+- Payment screenshots can be pasted, dropped or chosen. They are read in the browser and never uploaded.
+
+## Privacy and syncing
+
+- Entries, settings and blog drafts are encrypted on the device. The server stores only unreadable records, their count and when they changed.
+- One password unlocks everything. A recovery code, shown once, can set a new password. Without the password, the code or an unlocked device, the data can't be recovered.
+- Only the owner's GitHub account can set the password the first time.
+- A device locks after 12 hours without use. The data stored on it is encrypted too.
+- Works offline once opened; changes sync later. If two devices change the same entry, the latest change wins.
+- Money never goes to GitHub or into logs.
+
+## Website part
+
+- **Movies:** search finds the title, year and poster. Rating, verdict, date watched, rewatch, Uzbek cinema and series are saved to that year's diary file.
+- **Suggestions:** "I watched it" opens the movie form filled in; saving removes the suggestion. Delete removes it.
+- **Blog:** drafts stay encrypted in the app. Publish saves the post to the website's files.
+- Publishing uses the owner's Keystatic sign-in, or a `GITHUB_TOKEN` set in Vercel. The token is needed on devices without that sign-in.
+
+## Keystatic
+
+It keeps every feature and gets the app's font, colours, spacing and rounded shapes, in light and dark. Money comes first in its menu.
+
+## Later
+
+Statement import, an encrypted backup file, photos inside blog posts.
+
+---
+
+# Earlier notes: Money on Android
 
 ## Why
 
