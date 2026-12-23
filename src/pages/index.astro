@@ -1,110 +1,162 @@
 ---
-// ozodjonov.com: the title page of a screenplay, a headshot, the latest scene (post),
-// and cuts to the other parts of the site. One screen on desktop.
+// ozodjonov.com: a screenplay's title page and opening scene, then one short scene for each
+// part of the site (films, writing, work), each closing with a "CUT TO:" link.
 import Base from '../layouts/Base.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 import Headshot from '../components/Headshot.astro';
+import PostList from '../components/PostList.astro';
 import { site } from '../data/site.js';
+import cv from '../content/cv.json';
 import { allEntries } from '../data/movies.js';
-import { allBooks } from '../data/books.js';
 import { getPosts } from '../lib/posts';
-import { formatDate, runtime } from '../lib/films.js';
+import { cardColor, posterUrl, uniqueFilms } from '../lib/films.js';
 import { url } from '../lib/urls.js';
 
 const posts = await getPosts();
-const latest = posts[0];
-const cuts = [
-  { label: 'The film diary', note: `${allEntries.length} titles`, href: url('movie') },
-  { label: 'All scenes', note: 'the blog', href: url('blog') },
-  { label: 'The CV', note: 'the résumé', href: url('cv') },
-  { label: 'The bookshelf', note: allBooks.length ? `${allBooks.length} books` : 'reading', href: url('main', '/books') },
-];
+const recent = uniqueFilms.slice(0, 16);
+const since = Math.min(...allEntries.map((f) => f.year));
 ---
 
 <Base bare>
-  <div class="relative mx-auto flex min-h-svh max-w-5xl flex-col justify-center px-5 py-16 sm:px-8 lg:py-6">
-    <div class="absolute right-5 top-5 flex gap-2 sm:right-8">
-      <button
-        type="button"
-        data-open-search
-        aria-label="Search the site"
-        title="Search (Ctrl+K)"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-dim transition hover:border-gold hover:text-gold"
-      >
-        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-      </button>
-      <ThemeToggle />
-    </div>
+  <div class="mx-auto max-w-5xl px-5 sm:px-8">
+    <header class="mt-2 sm:mt-4">
+      <h1 class="home-title">Ozodjonov</h1>
+      <p class="mt-5 text-dim sm:text-lg">an ongoing screenplay, written by <span class="text-screen">{site.fullName}</span></p>
+    </header>
 
-    <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
-      <div class="flex flex-col">
-        <header class="text-center">
-          <h1 class="text-3xl font-bold uppercase tracking-[0.06em] text-screen underline decoration-2 underline-offset-8 sm:text-4xl">Ozodjonov</h1>
-          <p class="mt-5 text-dim lg:mt-3">an ongoing screenplay</p>
-          <p class="mt-6 text-dim lg:mt-4">written by</p>
-          <p class="mt-1 text-lg text-screen">{site.fullName}</p>
-        </header>
-
-
-        <div class="mt-10 space-y-4 leading-relaxed lg:mt-6 lg:space-y-3">
-          <p class="text-screen">FADE IN:</p>
-          <p class="font-bold uppercase text-screen">Int. A bus in Fergana — Morning</p>
-          <p class="text-prose">
-            Window seat. Headphones on. The same road to school as every week. MUHAMMADJON watches it like a film.
-          </p>
-          <div class="mx-auto max-w-xs text-prose">
-            <p class="text-center text-screen">MUHAMMADJON</p>
-            <p>I am not the person I want to be.</p>
-            <p class="text-center text-dim">(beat)</p>
-            <p>But I know who I am. And I know I can't be him.</p>
-          </div>
+    <section class="mt-10 grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-20 lg:mt-12" aria-label="Opening scene">
+      <div class="text-lg leading-relaxed sm:text-xl">
+        <p class="text-dim">Fade in:</p>
+        <h2 class="slug mt-3">Int. A bus in Fergana — Morning</h2>
+        <p class="mt-4 text-prose">
+          Window seat. Headphones on. The same road to school as every week. MUHAMMADJON watches it like a film.
+        </p>
+        <div class="mx-auto mt-6 max-w-md text-balance text-screen">
+          <p class="text-center">MUHAMMADJON</p>
+          <p>I am not the person I want to be.</p>
+          <p class="text-center text-dim">(beat)</p>
+          <p>But I know who I am. And I know I can't be him.</p>
         </div>
-
-        <nav aria-label="Sections" class="mt-8 space-y-1 text-right lg:mt-4 lg:space-y-0">
-          {cuts.map((c) => (
-            <a href={c.href} class="group block py-1.5 text-screen lg:py-1">
-              CUT TO: <span class="uppercase underline decoration-line underline-offset-4 group-hover:text-gold group-hover:decoration-gold">{c.label}</span>
-              <span class="text-faint"> ({c.note})</span>
-            </a>
-          ))}
-        </nav>
-
-        {/* On phones the headshot comes after the scene and its cuts, so the way into the site is on the first screen; on desktop it's in the right column. */}
-        <Headshot class="mt-12 lg:hidden" />
       </div>
+      <Headshot class="md:mr-4" />
+    </section>
+  </div>
 
-      <div class="flex flex-col items-center justify-center gap-10 lg:items-stretch">
-        <Headshot class="hidden lg:block lg:mx-0" />
-
-        {latest && (
-          <section aria-labelledby="latest" class="w-full">
-            <h2 id="latest" class="label mb-3">Latest scene</h2>
-            <a href={url('blog', `/${latest.id}`)} class="group block border-y border-line py-4">
-              <span class="font-bold uppercase text-screen group-hover:text-gold">{posts.length}. {latest.data.title}</span>
-              {latest.data.description && <span class="mt-1 block font-[family-name:var(--font-read)] text-[17px] text-dim">{latest.data.description}</span>}
-              <span class="label mt-2 block">{formatDate(latest.data.date)} · {runtime(latest.body ?? '')} min · <span class="text-gold">Read →</span></span>
-            </a>
-          </section>
-        )}
+  <section class="mt-20" aria-labelledby="films">
+    <div class="mx-auto flex max-w-5xl items-end justify-between gap-6 px-5 sm:px-8">
+      <div>
+        <h2 id="films" class="slug">Int. Cinema — Night</h2>
+        <p class="mt-2 text-dim">{allEntries.length} films and series since {since}. These are the latest.</p>
+      </div>
+      <div class="hidden shrink-0 gap-2 sm:flex">
+        {[{ by: -1, label: 'Newer films', d: 'M15 5l-7 7 7 7' }, { by: 1, label: 'Older films', d: 'M9 5l7 7-7 7' }].map((b) => (
+          <button type="button" data-wind={b.by} aria-label={b.label} class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-edge text-screen transition enabled:hover:border-gold enabled:hover:text-gold disabled:opacity-35">
+            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={b.d} /></svg>
+          </button>
+        ))}
       </div>
     </div>
-
-    <footer id="contact" class="mt-14 border-t border-line pt-4 text-sm text-dim lg:mt-6">
-      <ul class="flex flex-wrap gap-x-5 gap-y-1">
-        <li class="label self-center">Contact</li>
-        {site.links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              target={link.href.startsWith('http') ? '_blank' : undefined}
-              rel={link.href.startsWith('http') ? 'noopener' : undefined}
-              class="inline-block py-2 hover:text-gold lg:py-1"
-            >{link.handle ?? link.label}</a>
-          </li>
-        ))}
-        <li class="ml-auto"><a href={url('main', '/guestbook')} class="inline-block py-2 text-gold hover:underline lg:py-1">Sign the guestbook →</a></li>
+    <div class="filmstrip mt-6">
+      <ul id="reel" class="no-scrollbar flex snap-x gap-3 overflow-x-auto py-9">
+        {recent.map((film) => {
+          const src = posterUrl(film);
+          return (
+            <li class="w-32 shrink-0 snap-start sm:w-40">
+              <a href={url('movie', `/?q=${encodeURIComponent(film.title)}`)} class="group block text-[14px] leading-snug text-[#ece8df]">
+                <span class="flex aspect-[2/3] items-end overflow-hidden rounded-[3px] transition group-hover:brightness-110" style={`background:${cardColor(film.title)}`}>
+                  {src ? <img src={src} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" /> : <span class="p-3 font-bold text-screen [overflow-wrap:anywhere]">{film.title}</span>}
+                </span>
+                <span class="mt-2 line-clamp-2 min-h-[2.75em] group-hover:underline">{film.title}</span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
-      <p class="mt-2 hidden text-[12px] text-faint sm:block">Press <kbd class="rounded border border-line px-1">⌘K</kbd> / <kbd class="rounded border border-line px-1">Ctrl K</kbd> to search everything.</p>
+    </div>
+    <div class="mx-auto max-w-5xl px-5 sm:px-8">
+      <a href={url('movie')} class="cut mt-5">Cut to: <b>The film diary</b></a>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-5xl px-5 sm:px-8">
+    <section class="mt-16" aria-labelledby="writing">
+      <h2 id="writing" class="slug mb-6">Int. The writer's room — Day</h2>
+      <PostList posts={posts} limit={4} />
+      <a href={url('blog')} class="cut mt-5">Cut to: <b>All {posts.length} posts</b></a>
+    </section>
+
+    <section class="mt-16" aria-labelledby="work">
+      <h2 id="work" class="slug">Int. Conference hall — Morning</h2>
+      <p class="mt-3 max-w-3xl font-[family-name:var(--font-read)] text-xl leading-relaxed text-prose">{cv.summary}</p>
+      <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+        {cv.stats.map((s) => (
+          <div class="flex flex-col-reverse border-t-2 border-screen pt-3">
+            <dt class="mt-1 text-[15px] text-dim">{s.label}</dt>
+            <dd class="text-3xl font-bold tracking-tight text-screen sm:text-4xl">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <a href={url('cv')} class="cut mt-5">Cut to: <b>The CV</b></a>
+    </section>
+
+    <footer id="contact" class="mt-20 border-t-2 border-screen pb-14 pt-8">
+      <div class="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 class="slug">Your line</h2>
+          <p class="mt-2 text-dim">Say something. It goes on the call sheet.</p>
+          <a href={url('main', '/guestbook')} class="mt-5 inline-block bg-gold px-6 py-3 font-bold text-ink transition hover:bg-screen">Sign the guestbook</a>
+        </div>
+        <ul class="sm:text-right" aria-label="Contact">
+          {site.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener' : undefined}
+                class="inline-block py-1.5 text-screen underline decoration-line decoration-2 underline-offset-4 hover:text-gold hover:decoration-gold"
+              >{link.label === 'Email' ? link.handle : link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="mt-12 text-dim">Fade out.</p>
     </footer>
   </div>
 </Base>
+
+<script>
+  // The two buttons wind the film strip; on touch screens it simply swipes.
+  const reel = document.getElementById('reel')!;
+  const winders = document.querySelectorAll<HTMLButtonElement>('[data-wind]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const update = () =>
+    winders.forEach((b) => {
+      b.disabled = b.dataset.wind === '-1' ? reel.scrollLeft < 8 : reel.scrollLeft + reel.clientWidth > reel.scrollWidth - 8;
+    });
+  winders.forEach((b) =>
+    b.addEventListener('click', () =>
+      reel.scrollBy({ left: Number(b.dataset.wind) * reel.clientWidth * 0.7, behavior: calm.matches ? 'auto' : 'smooth' }),
+    ),
+  );
+  reel.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>
+
+<style>
+  /* Nine typewriter letters, each 0.6em wide, set to fill the page's width. */
+  .home-title {
+    font-size: min(calc((100vw - 2.5rem) / 5.45), 11rem);
+    font-weight: 700;
+    line-height: 0.82;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-screen);
+    border-bottom: 0.045em solid currentColor;
+  }
+  /* The strip runs edge to edge, but its first frame lines up with the page. */
+  #reel {
+    --edge: max(1.25rem, calc((100vw - 64rem) / 2 + 2rem));
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+  }
+</style>

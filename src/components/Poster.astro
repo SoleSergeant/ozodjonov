@@ -7,9 +7,11 @@ interface Props {
   showBadge?: boolean;
   /** Extra words the diary search should match, e.g. actor names. */
   keywords?: string;
+  /** Starts out of sight, behind the year's "Show all" button. */
+  folded?: boolean;
 }
 
-const { film, showBadge = true, keywords } = Astro.props;
+const { film, showBadge = true, keywords, folded = false } = Astro.props;
 const src = posterUrl(film);
 // TMDB has the same poster in several widths: phones get the small one, sharp screens the larger.
 const srcset = src?.startsWith('https://image.tmdb.org/t/p/w342/')
@@ -22,7 +24,7 @@ const stars = film.rating ? '★'.repeat(Math.floor(film.rating)) + (film.rating
 const searchWords = [keywords, film.verdict].filter(Boolean).join(' ') || undefined;
 ---
 
-<figure class="poster group" data-title={film.title} data-keywords={searchWords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined} data-top={film.rating && film.rating >= 4 ? '1' : undefined}>
+<figure class="poster group" hidden={folded} data-folded={folded ? '' : undefined} data-title={film.title} data-keywords={searchWords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined} data-top={film.rating && film.rating >= 4 ? '1' : undefined}>
   <Tag
     href={film.post ? url('blog', `/${film.post}`) : undefined}
     class="relative block aspect-[2/3] overflow-hidden rounded-[4px] ring-1 ring-line transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60 group-hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
@@ -32,12 +34,12 @@ const searchWords = [keywords, film.verdict].filter(Boolean).join(' ') || undefi
       <img src={src} srcset={srcset} sizes="(min-width: 1024px) 140px, (min-width: 640px) 19vw, calc(33vw - 22px)" alt={`${film.title} poster`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
     ) : (
       <div class="flex h-full flex-col justify-between p-3">
-        <span class="label !text-[10px] !text-dim">{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span>
+        <span class="label !text-[12px] !text-dim">{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span>
         <span class="text-[15px] font-bold uppercase leading-tight text-screen [overflow-wrap:anywhere]">{film.title}</span>
       </div>
     )}
     {showBadge && film.rw && (
-      <span class="absolute right-1.5 top-1.5 rounded-[3px] bg-gold px-1.5 py-px font-mono text-[9px] tracking-wider text-ink">REWATCH</span>
+      <span class="absolute right-1.5 top-1.5 rounded-[3px] bg-gold px-1.5 py-px font-mono text-[12px] text-ink">Rewatch</span>
     )}
   </Tag>
   <figcaption class="mt-2 text-[13px] leading-snug text-dim">

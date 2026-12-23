@@ -32,7 +32,7 @@ export const GET: APIRoute = async ({ props }) => {
       page: `${scene}.`,
       footer: `${site.fullName.toUpperCase()} · BLOG`,
       lines: [
-        { text: `SCENE ${scene} · ${formatDate(post.data.date)} · ${runtime(post.body ?? '')} MIN`, size: 26, color: DIM },
+        { text: `SCENE ${scene} · ${formatDate(post.data.date).toUpperCase()} · ${runtime(post.body ?? '')} MIN`, size: 26, color: DIM },
         { text: post.data.title.toUpperCase(), size: 60, bold: true, gap: 34 },
         { text: excerpt(post, 140), size: 30, color: DIM, gap: 30 },
       ],

@@ -7,7 +7,8 @@ const files = import.meta.glob('../content/diary/*.json', { eager: true, import:
 export const diary = Object.fromEntries(
   Object.entries(files).map(([path, data]) => [
     Number(path.match(/(\d{4})\.json$/)[1]),
-    data.films.map(fromDiaryFile),
+    // The file lists films in the order they were watched; the site shows the newest first.
+    data.films.map(fromDiaryFile).reverse(),
   ]),
 );
 

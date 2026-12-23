@@ -20,3 +20,17 @@ export function excerpt(post: { body?: string; data: { description?: string } },
   const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
   return end > 40 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
 }
+
+// The line a post opens with, for lists: its description, or its first line of text.
+export function opening(post: { body?: string; data: { title: string; description?: string } }, max = 120) {
+  if (post.data.description) return post.data.description;
+  const lines = (post.body ?? '')
+    .split('\n')
+    .map((l) => excerpt({ body: l.replace(/\\+\s*$/, ''), data: {} }, max))
+    .filter(Boolean);
+  // Skip a first heading that only says the title again.
+  const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+  const title = words(post.data.title);
+  const repeats = (l: string) => words(l).length <= title.length + 1 && title.filter((w) => words(l).includes(w)).length * 3 >= title.length * 2;
+  return lines.find((l) => !repeats(l)) ?? '';
+}

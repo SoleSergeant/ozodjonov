@@ -107,4 +107,4 @@ export const resolvedCollections = collections.map((c) => ({ ...c, items: collec
 export const runtime = (text) => Math.max(1, Math.round(text.split(/\s+/).length / 200));
 
 export const formatDate = (date) =>
-  date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }).toUpperCase();
+  date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
