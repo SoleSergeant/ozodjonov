@@ -81,3 +81,12 @@ body { margin: 0; font-feature-settings: 'tnum'; }
 .inbox button.go { background: var(--kui-color-background-accent-emphasis); color: #fff; }
 .inbox button:disabled { opacity: .5; cursor: default; }
 .inbox button:focus-visible { outline: 2px solid var(--kui-color-alias-focus-ring); outline-offset: 2px; }
+
+/* Signing in (keystatic.astro) */
+.sign-in { color-scheme: light dark; min-height: 100dvh; display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: light-dark(#f4f5f8, #0d0f15); color: light-dark(#12141c, #f3f4f8); font: 16px/1.5 'Onest Variable', sans-serif; }
+.sign-in div { width: min(100%, 360px); box-sizing: border-box; display: grid; gap: 12px; padding: 28px; border-radius: 20px; background: light-dark(#fff, #191c26); }
+.sign-in h1 { margin: 0 0 8px; font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+.sign-in p { margin: 0 0 4px; }
+.sign-in a { display: grid; place-items: center; min-height: 48px; border-radius: 14px; font-weight: 600; text-decoration: none; color: inherit; background: light-dark(#e6e8ee, #2a2e3b); }
+.sign-in a.go { color: #fff; background: light-dark(#3346e8, #4b5cf0); }
+.sign-in a:focus-visible { outline: 3px solid light-dark(#3346e8, #8c98ff); outline-offset: 3px; }

@@ -4,8 +4,24 @@
 import '@fontsource-variable/onest';
 import './theme.css';
 import { Keystatic } from './Keystatic';
+import { adminPath } from '../lib/google';
+import { googleConfig } from '../lib/google-config';
 
 export const prerender = false;
+
+// Keystatic's own sign-in screen only knows GitHub, so with Google set up ours comes first.
+const problems: Record<string, string> = {
+  cancelled: 'You left Google before signing in.',
+  google: 'That didn’t work. Use the Google account that belongs to this website.',
+  github: 'Google knows you, but the website’s GitHub key has expired or is wrong. Sign in with GitHub, then put a new GITHUB_TOKEN in Vercel.',
+  down: 'Google or GitHub can’t be reached. Try again in a moment.',
+};
+const problem = problems[Astro.url.searchParams.get('problem') ?? ''];
+const signedIn = Astro.cookies.has('keystatic-gh-access-token') || Astro.cookies.has('keystatic-gh-refresh-token');
+const signIn = googleConfig() && (problem || !signedIn);
+const from = adminPath(Astro.url.pathname);
+const inside = from.replace(/^\/keystatic\/?/, '');
+if (signIn) Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 <!doctype html>
 <html lang="en">
@@ -16,5 +32,16 @@ export const prerender = false;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Website admin</title>
   </head>
-  <body><Keystatic client:only="react" /></body>
+  <body>
+    {signIn ? (
+      <main class="sign-in">
+        <div>
+          <h1>Website admin</h1>
+          {problem && <p role="alert">{problem}</p>}
+          <a class="go" href={`/api/google/login?${new URLSearchParams({ from })}`}>Continue with Google</a>
+          <a href={`/api/keystatic/github/login${inside ? `?${new URLSearchParams({ from: inside })}` : ''}`}>Continue with GitHub</a>
+        </div>
+      </main>
+    ) : <Keystatic client:only="react" />}
+  </body>
 </html>
