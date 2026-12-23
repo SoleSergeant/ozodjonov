@@ -16,6 +16,7 @@ export type Entry = {
   pay: Pay;
   note: string;
   auto?: boolean;
+  was?: { amount: number; rate: number }; // typed in dollars: the cents, and the so'm for one dollar that day
   updated: number;
   deleted?: boolean;
 };
@@ -71,4 +72,7 @@ export function digits(amount: number): string {
   const part = Math.abs(amount) % 100;
   return String(whole).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (part ? `.${two(part)}` : '');
 }
+/** What was typed in dollars, in whole so'm. Without a rate it stays in dollars. */
+export const inSoums = <T extends Pick<Entry, 'amount' | 'cur' | 'was'>>(e: T, rate?: number): T =>
+  e.cur === 'USD' && rate ? { ...e, cur: 'UZS', amount: Math.round((e.amount * rate) / 100) * 100, was: { amount: e.amount, rate } } : e;
 export const money = (amount: number, cur: Currency) => (cur === 'USD' ? `$${digits(amount)}` : digits(amount));

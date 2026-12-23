@@ -135,7 +135,7 @@ Three tabs, with an Add button always in the same place:
 ### Card, cash and currencies
 
 - Each entry is marked card or cash. There are no accounts to set up and no card numbers.
-- So'm is the default. An entry can be in US dollars. Totals in so'm and dollars are always shown separately, never converted into one number.
+- So'm is the default. An entry can be in US dollars. Totals in so'm and dollars are always shown separately, never converted into one number. **Changed later:** an amount typed in dollars is converted while entering it, at the Central Bank's current rate, and saved in so'm with the dollars and the rate beside it. Entries already in dollars, and repeating items in dollars, stay in dollars.
 
 ### Reminder and repeating items
 

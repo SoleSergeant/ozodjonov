@@ -2,10 +2,10 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { byCategory, byDay, byMonth, byShop, byWeek, compare, looksRepeated, running, shopCategories, total } from '../money/stats';
 import { fold, parseLine } from '../money/parse';
-import { addMonths, daysIn, digits, money, timeOf, toDate, type Currency, type Entry } from '../money/types';
+import { addMonths, daysIn, digits, inSoums, money, timeOf, toDate, type Currency, type Entry } from '../money/types';
 import { Columns, MonthLines, scaleOf } from './charts';
 import { useApp } from './context';
-import { categoryOf, dayName, Icon, monthName, plain, Row, Seg, Sum, Tile } from './parts';
+import { categoryOf, dayName, Icon, InSoums, monthName, plain, Row, Seg, Sum, Tile } from './parts';
 
 export const newId = () => crypto.randomUUID();
 
@@ -49,7 +49,7 @@ export function QuickLine() {
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (!line) return;
-    const entry: Entry = { type: 'entry', id: newId(), time: timeOf(new Date()), note: '', updated: 0, ...line };
+    const entry: Entry = inSoums({ type: 'entry', id: newId(), time: timeOf(new Date()), note: '', updated: 0, ...line }, store.rate?.rate);
     const twice = looksRepeated(store.entries, entry);
     await store.save(entry);
     setText('');
@@ -70,11 +70,11 @@ export function QuickLine() {
         )}
         <button className="main" disabled={!line}>Save</button>
       </div>
-      <p>
+      {line?.cur === 'USD' ? <InSoums amount={line.amount} /> : <p>
         {missing ? 'Add an amount, for example 25000.' : 'Type an amount and what it was for, then press Enter. You can also paste a payment screenshot, or '}
         {!missing && <label className="link">choose one<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) receipt(f); }} /></label>}
         {!missing && '.'}
-      </p>
+      </p>}
     </form>
   );
 }

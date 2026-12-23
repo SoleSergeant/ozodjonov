@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { amountOf, fold } from '../money/parse';
 import { readReceipt, type Receipt } from '../money/receipt';
 import { looksRepeated, shopCategories } from '../money/stats';
-import { digits, INCOME, money, timeOf, type Entry, type Kind, type Pay, type Currency } from '../money/types';
+import { digits, INCOME, inSoums, money, timeOf, type Entry, type Kind, type Pay, type Currency } from '../money/types';
 import { textOf } from '../receipt/read';
 import type { Shared } from '../phone';
 import { useApp } from './context';
 import { newId } from './Money';
-import { Field, Icon, plain, Problem, Seg, Sheet, Sum, Tile, useWork } from './parts';
+import { Field, Icon, InSoums, plain, Problem, Seg, Sheet, Sum, Tile, useWork, WasDollars } from './parts';
 
 const KINDS: [Kind, string][] = [['spent', 'Spent'], ['received', 'Received']];
 const PAYS: [Pay, string][] = [['card', 'Card'], ['cash', 'Cash']];
@@ -42,10 +42,10 @@ export function Pad({ onClose, onMore }: { onClose: () => void; onMore: (e: Entr
   }, [e.cur]);
   const save = async (cat: string) => {
     if (!amount) return;
-    const entry = { ...e, amount, cat };
+    const entry = inSoums({ ...e, amount, cat }, store.rate?.rate);
     const twice = looksRepeated(store.entries, entry);
     await store.save(entry);
-    toast(`Saved ${plain(amount, e.cur)}${twice ? '. You saved the same amount a moment ago' : ''}`, () => store.remove(entry));
+    toast(`Saved ${plain(entry.amount, entry.cur)}${twice ? '. You saved the same amount a moment ago' : ''}`, () => store.remove(entry));
     onClose();
   };
   const usd = e.cur === 'USD';
@@ -56,6 +56,7 @@ export function Pad({ onClose, onMore }: { onClose: () => void; onMore: (e: Entr
       <div className="amount" aria-live="polite">
         <p className="sum">{usd && '$'}{digits(Number(whole || 0) * 100)}{part !== undefined && `.${part}`}</p>
         <button type="button" className="link" onClick={() => { setE({ ...e, cur: usd ? 'UZS' : 'USD' }); setText(''); }}>{usd ? 'dollars' : 'so’m'}, change</button>
+        {usd && <InSoums amount={amount} />}
       </div>
       <Seg label="Paid with" value={e.pay} options={PAYS} onChange={(pay) => setE({ ...e, pay })} />
       <div className="keys">
@@ -88,6 +89,8 @@ function Form({ start, isNew, onDone, choices }: { start: Entry; isNew: boolean;
   const shops = useMemo(() => shopCategories(store.entries), []);
   // Quick add opens without the phone app's lock, so it doesn't list the shops used before.
   const names = useMemo(() => (to === 'quick' ? [] : [...new Set(store.entries.map((x) => x.shop).filter(Boolean))]), []);
+  // An entry already saved in dollars stays in dollars.
+  const keepDollars = !isNew && start.cur === 'USD';
   const set = (change: Partial<Entry>) => setE((old) => ({ ...old, ...change }));
   const setShop = (shop: string) => set({ shop, ...(!sure && shops.has(fold(shop)) ? { cat: shops.get(fold(shop)) } : {}) });
   const save = (ev: FormEvent) => {
@@ -97,10 +100,11 @@ function Form({ start, isNew, onDone, choices }: { start: Entry; isNew: boolean;
       if (!value) throw new Error('Type the amount, for example 25000.');
       if (e.kind === 'spent' && (!e.cat || e.cat === INCOME)) throw new Error('Choose a category.');
       if (!e.date) throw new Error('Choose a date.');
-      const entry: Entry = { ...e, amount: value, shop: e.shop.trim(), note: e.note.trim(), cat: e.kind === 'received' ? INCOME : e.cat, time: e.time || '00:00' };
+      const typedIn: Entry = { ...e, amount: value, was: value === start.amount && e.cur === start.cur ? start.was : undefined, shop: e.shop.trim(), note: e.note.trim(), cat: e.kind === 'received' ? INCOME : e.cat, time: e.time || '00:00' };
+      const entry = keepDollars ? typedIn : inSoums(typedIn, store.rate?.rate);
       const twice = isNew && looksRepeated(store.entries, entry);
       await store.save(entry);
-      toast(`${isNew ? 'Saved' : 'Changed to'} ${plain(value, e.cur)}${twice ? '. You saved the same amount a moment ago' : ''}`, isNew ? () => store.remove(entry) : () => store.save(start));
+      toast(`${isNew ? 'Saved' : 'Changed to'} ${plain(entry.amount, entry.cur)}${twice ? '. You saved the same amount a moment ago' : ''}`, isNew ? () => store.remove(entry) : () => store.save(start));
       onDone();
     });
   };
@@ -118,6 +122,8 @@ function Form({ start, isNew, onDone, choices }: { start: Entry; isNew: boolean;
         <Field label="Amount"><input inputMode="decimal" value={amount} onChange={(ev) => setAmount(ev.target.value)} autoFocus={isNew && !start.amount} /></Field>
         <Field label="Currency"><select value={e.cur} onChange={(ev) => set({ cur: ev.target.value as Currency })}><option value="UZS">So’m</option><option value="USD">Dollars</option></select></Field>
       </div>
+      {e.cur === 'USD' && !keepDollars && <InSoums amount={amountOf(amount) ?? 0} />}
+      {start.was && e.cur === 'UZS' && amountOf(amount) === start.amount && <WasDollars was={start.was} />}
       <Field label={e.kind === 'spent' ? 'Shop' : 'From'}><input value={e.shop} maxLength={80} list="shops" onChange={(ev) => setShop(ev.target.value)} /></Field>
       <datalist id="shops">{names.map((n) => <option key={n} value={n} />)}</datalist>
       {e.kind === 'spent' && (

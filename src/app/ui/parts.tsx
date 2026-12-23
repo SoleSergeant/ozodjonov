@@ -1,6 +1,7 @@
 // Small pieces every screen uses.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { INCOME, toDate, type Category, type Currency, type Entry, digits, money } from '../money/types';
+import { INCOME, inSoums, toDate, type Category, type Currency, type Entry, digits, money } from '../money/types';
+import { useApp } from './context';
 
 const files = import.meta.glob<string>(
   '/node_modules/@tabler/icons/icons/outline/{home,list,chart-bar,plus,x,search,adjustments-horizontal,chevron-left,chevron-right,chevron-down,calendar,backspace,basket,car,coffee,book-2,device-mobile,shopping-bag,dots,cash,heart,movie,plane,bus,gift,paw,ball-football,school,tool,scissors,music,photo,trash,lock,cloud-check,cloud-off,refresh,bulb,writing,pencil,copy,check,world,bold,italic,link,quote,h-2,eye,repeat}.svg',
@@ -37,7 +38,7 @@ export const plain = (amount: number, cur: Currency) => (cur === 'USD' ? money(a
 export function Row({ e, categories, onClick }: { e: Entry; categories: Category[]; onClick: () => void }) {
   const cat = categoryOf(categories, e.cat);
   const received = e.kind === 'received';
-  const under = [e.shop ? cat.name : '', e.pay === 'card' ? 'Card' : 'Cash'].filter(Boolean).join(', ');
+  const under = [e.shop ? cat.name : '', e.pay === 'card' ? 'Card' : 'Cash', e.was ? money(e.was.amount, 'USD') : ''].filter(Boolean).join(', ');
   return (
     <button type="button" className="row" onClick={onClick}>
       <Tile icon={cat.icon} color={cat.color} />
@@ -46,6 +47,17 @@ export function Row({ e, categories, onClick }: { e: Entry; categories: Category
     </button>
   );
 }
+
+const perDollar = (rate: number) => `1 dollar = ${plain(Math.round(rate) * 100, 'UZS')}`;
+/** Under an amount typed in dollars: what it is in so'm, which is what gets saved. */
+export function InSoums({ amount }: { amount: number }) {
+  const { store } = useApp();
+  useEffect(() => { void store.loadRate(); }, []);
+  if (!store.rate) return <p className="soums">The dollar rate can’t be reached, so this will be saved in dollars.</p>;
+  const { rate, date } = store.rate;
+  return <p className="soums" aria-live="polite">{amount > 0 && <b>{plain(inSoums({ amount, cur: 'USD' }, rate).amount, 'UZS')}</b>}<small>{perDollar(rate)}, Central Bank, {toDate(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</small></p>;
+}
+export const WasDollars = ({ was }: { was: NonNullable<Entry['was']> }) => <p className="soums"><small>{money(was.amount, 'USD')}, {perDollar(was.rate)}</small></p>;
 
 // ---- controls
 

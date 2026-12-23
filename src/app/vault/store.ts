@@ -20,6 +20,7 @@ export class Store {
   drafts: Draft[] = [];
   settings: Settings = { type: 'settings', id: 'settings', categories: CATEGORIES, repeats: [], updated: 0 };
   idleMs = IDLE_MS;
+  rate?: { rate: number; date: string }; // so'm for one dollar, the last one known here
   version = 0; // goes up with every change, for React
 
   private docs = new Map<string, Doc>();
@@ -30,6 +31,7 @@ export class Store {
   private listeners = new Set<() => void>();
   private running?: Promise<void>;
   private again = false;
+  private ratedAt = 0;
   private disk: Disk;
   private base: string;
   private http: typeof fetch;
@@ -160,8 +162,10 @@ export class Store {
   private async enter(key: CryptoKey) {
     this.key = key;
     this.cursor = (await this.disk.get<number>('cursor')) ?? 0;
+    this.rate = await this.disk.get('rate');
     await this.reload();
     this.to('open');
+    void this.loadRate();
     await this.syncNow();
     await this.addDue();
   }
@@ -197,6 +201,21 @@ export class Store {
     await this.disk.wipe();
     this.cursor = 0;
   }
+
+  /** Today's dollar rate. Asked for again after ten minutes; offline, the last known one stays. */
+  loadRate = async () => {
+    if (Date.now() - this.ratedAt < 600_000) return;
+    this.ratedAt = Date.now();
+    try {
+      const { ok, data } = await this.call('/api/app/rate');
+      if (!ok || !(data.rate > 0)) throw new AppError('no rate');
+      this.rate = { rate: data.rate, date: data.date };
+      await this.disk.set({ rate: this.rate });
+      this.changed();
+    } catch {
+      this.ratedAt = 0;
+    }
+  };
 
   used = () => this.disk.set({ used: Date.now() });
   async lockIfIdle(now = Date.now()) {
