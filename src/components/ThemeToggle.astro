@@ -18,12 +18,12 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
   aria-label="Switch to light theme"
   title="Switch theme"
   class:list={[
-    'theme-toggle inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-dim transition hover:border-gold hover:text-gold print:hidden',
+    'theme-toggle inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-screen transition-colors hover:bg-reel print:hidden',
     className,
   ]}
 >
-  <span class="icon-sun h-[18px] w-[18px]" set:html={icon(sun)} />
-  <span class="icon-moon h-[18px] w-[18px]" set:html={icon(moon)} />
+  <span class="icon-sun h-[22px] w-[22px]" set:html={icon(sun)} />
+  <span class="icon-moon h-[22px] w-[22px]" set:html={icon(moon)} />
 </button>
 
 <style>
@@ -47,7 +47,7 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
       const domain = location.hostname.endsWith('ozodjonov.com') ? '; domain=.ozodjonov.com' : '';
       document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax${domain}`;
       document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', label()));
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f7f5ef' : '#121110');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f4f5f8' : '#0f1117');
     });
   });
 </script>

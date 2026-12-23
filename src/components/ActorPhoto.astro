@@ -4,38 +4,25 @@ import { photoUrl } from '../lib/films.js';
 interface Props {
   actor: { name: string; initials: string };
   class?: string;
-  highlight?: boolean;
 }
 
-const { actor, class: className = '', highlight = false } = Astro.props;
+const { actor, class: className = '' } = Astro.props;
 const src = photoUrl(actor.name);
 ---
 
 <div
   class:list={[
-    'relative flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full border bg-reel font-serif text-gold transition',
-    highlight ? 'border-gold' : 'border-line group-hover:border-gold',
+    'relative flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full bg-line font-semibold text-dim',
     className,
   ]}
 >
   {src ? (
-    <>
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        class:list={[
-          'h-full w-full scale-110 object-cover object-[50%_20%] transition duration-500',
-          highlight ? 'brightness-95' : 'brightness-90 contrast-110 grayscale group-hover:brightness-100 group-hover:grayscale-0',
-        ]}
-      />
-      {/* Fades every photo's background into the page so they match. */}
-      <span
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 rounded-full"
-        style="background: radial-gradient(circle at 50% 42%, transparent 40%, color-mix(in srgb, var(--color-ink) 70%, transparent) 64%, var(--color-ink) 88%)"
-      ></span>
-    </>
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      class="h-full w-full object-cover object-[50%_20%]"
+    />
   ) : (
     actor.initials
   )}

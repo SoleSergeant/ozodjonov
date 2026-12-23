@@ -1,126 +1,137 @@
 ---
-// cv.ozodjonov.com: the CV, edited in the admin under "CV". One column, in the order a reader
-// skims for a project-manager role (who, experience, projects, education, skills); prints as a clean one-page A4.
+// cv.ozodjonov.com: the CV, edited in the admin under "CV". The order in the code is the order a
+// reader skims for a project-manager role (who, experience, projects, education, skills), and the
+// order it prints in, as a clean one-page A4. On screen the parts sit in boxes.
 import Base from '../../layouts/Base.astro';
+import Headshot from '../../components/Headshot.astro';
 import { site } from '../../data/site.js';
 import cv from '../../content/cv.json';
 
-// Contact line: place, email, then the site and the public profiles (no messaging apps).
-const links = [
-  { label: 'ozodjonov.com', href: 'https://www.ozodjonov.com' },
-  ...site.links
-    .filter((l) => /github|linkedin/i.test(l.href))
-    .map((l) => ({ label: l.href.replace(/^https?:\/\/(www\.)?/, ''), href: l.href })),
-];
 const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
+// The public profiles (no messaging apps).
+const profiles = site.links.filter((l) => /linkedin|github/i.test(l.href));
+const tel = `tel:${(cv.phone ?? '').replace(/\s/g, '')}`;
+// On paper the buttons become one line of plain addresses.
+const contact = [
+  ...(cv.email ? [{ label: cv.email, href: `mailto:${cv.email}` }] : []),
+  ...(cv.phone ? [{ label: cv.phone, href: tel }] : []),
+  { label: 'ozodjonov.com', href: 'https://www.ozodjonov.com' },
+  ...profiles.map((l) => ({ label: short(l.href), href: l.href })),
+];
+const skills = [
+  { title: 'Management', items: cv.management ?? [] },
+  { title: 'Technical', items: cv.skills ?? [] },
+  { title: 'Languages', items: (cv.languages ?? []).map((l) => `${l.language} (${l.level.toLowerCase()})`) },
+].filter((group) => group.items.length > 0);
 ---
 
 <Base fullTitle={`${site.fullName} · CV`} description={cv.summary}>
-  <article class="cv mx-auto max-w-5xl px-5 sm:px-8">
-    <header class="mt-10 flex flex-col gap-6 sm:mt-14 sm:flex-row sm:items-start sm:justify-between">
+  <article class="cv wrap">
+    <header class="hero">
       <div>
-        <p class="label mb-4 print:hidden">Curriculum vitae</p>
-        <h1 class="cv-name page-title">{site.fullName}</h1>
-        <p class="cv-headline mt-2 text-gold">{cv.headline}<span class="text-dim"> · {cv.location}</span></p>
-        <p class="cv-contact mt-3 flex flex-wrap gap-x-6 gap-y-0 text-sm text-dim print:gap-x-3 sm:text-base">
-          {cv.email && <span class="whitespace-nowrap"><a href={`mailto:${cv.email}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.email}</a></span>}
-          {cv.phone && <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 hidden text-faint print:inline">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.phone}</a></span>}
-          {links.map((l) => <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 hidden text-faint print:inline">·</span><a href={l.href} class="inline-block py-1.5 print:py-0 hover:text-gold">{l.label}</a></span>)}
-        </p>
+        <h1 class="hero-title">{site.fullName}</h1>
+        <p class="cv-headline">{cv.headline} <span>{cv.location}</span></p>
+        <p class="cv-contact">{contact.map((c) => <a href={c.href}>{c.label}</a>)}</p>
+        <p class="cv-summary">{cv.summary}</p>
+        <div class="actions print:hidden">
+          <button type="button" id="print" class="btn">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>
+            Download PDF
+          </button>
+          {cv.email && <a href={`mailto:${cv.email}`} class="btn btn-quiet">Email me</a>}
+          {cv.phone && <a href={tel} class="btn btn-quiet">Call me</a>}
+          {profiles.map((l) => <a href={l.href} target="_blank" rel="noopener" class="btn btn-quiet">{l.label}</a>)}
+        </div>
       </div>
-      <button
-        type="button"
-        id="print"
-        class="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-gold/60 px-5 py-2.5 text-sm text-gold transition hover:bg-gold hover:text-ink print:hidden"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>
-        Download PDF
-      </button>
+      <Headshot class="hero-photo print:hidden" />
     </header>
 
-    <p class="cv-summary mt-8 max-w-3xl font-[family-name:var(--font-read)] text-xl leading-relaxed text-prose">{cv.summary}</p>
-
     {cv.stats.length > 0 && (
-      <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 print:hidden">
+      <dl class="tiles mt-9 print:hidden">
         {cv.stats.map((s) => (
-          <div class="flex flex-col-reverse border-t border-line pt-2">
-            <dt class="label mt-1">{s.label}</dt>
-            <dd class="text-2xl font-bold text-screen">{s.value}</dd>
+          <div class="tile">
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
           </div>
         ))}
       </dl>
     )}
 
-    <section class="cv-section">
-      <h2>Experience</h2>
-      <ol class="cv-list">
-        {cv.experience.map((job) => (
-          <li class="cv-item">
-            <div class="cv-row">
-              <h3>{job.organization}<span class="cv-role">, {job.role}</span></h3>
-              <p class="cv-when">{job.start} – {job.end}</p>
-            </div>
-            {job.about && <p class="cv-about">{job.about}</p>}
-            <ul class="cv-points">
-              {job.points.map((p) => <li>{p}</li>)}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    {cv.projects?.length > 0 && (
-      <section class="cv-section">
-        <h2>Technical projects</h2>
-        <ul class="cv-list">
-          {cv.projects.map((p) => (
+    <div class="cv-grid">
+      <section class="cv-section card cv-experience">
+        <h2 class="card-title">Experience</h2>
+        <ol class="cv-list">
+          {cv.experience.map((job) => (
             <li class="cv-item">
               <div class="cv-row">
-                <h3>{p.name}</h3>
-                <p class="cv-when">{p.tech}</p>
+                <h3>{job.organization}<span class="cv-role">, {job.role}</span></h3>
+                <p class="cv-when">{job.start} – {job.end}</p>
               </div>
-              <p class="text-prose">
-                {p.description}
-                {(p.live || p.github) && (
-                  <span class="cv-links">
-                    {p.live && <a href={p.live}>{short(p.live)}</a>}
-                    {p.github && <a href={p.github}>{short(p.github)}</a>}
-                  </span>
-                )}
-              </p>
+              {job.about && <p class="cv-about">{job.about}</p>}
+              <ul class="cv-points">
+                {job.points.map((p) => <li>{p}</li>)}
+              </ul>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
-    )}
 
-    <section class="cv-section">
-      <h2>Education</h2>
-      {cv.education.map((e) => (
-        <div class="cv-item">
-          <div class="cv-row">
-            <h3>{e.school}</h3>
-            <p class="cv-when">{e.start} – {e.end}</p>
-          </div>
-          <p class="text-prose">
-            {e.focus}
-            {cv.tests?.length > 0 && <> · {cv.tests.map((t) => `${t.name} ${t.score}`).join(' · ')}</>}
-          </p>
-        </div>
-      ))}
-      {cv.honors?.map((h) => (
-        <p class="mt-1 text-prose"><span class="cv-key">{h.title}:</span> {h.detail}</p>
-      ))}
-    </section>
-
-    <section class="cv-section">
-      <h2>Skills</h2>
-      {cv.management?.length > 0 && <p class="text-prose"><span class="cv-key">Management:</span> {cv.management.join(', ')}</p>}
-      <p class="mt-1 text-prose"><span class="cv-key">Technical:</span> {cv.skills.join(', ')}</p>
-      {cv.languages?.length > 0 && (
-        <p class="mt-1 text-prose"><span class="cv-key">Languages:</span> {cv.languages.map((l) => `${l.language} (${l.level.toLowerCase()})`).join(', ')}</p>
+      {cv.projects?.length > 0 && (
+        <section class="cv-section card cv-projects">
+          <h2 class="card-title">Technical projects</h2>
+          <ul class="cv-list">
+            {cv.projects.map((p) => (
+              <li class="cv-item">
+                <div class="cv-row">
+                  <h3>{p.name}</h3>
+                  <p class="cv-when">{p.tech}</p>
+                </div>
+                <p class="cv-text">
+                  {p.description}{' '}
+                  {(p.live || p.github) && (
+                    <span class="cv-links">
+                      {p.live && <a href={p.live}>{short(p.live)}</a>}
+                      {p.github && <a href={p.github}>{short(p.github)}</a>}
+                    </span>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-    </section>
+
+      <section class="cv-section card cv-education">
+        <h2 class="card-title">Education</h2>
+        {cv.education.map((e) => (
+          <div class="cv-item">
+            <div class="cv-row">
+              <h3>{e.school}</h3>
+              <p class="cv-when">{e.start} – {e.end}</p>
+            </div>
+            <p class="cv-text">{e.focus}</p>
+          </div>
+        ))}
+        {cv.tests?.length > 0 && (
+          <ul class="cv-tests" aria-label="Test scores">
+            {cv.tests.map((t) => <li>{t.name} <b>{t.score}</b></li>)}
+          </ul>
+        )}
+        {cv.honors?.map((h) => (
+          <p class="cv-honor"><b>{h.title}</b><span class="cv-colon">:</span> <span>{h.detail}</span></p>
+        ))}
+      </section>
+
+      <section class="cv-section card cv-skills">
+        <h2 class="card-title">Skills</h2>
+        {skills.map((group) => (
+          <div class="cv-group">
+            <h3>{group.title}<span class="cv-colon">:</span></h3>
+            <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+    </div>
   </article>
 </Base>
 
@@ -130,50 +141,81 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 </script>
 
 <style is:global>
-  .cv-section { margin-top: 2.5rem; border-top: 1px solid var(--color-line); padding-top: 1rem; }
-  .cv-section h2 { margin-bottom: 0.9rem; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; color: var(--color-screen); }
-  .cv-list > * + * { margin-top: 1.4rem; }
+  .cv-headline { margin-top: 1rem; font-size: 1.25rem; font-weight: 600; line-height: 1.4; color: var(--color-gold); }
+  .cv-headline span { font-weight: 400; color: var(--color-dim); }
+  .cv-headline span::before { content: '· '; }
+  .cv-summary { margin-top: 0.75rem; max-width: 42rem; font-size: 1.125rem; line-height: 1.55; color: var(--color-dim); }
+  .cv-list > * + * { margin-top: 1.75rem; }
   .cv-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; }
-  .cv-row h3 { font-weight: 700; text-transform: uppercase; color: var(--color-screen); }
-  .cv-role { font-weight: 400; text-transform: none; color: var(--color-gold); }
-  .cv-when { font-size: 0.95rem; color: var(--color-dim); }
-  .cv-about { margin-top: 0.15rem; font-style: italic; color: var(--color-dim); }
-  .cv-points { margin-top: 0.5rem; color: var(--color-prose); }
+  .cv-row h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--color-screen); }
+  .cv-when, .cv-about { color: var(--color-dim); }
+  .cv-when { font-size: 0.9375rem; }
+  .cv-points { margin-top: 0.6rem; }
+  .cv-points, .cv-text, .cv-honor { color: var(--color-prose); }
   .cv-points li { position: relative; padding-left: 1.1rem; }
-  .cv-points li + li { margin-top: 0.3rem; }
-  .cv-points li::before { content: '—'; position: absolute; left: 0; color: var(--color-faint); }
-  .cv-key { font-weight: 700; color: var(--color-screen); }
-  .cv-links { display: block; margin-top: 0.2rem; overflow-wrap: anywhere; }
+  .cv-points li + li { margin-top: 0.4rem; }
+  .cv-points li::before { content: ''; position: absolute; left: 0.1rem; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--color-gold); }
   .cv-links a { color: var(--color-gold); }
-  .cv-links a:hover { text-decoration: underline; }
-  .cv-links a + a::before { content: '·'; margin: 0 0.4rem; color: var(--color-faint); }
+  .cv-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-  /* Section names sit in the left margin on wide screens. */
+  @media screen {
+    .cv-contact, .cv-colon { display: none; }
+    .cv-grid { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .cv-section { min-width: 0; }
+    .cv-section > h2 { margin-bottom: 1rem; }
+    .cv-role { color: var(--color-gold); }
+    .cv-links { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-top: 0.25rem; font-weight: 550; overflow-wrap: anywhere; }
+    .cv-links a { padding-block: 0.25rem; }
+    .cv-tests { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1rem; }
+    .cv-tests li { display: flex; flex: 1 1 6rem; flex-direction: column-reverse; border-radius: 14px; padding: 0.6rem 0.9rem; font-size: 0.9375rem; background: var(--color-ink); color: var(--color-dim); }
+    .cv-tests b { font-size: 1.375rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.02em; color: var(--color-screen); }
+    .cv-honor { margin-top: 1rem; }
+    .cv-honor b { display: block; font-weight: 600; color: var(--color-screen); }
+    .cv-group + .cv-group { margin-top: 1.1rem; }
+    .cv-group h3 { margin-bottom: 0.5rem; font-size: 0.9375rem; color: var(--color-dim); }
+    .cv-group ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .cv-group li { border-radius: 10px; padding: 0.3rem 0.7rem; font-size: 0.9375rem; background: var(--color-ink); color: var(--color-screen); }
+  }
   @media screen and (min-width: 768px) {
-    .cv-section { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: 2rem; }
-    .cv-section > h2 { grid-row: 1 / span 9; }
-    .cv-section > :not(h2) { grid-column: 2; }
+    .cv-grid { gap: 1.25rem; margin-top: 1.25rem; }
+  }
+  @media screen and (min-width: 960px) {
+    .cv-grid { grid-template: 'experience education' auto 'experience skills' auto 'projects skills' 1fr / minmax(0, 1.75fr) minmax(0, 1fr); }
+    .cv-experience { grid-area: experience; }
+    .cv-education { grid-area: education; }
+    .cv-skills { grid-area: skills; }
+    .cv-projects { grid-area: projects; }
   }
 
   @media print {
-    @page { size: A4; margin: 11mm 14mm; }
+    @page { size: A4; margin: 12mm 15mm; }
     html, body { background: #fff !important; animation: none !important; }
     body::before, body::after, body > header, body > footer, body > nav { display: none !important; }
-    .cv { max-width: none; padding: 0; font-size: 10pt; line-height: 1.4; --color-screen: #111; --color-prose: #222; --color-dim: #444; --color-faint: #666; --color-line: #ccc; --color-gold: #7d1d14; }
-    .cv header { margin-top: 0; }
-    .cv-name { font-size: 20pt !important; }
-    .cv-headline { margin-top: 2pt !important; font-size: 10pt !important; }
-    .cv-contact { margin-top: 2pt !important; font-size: 9pt !important; flex-wrap: nowrap !important; column-gap: 0.5rem !important; }
-    .cv-contact a { padding: 0 !important; }
-    .cv-summary { margin-top: 8pt !important; font-size: 10.5pt !important; line-height: 1.4 !important; }
-    .cv-section { margin-top: 11pt; padding-top: 6pt; }
-    .cv-section h2 { margin-bottom: 4pt; font-size: 8pt; font-weight: 400; letter-spacing: 0.12em; color: var(--color-faint); }
-    .cv-list > * + * { margin-top: 6pt; }
+    .cv { --color-screen: #111; --color-prose: #222; --color-dim: #444; --color-faint: #666; --color-line: #ccc; --color-gold: #2b3bc9; max-width: none; padding: 0; font-size: 10pt; line-height: 1.42; color: var(--color-prose); }
+    .cv a { text-decoration: none; }
+    .cv .hero { display: block; margin: 0; }
+    .cv .hero-title { font-size: 23pt; }
+    .cv-headline { margin-top: 3pt; font-size: 11pt; }
+    .cv-contact { display: flex; margin-top: 3pt; font-size: 9pt; white-space: nowrap; color: var(--color-dim); }
+    .cv-contact a + a::before { content: '·'; margin: 0 0.35rem; }
+    .cv-summary { max-width: none; margin-top: 8pt; font-size: 10.5pt; line-height: 1.42; color: var(--color-prose); }
+    .cv .cv-section { margin-top: 12pt; border-top: 1px solid var(--color-line); border-radius: 0; padding: 7pt 0 0; background: none; }
+    .cv .cv-section > h2 { margin-bottom: 4pt; font-size: 12pt; }
+    .cv-list > * + * { margin-top: 7pt; }
+    .cv-row h3 { font-size: 10.5pt; }
+    .cv-when { font-size: 9pt; }
     .cv-points { margin-top: 2pt; }
+    .cv-points li::before { print-color-adjust: exact; width: 3px; height: 3px; }
     .cv-points li + li { margin-top: 1pt; }
     .cv-item { break-inside: avoid; }
-    .cv-links, .cv-when { font-size: 8.5pt !important; }
-    .cv-links { display: inline; margin: 0 0 0 0.4rem; white-space: nowrap; }
-    .cv a { text-decoration: none; }
+    .cv-links { font-size: 9pt; }
+    .cv-links a { white-space: nowrap; }
+    .cv-links a + a::before { content: '·'; margin: 0 0.35rem; color: var(--color-faint); }
+    .cv-tests li, .cv-group h3, .cv-group ul, .cv-group li { display: inline; }
+    .cv-tests li + li::before { content: ' · '; }
+    .cv-group h3, .cv-honor b { font-weight: 600; color: var(--color-screen); }
+    .cv-group h3::after { content: ' '; }
+    .cv-group { margin-top: 2pt; }
+    .cv-group li:not(:last-child)::after { content: ', '; }
   }
 </style>

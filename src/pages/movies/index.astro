@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Poster from '../../components/Poster.astro';
 import ActorPhoto from '../../components/ActorPhoto.astro';
+import PageHead from '../../components/PageHead.astro';
 import MovieTabs from '../../components/MovieTabs.astro';
 import { url } from '../../lib/urls.js';
 import { diary, years, allEntries } from '../../data/movies.js';
@@ -16,7 +17,7 @@ const FOLD = 18;
 const filters = [
   { id: 'all', label: 'All' },
   ...years.map((y) => ({ id: String(y), label: String(y) })),
-  ...(allEntries.some((f) => f.rating && f.rating >= 4) ? [{ id: 'top', label: '★ Top rated' }] : []),
+  ...(allEntries.some((f) => f.rating && f.rating >= 4) ? [{ id: 'top', label: 'Top rated' }] : []),
   { id: 'rw', label: 'Rewatches' },
   { id: 'uz', label: 'Uzbek cinema' },
   { id: 'tv', label: 'Series' },
@@ -35,89 +36,67 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
 ---
 
 <Base title="Movies" description="A diary of every film and series I've watched since 2024.">
-  <div class="mx-auto max-w-5xl px-5 sm:px-8">
-    <MovieTabs active="diary" />
-    <header class="mt-8">
-      <p class="label mb-3">Int. Cinema — Every night since 2024</p>
-      <h1 class="page-title">The film diary</h1>
-      <p class="mt-3 text-dim">{allEntries.length} films and series in {years.length} years, newest first. {rewatches} were rewatches and {uzbek} are Uzbek.</p>
-    </header>
+  <div class="wrap">
+    <PageHead title="Film diary">
+      <p>{allEntries.length} films and series in {years.length} years. {rewatches} rewatches, {uzbek} Uzbek.</p>
+      <MovieTabs active="diary" slot="side" />
+    </PageHead>
 
     <!-- The search bar stays pinned only while scrolling through the diary. -->
     <div>
-    <div class="sticky top-0 z-10 -mx-5 mt-6 bg-ink/90 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 sm:py-4">
-      <label class="relative mb-3 block">
+    <div class="diary-bar sticky top-0 z-10 -mx-5 mt-3 bg-ink px-5 py-3 sm:-mx-8 sm:px-8">
+      <label class="relative block [grid-area:search]">
         <span class="sr-only">Search the diary</span>
-        <svg aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input
-          id="search"
-          type="search"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder={"Search by film or actor"}
-          class="w-full rounded-full border border-edge bg-reel py-2.5 pl-10 pr-4 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none"
-        />
+        <svg aria-hidden="true" class="pointer-events-none absolute left-[18px] top-1/2 h-[21px] w-[21px] -translate-y-1/2 text-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search by film or actor" class="field search-field" />
       </label>
-      <div class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="toolbar" aria-label="Filter the diary">
+      <div class="no-scrollbar -mx-5 flex min-w-0 gap-[9px] overflow-x-auto px-5 py-1 [grid-area:chips] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Filter the diary">
         {filters.map((f, i) => (
-          <button
-            type="button"
-            data-filter={f.id}
-            aria-pressed={i === 0 ? 'true' : 'false'}
-            class="filter shrink-0 whitespace-nowrap rounded-full border border-edge px-3.5 py-2 text-[13px] text-dim transition hover:border-gold hover:text-screen aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-ink"
-          >
-            {f.label}
-          </button>
+          <button type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'} class="filter chip">{f.label}</button>
         ))}
-        <button
-          type="button"
-          id="pick"
-          aria-label="Can't decide? Pick a random film"
-          title="Pick a random film"
-          class="ml-auto inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-edge px-3.5 py-2 text-[13px] text-dim transition hover:border-gold hover:text-screen"
-        >
-          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" /><circle cx="8.5" cy="8.5" r="1" fill="currentColor" /><circle cx="15.5" cy="15.5" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>
-          <span class="hidden sm:inline">Can't decide? Pick one</span>
-        </button>
       </div>
+      <button type="button" id="pick" aria-label="Pick one for me" title="Pick a random film" class="link link-accent inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl [grid-area:pick]">
+        <svg aria-hidden="true" class="h-6 w-6 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path stroke-width="2.8" d="M8.5 8.5v.01M15.5 15.5v.01M12 12v.01" /></svg>
+        <span class="hidden sm:inline">Pick one for me</span>
+      </button>
     </div>
 
     {years.map((year) => (
-      <section class="year-block mt-10" data-year={year}>
-        <h2 class="slug mb-5">{year} <span class="font-normal normal-case text-dim">(<span class="year-count">{diary[year].length}</span> titles)</span></h2>
-        <div class="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-5 lg:grid-cols-6 sm:gap-x-4">
+      <section class="year-block mt-8" data-year={year}>
+        <h2 class="slug mb-5">{year} <span class="count"><span class="year-count">{diary[year].length}</span> titles</span></h2>
+        <div class="poster-grid">
           {diary[year].map((film, i) => <Poster film={{ ...film, year }} keywords={castByTitle.get(film.title)} folded={i >= FOLD} />)}
         </div>
         {diary[year].length > FOLD && (
-          <button type="button" class="unfold mt-8 w-full border-2 border-screen py-3 font-bold text-screen transition hover:border-gold hover:bg-gold hover:text-ink">Show all {diary[year].length} from {year}</button>
+          <button type="button" class="unfold btn btn-quiet mt-4 w-full">Show all {diary[year].length} from {year}</button>
         )}
       </section>
     ))}
     <noscript><style is:inline>.poster[hidden] { display: block !important } .unfold { display: none }</style></noscript>
     <div id="empty" hidden class="mt-10">
       <p class="text-dim">No films match <span id="empty-query" class="text-screen"></span>. Not seen it yet, maybe.</p>
-      <a id="empty-suggest" href={url('movie', '/suggest')} class="mt-3 inline-block text-sm text-gold hover:underline">Suggest it to me →</a>
+      <a id="empty-suggest" href={url('movie', '/suggest')} class="link link-accent mt-2 inline-block py-2">Suggest it to me</a>
     </div>
 
     </div>
 
-    <section class="mt-24">
-      <h2 class="slug">The leading men</h2>
+    <section class="card mt-16">
+      <h2 class="card-title">The leading men</h2>
       <p class="mb-7 mt-1 text-dim">The faces I see most.</p>
-      <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
         {leadingMen.map((a) => (
           <a href={url('movie', `/actors/${a.slug}`)} class="group text-center">
             <ActorPhoto actor={a} class="mx-auto w-28 text-3xl sm:w-32" />
-            <p class="mt-3 text-screen group-hover:text-gold">{a.name}</p>
-            <p class="label mt-1">{a.titles.length} {a.titles.length === 1 ? 'title' : 'titles'}</p>
+            <p class="mt-4 font-semibold text-screen transition-colors group-hover:text-gold">{a.name}</p>
+            <p class="label">{a.titles.length} {a.titles.length === 1 ? 'title' : 'titles'}</p>
           </a>
         ))}
       </div>
     </section>
 
     {decades.length > 1 && (
-      <section class="mt-24" aria-labelledby="decades">
-        <h2 id="decades" class="slug">By decade of release</h2>
+      <section class="card mt-3 sm:mt-5" aria-labelledby="decades">
+        <h2 id="decades" class="card-title">By decade of release</h2>
         <p class="mb-7 mt-1 text-dim">Tap a decade to see its films.</p>
         <div class="flex h-40 items-end gap-2 sm:gap-3">
           {decades.map((d) => (
@@ -126,30 +105,39 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
               data-filter={`d${d.decade}`}
               aria-pressed="false"
               title={`${d.count} titles from the ${d.decade}s`}
-              class="filter group flex h-full flex-1 flex-col items-center justify-end gap-1"
+              class="filter group flex h-full min-w-0 cursor-pointer flex-1 flex-col items-center justify-end gap-1"
             >
-              <span class="text-[13px] text-faint group-aria-pressed:text-gold">{d.count}</span>
-              <span class="w-full rounded-t-[3px] bg-screen/20 transition group-hover:bg-gold/60 group-aria-pressed:bg-gold" style={`height:${Math.max(4, (d.count / maxDecade) * 100)}%`}></span>
-              <span class="text-[13px] text-dim group-aria-pressed:text-screen">{`'${String(d.decade).slice(2)}s`}</span>
+              <span class="text-sm text-dim group-aria-pressed:font-semibold group-aria-pressed:text-gold">{d.count}</span>
+              <span class="w-full rounded-[8px] bg-screen/20 transition group-hover:bg-gold/60 group-aria-pressed:bg-gold" style={`height:${Math.max(4, (d.count / maxDecade) * 100)}%`}></span>
+              <span class="text-sm text-dim group-aria-pressed:text-screen">{`'${String(d.decade).slice(2)}s`}</span>
             </button>
           ))}
         </div>
       </section>
     )}
 
-    <div class="mt-24">
+    <div class="mt-3 sm:mt-5">
       <LifeInDays filmsOnly />
     </div>
 
-    <a href={url('movie', '/suggest')} class="group mt-24 flex flex-col gap-2 rounded-lg border border-line bg-reel px-6 py-8 transition hover:border-gold/60 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+    <a href={url('movie', '/suggest')} class="card group mt-3 flex flex-col gap-4 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">
       <span>
         <span class="label block">Your turn</span>
-        <span class="mt-1 block text-xl font-bold uppercase text-screen group-hover:text-gold sm:text-2xl">What should I watch next?</span>
+        <span class="card-title mt-0.5 block">What should I watch next?</span>
       </span>
-      <span class="shrink-0 text-gold">Recommend me a film →</span>
+      <span class="btn shrink-0 self-start sm:self-auto">Recommend me a film</span>
     </a>
   </div>
 </Base>
+
+<style>
+  /* Phones: the dice sits beside the search box and the filters scroll sideways below.
+     Wider: search across the top, then the filters with "Pick one for me" at the end. */
+  .diary-bar { display: grid; grid-template: 'search pick' auto 'chips chips' auto / minmax(0, 1fr) auto; gap: 0.6rem 0.5rem; }
+  @media (min-width: 640px) {
+    .diary-bar { grid-template: 'search search' auto 'chips pick' auto / minmax(0, 1fr) auto; }
+  }
+</style>
 
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('button.filter');
@@ -223,9 +211,11 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     const q = search.value.trim();
     suggestLink.href = q ? `${suggestBase}?title=${encodeURIComponent(q)}` : suggestBase;
   });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const scroll = () => (calm.matches ? 'auto' : 'smooth');
   // Clicking a decade bar jumps to the results.
   document.querySelectorAll<HTMLButtonElement>('button.filter[data-filter^="d"]').forEach((b) =>
-    b.addEventListener('click', () => blocks[0].parentElement!.scrollIntoView({ behavior: 'smooth', block: 'start' })),
+    b.addEventListener('click', () => blocks[0].parentElement!.scrollIntoView({ behavior: scroll(), block: 'start' })),
   );
 
   // "Can't decide?": spotlight a random poster among the ones showing right now.
@@ -236,7 +226,7 @@ const maxDecade = Math.max(1, ...decades.map((d) => d.count));
     const choice = visible[Math.floor(Math.random() * visible.length)];
     if ('folded' in choice.dataset) unfold(choice.closest<HTMLElement>('.year-block')!);
     choice.classList.add('picked');
-    choice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    choice.scrollIntoView({ behavior: scroll(), block: 'center' });
     setTimeout(() => choice.classList.remove('picked'), 4000);
   });
 

@@ -1,112 +1,80 @@
 ---
-// ozodjonov.com: a screenplay's title page and its opening scene, on one screen.
-// The way into the rest of the site is the menu at the top (layouts/Base.astro).
+// ozodjonov.com: who this is, how to reach them, then the newest films and posts.
+// The way into the rest of the site is the menu (layouts/Base.astro).
 import Base from '../layouts/Base.astro';
 import Headshot from '../components/Headshot.astro';
 import { site } from '../data/site.js';
+import { allEntries } from '../data/movies.js';
+import { cardColor, posterUrl, uniqueFilms } from '../lib/films.js';
+import { getPosts } from '../lib/posts';
+import { url } from '../lib/urls.js';
+
+const films = uniqueFilms.slice(0, 4);
+const posts = (await getPosts()).slice(0, 3);
+const day = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+// Email, the CV, then the profiles. Telegram is in the footer.
+const email = site.links.find((l) => l.href.startsWith('mailto:'));
+const profiles = site.links.filter((l) => /linkedin|github/i.test(l.href));
 ---
 
-<Base bare>
-  <div class="home mx-auto w-full max-w-5xl px-5 sm:px-8">
-    <h1 class="home-title">Ozodjonov</h1>
-    <p class="intro text-dim">an ongoing screenplay, written by <span class="text-screen">{site.fullName}</span></p>
-    <div class="shot"><Headshot /></div>
-
-    <section class="scene" aria-label="Opening scene">
-      <p class="text-dim">Fade in:</p>
-      <h2 class="font-bold uppercase text-screen">Int. A bus in Fergana — Morning</h2>
-      <p class="text-prose">
-        Window seat. Headphones on. The same road to school as every week. MUHAMMADJON watches it like a film.
-      </p>
-      <div class="lines text-screen">
-        <p class="text-center">MUHAMMADJON</p>
-        <p>I am not the person I want to be.</p>
-        <p class="text-center text-dim">(beat)</p>
-        <p>But I know who I am. And I know I can't be him.</p>
+<Base>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1 class="hero-title">{site.fullName}</h1>
+        <p class="hero-text">I am not the person I want to be. But I know who I am. And I know I can’t be him.</p>
+        <div id="contact" class="actions">
+          {email && <a href={email.href} class="btn">Email me</a>}
+          <a href={url('cv')} class="btn btn-quiet">CV</a>
+          {profiles.map((l) => <a href={l.href} target="_blank" rel="noopener" class="btn btn-quiet">{l.label}</a>)}
+        </div>
       </div>
-    </section>
+      <Headshot class="hero-photo" />
+    </div>
 
-    <ul id="contact" class="contact" aria-label="Contact">
-      {site.links.map((link) => (
-        <li>
-          <a
-            href={link.href}
-            target={link.href.startsWith('http') ? '_blank' : undefined}
-            rel={link.href.startsWith('http') ? 'noopener' : undefined}
-            class="inline-block py-2 text-dim underline decoration-line underline-offset-4 hover:text-gold hover:decoration-gold"
-          >{link.label}</a>
-        </li>
-      ))}
-    </ul>
+    <div class="mt-9 grid gap-3 sm:gap-5 lg:grid-cols-[1.12fr_1fr]">
+      <section class="card min-w-0" aria-labelledby="home-films">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 id="home-films" class="card-title"><a href={url('movie')} class="hover:text-gold">Film diary</a></h2>
+          <p class="text-dim">{allEntries.length} films and series</p>
+        </div>
+        <ul class="grid grid-cols-4 gap-2 sm:gap-3">
+          {films.map((film) => (
+            <li>
+              <a href={`${url('movie')}?q=${encodeURIComponent(film.title)}`} class="cover" style={`background:${cardColor(film.title)}`}>
+                {posterUrl(film)
+                  ? <img src={posterUrl(film)} alt={film.title} decoding="async" />
+                  : <span class="cover-blank home-blank"><b>{film.title}</b></span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {posts.length > 0 && (
+        <section class="card min-w-0" aria-labelledby="home-posts">
+          <h2 id="home-posts" class="card-title mb-1.5"><a href={url('blog')} class="hover:text-gold">Latest posts</a></h2>
+          <ul>
+            {posts.map((post) => (
+              <li class="border-t border-line first:border-t-0">
+                <a href={url('blog', `/${post.id}`)} class="group flex items-baseline justify-between gap-5 py-3.5">
+                  <span class="min-w-0 font-semibold transition-colors group-hover:text-gold">{post.data.title}</span>
+                  <span class="shrink-0 text-dim">{day(post.data.date)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   </div>
 </Base>
 
-<style is:global>
-  /* This page fills exactly one screen. Sizes follow the window's height as well as its width,
-     so nothing needs scrolling; on a tiny window it grows rather than cutting anything off. */
-  body { display: flex; flex-direction: column; min-height: 100svh; }
-  body > header { width: 100%; }
-  body > main { display: flex; flex: 1; }
-
-  .home {
-    --u: clamp(0.875rem, min(2.35svh, 2.1vw), 1.4rem);
-    display: grid;
-    grid-template: 'title title' auto 'intro shot' auto 'scene shot' 1fr 'contact contact' auto / minmax(0, 1fr) auto;
-    column-gap: 5rem;
-    font-size: var(--u);
-    line-height: 1.55;
-  }
-  /* Nine typewriter letters, each 0.6em wide, set to fill the page's width. */
-  .home-title {
-    grid-area: title;
-    width: fit-content;
-    font-size: min(calc((100vw - 4rem) / 5.45), 11rem, 24svh);
-    font-weight: 700;
-    line-height: 0.82;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--color-screen);
-    border-bottom: 0.045em solid currentColor;
-  }
-  .home .intro { grid-area: intro; margin-top: 1em; white-space: nowrap; }
-  .home .scene { grid-area: scene; align-self: center; padding-block: 1em; }
-  .home .scene > h2 { margin-top: 0.4em; font-size: 1.2em; line-height: 1.25; }
-  .home .scene > h2 + p { margin-top: 0.7em; }
-  .home .lines { max-width: 24em; margin: 1em auto 0; text-wrap: balance; }
-  .home .shot { grid-area: shot; align-self: center; margin-right: 1rem; }
-  .home .shot figure { width: min(17rem, 31svh, 26vw); }
-  .home .shot figcaption { font-size: min(14px, 1.8svh); white-space: nowrap; }
-  .home .contact { grid-area: contact; display: flex; gap: 0 2em; padding-bottom: 1.2svh; }
-
-  /* A phone held sideways: the same screen, packed tighter. */
-  @media (min-width: 640px) and (max-height: 480px) {
-    body > header { padding-block: 0.4rem; }
-    .home { --u: clamp(0.75rem, 3.6svh, 0.9rem); line-height: 1.35; }
-    .home .home-title { font-size: 15svh; }
-    .home .intro { margin-top: 0.4em; }
-    .home .scene { padding-block: 0.3em; }
-    .home .lines, .home .scene > h2 + p { margin-top: 0.4em; }
-    .home .shot figcaption { display: none; }
-    .home .contact a { padding-block: 0.1rem; }
-  }
-
-  /* Phones: a small photo beside the byline, the scene underneath. */
+<style>
+  /* A film without a poster yet: its title, small enough for a phone. */
   @media (max-width: 639px) {
-    body > header { padding-block: clamp(0.5rem, 1.8svh, 1.25rem); row-gap: clamp(0.1rem, 1svh, 0.75rem); }
-    .home-title { font-size: calc((100vw - 2.5rem) / 5.45); }
-    .home {
-      --u: clamp(0.8125rem, min(2.05svh, 4.1vw), 1.125rem);
-      grid-template: 'title title' auto 'intro shot' auto 'scene scene' 1fr 'contact contact' auto / minmax(0, 1fr) auto;
-      column-gap: 1.5rem;
-      line-height: 1.45;
-    }
-    .home .intro { align-self: center; margin-top: 0; white-space: normal; }
-    .home .scene { padding-block: 0.6em; }
-    .home .shot { margin: clamp(0.9rem, 2.4svh, 1.5rem) 0.4rem 0 0; }
-    .home .shot figure { width: clamp(4rem, calc(26svh - 5.25rem), 9rem); padding: 5px; }
-    .home .shot figcaption { display: none; }
-    .home .shot figure > svg { top: -0.9rem; left: 0.8rem; height: 2.2rem; }
-    .home .contact { justify-content: space-between; gap: 0; }
-    .home .contact a { padding-block: clamp(0.2rem, 1svh, 0.6rem); }
+    .home-blank { padding: 0.5rem; }
+    .home-blank b { font-size: 0.75rem; }
   }
 </style>

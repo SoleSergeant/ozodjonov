@@ -1,0 +1,9 @@
+---
+// A rating out of five, halves included, drawn as stars (the shape is in styles/global.css).
+interface Props {
+  rating: number;
+}
+const { rating } = Astro.props;
+---
+
+<span class="stars" role="img" aria-label={`Rated ${rating} out of 5`} style={`--r:${rating * 20}%`}></span>

@@ -1,6 +1,7 @@
 ---
 // Shown for any address that doesn't exist, on every subdomain.
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import { url } from '../lib/urls.js';
 
 const cuts = [
@@ -12,18 +13,15 @@ const cuts = [
 ---
 
 <Base title="Scene not found" description="This page isn't in the script." noindex>
-  <div class="mx-auto max-w-3xl px-5 sm:px-8">
-    <header class="mb-10 mt-16">
-      <p class="label mb-3">404 · Int. The cutting room floor — Night</p>
-      <h1 class="page-title">This scene was cut.</h1>
-      <p class="mt-4 max-w-lg leading-relaxed text-dim">
-        The page you're looking for isn't in the script. It may have moved, or the link has a typo.
-      </p>
-    </header>
-    <nav aria-label="Where to go" class="space-y-1">
+  <div class="wrap">
+    <PageHead title="This scene was cut.">
+      <p>The page you're looking for isn't in the script. It may have moved, or the link has a typo.</p>
+    </PageHead>
+    <nav aria-label="Where to go" class="card mt-9 py-2! sm:py-3!">
       {cuts.map((c) => (
-        <a href={c.href} class="group block py-1 text-screen">
-          CUT TO: <span class="uppercase underline decoration-line underline-offset-4 group-hover:text-gold group-hover:decoration-gold">{c.label}</span>
+        <a href={c.href} class="group flex items-baseline gap-3 border-t border-line py-4 first:border-t-0">
+          <span class="text-dim">Cut to:</span>
+          <span class="text-lg font-semibold text-screen transition-colors group-hover:text-gold">{c.label}</span>
         </a>
       ))}
     </nav>
