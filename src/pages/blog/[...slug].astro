@@ -59,7 +59,7 @@ const related = bags
         Scene {scene} · {formatDate(post.data.date)} · {runtime(post.body ?? '')} min
         {post.data.tags.length > 0 && <> · {post.data.tags.join(' / ')}</>}
       </p>
-      <h1 class="text-3xl font-bold uppercase leading-tight text-screen sm:text-4xl">{post.data.title}</h1>
+      <h1 class="page-title">{post.data.title}</h1>
       {post.data.description && <p class="mt-4 font-[family-name:var(--font-read)] text-xl italic text-dim">{post.data.description}</p>}
     </header>
 

@@ -49,7 +49,7 @@ const when = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'nume
   <div class="mx-auto max-w-3xl px-5 sm:px-8">
     <header class="mb-10 mt-12">
       <p class="label mb-3">Private · Your call sheet</p>
-      <h1 class="text-3xl font-bold uppercase leading-tight text-screen sm:text-4xl">Guestbook</h1>
+      <h1 class="page-title">Guestbook</h1>
       {!password && <p class="mt-4 text-dim">Set <code class="text-gold">SUGGESTIONS_PASSWORD</code> in Vercel and redeploy to open this page.</p>}
       {password && !redisEnabled && <p class="mt-4 text-dim">The database isn't connected.</p>}
       {error && <p class="mt-4 text-danger">{error}</p>}
