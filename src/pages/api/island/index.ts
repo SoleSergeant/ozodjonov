@@ -11,8 +11,8 @@ const idOf = (url: URL) => {
 };
 
 /** GET /api/island  ->  every saved day. */
-export const GET: APIRoute = async ({ request, url }) => {
-  const blocked = guardApi(request, url);
+export const GET: APIRoute = async ({ request, url, clientAddress }) => {
+  const blocked = await guardApi(request, url, clientAddress);
   if (blocked) return blocked;
   try {
     return json({ docs: await loadDocs() });
@@ -22,8 +22,8 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 /** PUT /api/island?id=2027-03-14  { line, kind, mood?, photos? } */
-export const PUT: APIRoute = async ({ request, url }) => {
-  const blocked = guardApi(request, url);
+export const PUT: APIRoute = async ({ request, url, clientAddress }) => {
+  const blocked = await guardApi(request, url, clientAddress);
   if (blocked) return blocked;
   const id = idOf(url);
   const body = await request.json().catch(() => null);
@@ -38,8 +38,8 @@ export const PUT: APIRoute = async ({ request, url }) => {
 };
 
 /** DELETE /api/island?id=2027-03-14 */
-export const DELETE: APIRoute = async ({ request, url }) => {
-  const blocked = guardApi(request, url);
+export const DELETE: APIRoute = async ({ request, url, clientAddress }) => {
+  const blocked = await guardApi(request, url, clientAddress);
   if (blocked) return blocked;
   const id = idOf(url);
   if (!id) return json({ error: 'That didn’t look right.' }, 400);

@@ -2,7 +2,7 @@
 // Private: approve or delete guestbook entries. Uses the same password as /suggestions
 // (SUGGESTIONS_PASSWORD in Vercel; the browser asks for it, any username works).
 import Base from '../../layouts/Base.astro';
-import { authorized, env, redisEnabled } from '../../lib/server';
+import { askPassword, env, redisEnabled } from '../../lib/server';
 import { approveEntry, deleteEntry, listEntries, type Entry } from '../../lib/guestbook';
 
 export const prerender = false;
@@ -15,13 +15,9 @@ if (/^(blog|movie|cv)\./.test(Astro.url.hostname)) {
 }
 
 const password = env('SUGGESTIONS_PASSWORD');
-const ok = authorized(Astro.request.headers.get('authorization'), password);
-if (password && !ok) {
-  return new Response('Password required.', {
-    status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Guestbook", charset="UTF-8"', 'X-Robots-Tag': 'noindex' },
-  });
-}
+const blocked = password ? await askPassword(Astro.request, Astro.clientAddress, password, 'Guestbook') : null;
+if (blocked) return blocked;
+const ok = Boolean(password);
 
 let pending: Entry[] = [];
 let approved: Entry[] = [];

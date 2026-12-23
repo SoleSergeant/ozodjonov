@@ -11,8 +11,8 @@ const missing = () => json({ error: 'Not found.' }, 404);
 const MAX_PHOTO = 900_000;
 
 /** GET /api/island/photo/<id>  ->  the picture.  /photo/usage  ->  how much space is used. */
-export const GET: APIRoute = async ({ params, request, url }) => {
-  const blocked = guardApi(request, url);
+export const GET: APIRoute = async ({ params, request, url, clientAddress }) => {
+  const blocked = await guardApi(request, url, clientAddress);
   if (blocked) return blocked;
   try {
     if (params.id === 'usage') return json({ usage: await usage() });
@@ -29,8 +29,8 @@ export const GET: APIRoute = async ({ params, request, url }) => {
 };
 
 /** POST /api/island/photo/new  (a JPEG)  ->  { id } */
-export const POST: APIRoute = async ({ params, request, url }) => {
-  const blocked = guardApi(request, url);
+export const POST: APIRoute = async ({ params, request, url, clientAddress }) => {
+  const blocked = await guardApi(request, url, clientAddress);
   if (blocked) return blocked;
   if (params.id !== 'new') return missing();
   if (request.headers.get('content-type') !== 'image/jpeg') return json({ error: 'Send a JPEG.' }, 400);
@@ -58,8 +58,8 @@ export const POST: APIRoute = async ({ params, request, url }) => {
 };
 
 /** DELETE /api/island/photo/<id> */
-export const DELETE: APIRoute = async ({ params, request, url }) => {
-  const blocked = guardApi(request, url);
+export const DELETE: APIRoute = async ({ params, request, url, clientAddress }) => {
+  const blocked = await guardApi(request, url, clientAddress);
   if (blocked) return blocked;
   if (!PHOTO_ID.test(params.id ?? '')) return missing();
   try {

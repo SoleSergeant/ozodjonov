@@ -1,6 +1,7 @@
 // Shared helpers for the site's server routes (likes, film suggestions).
 // Data lives in Upstash Redis, added through Vercel → Storage.
 import type { AstroCookies } from 'astro';
+import { checkPassword } from './auth';
 
 export const env = (name: string): string | undefined =>
   (typeof process !== 'undefined' ? process.env[name] : undefined) || (import.meta.env as Record<string, string>)[name];
@@ -75,18 +76,30 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
   });
 
-/** Checks a browser's Basic-auth header against a password (any username), in constant time. */
-export function authorized(header: string | null, password: string | undefined) {
-  if (!password || !header?.startsWith('Basic ')) return false;
-  try {
-    const given = atob(header.slice(6)).split(':').slice(1).join(':');
-    // Compare without stopping at the first difference.
-    let diff = given.length ^ password.length;
-    for (let i = 0; i < Math.max(given.length, password.length); i++) {
-      diff |= (given.charCodeAt(i) || 0) ^ (password.charCodeAt(i) || 0);
-    }
-    return diff === 0;
-  } catch {
-    return false;
+const LOCK_SECONDS = 15 * 60;
+
+/**
+ * Asks for a private page's password. Returns the response to send instead of the page, or null
+ * when the visitor may go on. After 10 wrong guesses an address has to wait 15 minutes.
+ */
+export async function askPassword(request: Request, clientAddress: string, password: string, realm: string): Promise<Response | null> {
+  const headers = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' };
+  const ip = ipOf(request, clientAddress);
+  const attempts = redisEnabled
+    ? {
+        failures: async () => Number((await redis([['GET', `login:rate:${await hashId(ip)}`]]))[0] ?? 0),
+        addFailure: () => rateLimited('login', ip, 0, LOCK_SECONDS),
+      }
+    : null;
+  const others = [env('SUGGESTIONS_PASSWORD'), env('ISLAND_PASSWORD')];
+  switch (await checkPassword(request.headers.get('authorization'), password, others, attempts)) {
+    case 'ok':
+      return null;
+    case 'locked':
+      return new Response('Too many wrong passwords. Try again in 15 minutes.', { status: 429, headers: { ...headers, 'Retry-After': String(LOCK_SECONDS) } });
+    case 'down':
+      return new Response('The database can’t be reached. Try again in a moment.', { status: 503, headers });
+    default:
+      return new Response('Password required.', { status: 401, headers: { ...headers, 'WWW-Authenticate': `Basic realm="${realm}", charset="UTF-8"` } });
   }
 }

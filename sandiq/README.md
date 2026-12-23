@@ -25,4 +25,4 @@ The new archive starts with removable samples. No legacy R2 objects are imported
 
 ## Local checks
 
-From this directory run `npm ci`, `npx tsc --noEmit`, `npm run build`, `node tests/access.mjs`, `node tests/archive.mjs` and `npx wrangler deploy --config dist/server/wrangler.json --dry-run`. Tests use synthetic configuration and mocked API responses. Use a local ignored .dev.vars file for development with `npm run dev`.
+From this directory run `npm ci`, `npx tsc --noEmit`, `npm run build`, `npm test` and `npx wrangler deploy --config dist/server/wrangler.json --dry-run`. Tests use synthetic configuration and mocked API responses. Use a local ignored .dev.vars file for development with `npm run dev`.

@@ -11,7 +11,8 @@ export type F = {
   trash?: boolean;
   created?: number;
 };
-export type State = { files: F[]; folders: string[] };
+// purge: ids of deleted files whose stored copy may still need removing.
+export type State = { files: F[]; folders: string[]; purge?: string[] };
 type Config = { url: string; key: string };
 export class Archive {
   get userId() {
@@ -40,7 +41,20 @@ export class Archive {
     if (!data) throw Error("This account has no access to Sandiq.");
     this.revision = data.revision;
     this.state = data.contents ?? structuredClone(defaults);
+    void this.sweep();
     return this.state;
+  }
+  // Removes stored copies of deleted files. If this fails, the ids stay in the
+  // archive and the next load tries again. Removing a missing file is harmless.
+  private async sweep() {
+    const state = this.state;
+    const ids = state.purge ?? [];
+    if (!ids.length) return;
+    try {
+      const { error } = await this.storage.remove(ids.map((x) => this.path(x)));
+      // Saved with the next change.
+      if (!error) state.purge = [];
+    } catch {}
   }
   private path(id: string) {
     return this.uid + "/" + id;
@@ -190,19 +204,14 @@ export class Archive {
     else if (!f) throw Error("File no longer exists");
     else if (op === "star") f.star = !f.star;
     else if (op === "trash") f.trash = !f.trash;
-    else if (op === "delete" && f.trash)
+    else if (op === "delete" && f.trash) {
       s.files = s.files.filter((x) => x.id !== id);
-    else if (op === "move") f.folder = folder;
+      if (!f.demo) s.purge = [...(s.purge ?? []), f.id];
+    } else if (op === "move") f.folder = folder;
     else if (op === "rename") f.name = name;
     else throw Error("Unknown operation");
     await this.persist(s, uploaded);
-    if (op === "delete" && f && !f.demo) {
-      const { error } = await this.storage.remove([this.path(f.id)]);
-      if (error)
-        throw Error(
-          "Removed from the archive, but storage cleanup failed. Check Storage and reload.",
-        );
-    }
+    if (op === "delete") await this.sweep();
     return s;
   }
   private async persist(s: State, uploaded = "") {

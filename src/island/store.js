@@ -7,6 +7,8 @@ async function call(path, options) {
   if (res.ok) return res.json();
   const error = new Error(`Island ${res.status}`);
   error.code = res.status === 507 ? 'full' : res.status === 503 ? 'off' : 'failed';
+  // Only a clear no means nothing was saved. After a dropped connection or a 5xx it may have been.
+  error.refused = res.status >= 400 && res.status < 500;
   throw error;
 }
 

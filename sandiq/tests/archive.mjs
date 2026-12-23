@@ -16,6 +16,7 @@ new Function("exports", "require", code)(lib, () =>
 );
 const uid = crypto.randomUUID(),
   objects = new Map();
+let storageDown = false;
 let row = { revision: 0, contents: null };
 const response = (v) => Response.json(v);
 const mock = async (input, init) => {
@@ -32,6 +33,8 @@ const mock = async (input, init) => {
     return response([row]);
   }
   if (path === "/storage/v1/object/sandiq" && req.method === "DELETE") {
+    if (storageDown)
+      return Response.json({ message: "down" }, { status: 500 });
     for (const prefix of (await req.json()).prefixes) objects.delete(prefix);
     return response([]);
   }
@@ -68,6 +71,22 @@ assert.equal((await a.read()).files[0].name, "updated.txt");
 await a.change("trash", { id });
 await a.change("delete", { id });
 assert.equal(objects.size, 0);
+
+// A failed storage cleanup is remembered and finished on a later load.
+const stuck = (await a.change("add", { name: "stuck.txt" }, file)).files[0].id;
+await a.change("trash", { id: stuck });
+storageDown = true;
+await a.change("delete", { id: stuck });
+assert.equal(objects.size, 1);
+assert.deepEqual(row.contents.purge, [stuck]);
+storageDown = false;
+await a.read();
+for (let i = 0; i < 50 && objects.size; i++)
+  await new Promise((r) => setTimeout(r, 10));
+assert.equal(objects.size, 0);
+await a.change("folder", { name: "After cleanup" });
+assert.deepEqual(row.contents.purge, []);
+
 row.revision++;
 await assert.rejects(
   a.change("folder", { name: "Conflict" }),
