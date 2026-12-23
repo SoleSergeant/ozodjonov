@@ -151,6 +151,7 @@ const skills = [
   .cv-when, .cv-about { color: var(--color-dim); }
   .cv-when { font-size: 0.9375rem; }
   .cv-points { margin-top: 0.6rem; }
+  .cv-summary, .cv-points, .cv-text, .cv-about, .cv-when, .cv-honor { text-wrap: pretty; }
   .cv-points, .cv-text, .cv-honor { color: var(--color-prose); }
   .cv-points li { position: relative; padding-left: 1.1rem; }
   .cv-points li + li { margin-top: 0.4rem; }
@@ -175,6 +176,13 @@ const skills = [
     .cv-group h3 { margin-bottom: 0.5rem; font-size: 0.9375rem; color: var(--color-dim); }
     .cv-group ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
     .cv-group li { border-radius: 10px; padding: 0.3rem 0.7rem; font-size: 0.9375rem; background: var(--color-ink); color: var(--color-screen); }
+  }
+  /* Phones: the place gets its own line, and dates a little air before the text under them. */
+  @media screen and (max-width: 639px) {
+    .cv-headline span { display: block; font-size: 1.0625rem; }
+    .cv-headline span::before { content: none; }
+    .cv-when { margin-top: 0.1rem; }
+    .cv-row { margin-bottom: 0.35rem; }
   }
   @media screen and (min-width: 768px) {
     .cv-grid { gap: 1.25rem; margin-top: 1.25rem; }
