@@ -1,5 +1,5 @@
 ---
-// Switch between the parts of movie.ozodjonov.com.
+// The way to the other parts of movie.ozodjonov.com, beside each part's title.
 import { url } from '../lib/urls.js';
 
 interface Props {
@@ -11,20 +11,9 @@ const tabs = [
   { id: 'diary', label: 'The diary', href: url('movie') },
   { id: 'collections', label: 'Collections', href: url('movie', '/collections') },
   { id: 'suggest', label: 'Suggest a film', href: url('movie', '/suggest') },
-];
+].filter((tab) => tab.id !== active);
 ---
 
-<nav aria-label="Movies" class="mt-4 flex justify-between gap-3 whitespace-nowrap border-b border-line text-sm sm:justify-start sm:gap-6 sm:text-base">
-  {tabs.map((tab) => (
-    <a
-      href={tab.href}
-      aria-current={tab.id === active ? 'page' : undefined}
-      class:list={[
-        '-mb-px border-b pb-3 transition',
-        tab.id === active ? 'border-gold text-screen' : 'border-transparent text-dim hover:text-screen',
-      ]}
-    >
-      {tab.label}
-    </a>
-  ))}
+<nav aria-label="Movies" class="flex shrink-0 gap-x-6 whitespace-nowrap">
+  {tabs.map((tab) => <a href={tab.href} class:list={['link inline-block py-1.5', tab.id === 'suggest' && 'link-accent']}>{tab.label}</a>)}
 </nav>

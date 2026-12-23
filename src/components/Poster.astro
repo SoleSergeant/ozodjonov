@@ -1,5 +1,6 @@
 ---
 import { cardColor, posterUrl } from '../lib/films.js';
+import Stars from './Stars.astro';
 import { url } from '../lib/urls.js';
 
 interface Props {
@@ -19,33 +20,22 @@ const srcset = src?.startsWith('https://image.tmdb.org/t/p/w342/')
   : undefined;
 const bg = cardColor(film.title);
 const Tag = film.post ? 'a' : 'div';
-// Rating out of five, drawn as stars with a ½ (e.g. ★★★★½).
-const stars = film.rating ? '★'.repeat(Math.floor(film.rating)) + (film.rating % 1 ? '½' : '') : '';
 const searchWords = [keywords, film.verdict].filter(Boolean).join(' ') || undefined;
 ---
 
-<figure class="poster group" hidden={folded} data-folded={folded ? '' : undefined} data-title={film.title} data-keywords={searchWords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined} data-top={film.rating && film.rating >= 4 ? '1' : undefined}>
-  <Tag
-    href={film.post ? url('blog', `/${film.post}`) : undefined}
-    class="relative block aspect-[2/3] overflow-hidden rounded-[4px] ring-1 ring-line transition duration-300 group-hover:-translate-y-1 group-hover:ring-gold/60 group-hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
-    style={`background:${bg}`}
-  >
+<figure class="poster" hidden={folded} data-folded={folded ? '' : undefined} data-title={film.title} data-keywords={searchWords} data-year={film.year} data-decade={film.ry ? String(Math.floor(film.ry / 10) * 10) : undefined} data-rw={film.rw ? '1' : undefined} data-uz={film.uz ? '1' : undefined} data-tv={film.tv ? '1' : undefined} data-top={film.rating && film.rating >= 4 ? '1' : undefined}>
+  <Tag href={film.post ? url('blog', `/${film.post}`) : undefined} class="cover" style={`background:${bg}`}>
     {src ? (
-      <img src={src} srcset={srcset} sizes="(min-width: 1024px) 140px, (min-width: 640px) 19vw, calc(33vw - 22px)" alt={`${film.title} poster`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+      <img src={src} srcset={srcset} sizes="(min-width: 1144px) 165px, (min-width: 900px) 15vw, (min-width: 640px) 23vw, calc(33vw - 22px)" alt={`${film.title} poster`} loading="lazy" decoding="async" />
     ) : (
-      <div class="flex h-full flex-col justify-between p-3">
-        <span class="label !text-[12px] !text-dim">{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span>
-        <span class="text-[15px] font-bold uppercase leading-tight text-screen [overflow-wrap:anywhere]">{film.title}</span>
-      </div>
+      <span class="cover-blank"><span>{film.tv ? 'Series' : film.uz ? "O'zbek kino" : 'Feature'}</span><b>{film.title}</b></span>
     )}
-    {showBadge && film.rw && (
-      <span class="absolute right-1.5 top-1.5 rounded-[3px] bg-gold px-1.5 py-px font-mono text-[12px] text-ink">Rewatch</span>
-    )}
+    {showBadge && film.rw && <span class="cover-badge">Rewatch</span>}
   </Tag>
-  <figcaption class="mt-2 text-[13px] leading-snug text-dim">
-    {film.title}
-    {stars && <span class="mt-0.5 block text-gold" aria-label={`Rated ${film.rating} out of 5`}>{stars}</span>}
-    {film.verdict && <span class="mt-1 block font-[family-name:var(--font-read)] text-[14px] italic leading-snug text-dim">“{film.verdict}”</span>}
-    {film.post && <a href={url('blog', `/${film.post}`)} class="mt-0.5 block text-gold">Read reflection →</a>}
+  <figcaption class="cover-text">
+    <b>{film.title}</b>
+    {film.rating && <Stars rating={film.rating} />}
+    {film.verdict && <span class="quote">“{film.verdict}”</span>}
+    {film.post && <a href={url('blog', `/${film.post}`)} class="link link-accent inline-block py-1">Read reflection</a>}
   </figcaption>
 </figure>

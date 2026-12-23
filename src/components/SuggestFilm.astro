@@ -6,7 +6,7 @@
 <div id="suggest">
   <form id="suggest-form" class="max-w-xl" novalidate>
     <div class="relative">
-      <label for="suggest-title" class="label mb-2 block">Film or series</label>
+      <label for="suggest-title" class="mb-2 text-base font-semibold block">Film or series</label>
       <input
         id="suggest-title"
         name="title"
@@ -20,43 +20,43 @@
         aria-controls="suggest-list"
         aria-autocomplete="list"
         placeholder="Start typing a title…"
-        class="w-full rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none"
+        class="field"
       />
       <ul
         id="suggest-list"
         role="listbox"
         hidden
-        class="absolute inset-x-0 top-full z-20 mt-1 max-h-96 overflow-auto rounded-md border border-line bg-reel p-1 shadow-2xl"
+        class="absolute inset-x-0 top-full z-20 mt-2 max-h-96 overflow-auto rounded-[14px] border border-edge bg-ink p-1.5 shadow-xl"
       ></ul>
     </div>
 
-    <div id="suggest-picked" hidden class="mt-4 flex items-center gap-4 rounded-md border border-gold/40 bg-ink p-3">
-      <div class="picked-poster h-[72px] w-12 shrink-0 overflow-hidden rounded-[3px] bg-line"></div>
+    <div id="suggest-picked" hidden class="mt-4 flex items-center gap-4 rounded-[14px] bg-reel p-3">
+      <div class="picked-poster h-[72px] w-12 shrink-0 overflow-hidden rounded-lg bg-line"></div>
       <div class="min-w-0 flex-1">
-        <p class="picked-title truncate font-serif text-xl text-screen"></p>
+        <p class="picked-title truncate text-lg font-semibold text-screen"></p>
         <p class="picked-meta label mt-0.5"></p>
       </div>
-      <button type="button" class="picked-clear text-sm text-dim hover:text-gold">Change</button>
+      <button type="button" class="picked-clear link link-accent cursor-pointer p-2">Change</button>
     </div>
 
-    <label for="suggest-note" class="label mb-2 mt-6 block">Why should I watch it? <span class="normal-case tracking-normal">(optional)</span></label>
+    <label for="suggest-note" class="mb-2 text-base font-semibold mt-6 block">Why should I watch it? <span class="font-normal text-dim">(optional)</span></label>
     <textarea
       id="suggest-note"
       name="note"
       rows="3"
       maxlength="280"
       placeholder="One or two lines is plenty."
-      class="w-full resize-y rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none"
+      class="field resize-y"
     ></textarea>
 
-    <label for="suggest-name" class="label mb-2 mt-5 block">Your name <span class="normal-case tracking-normal">(optional)</span></label>
+    <label for="suggest-name" class="mb-2 text-base font-semibold mt-5 block">Your name <span class="font-normal text-dim">(optional)</span></label>
     <input
       id="suggest-name"
       name="name"
       type="text"
       maxlength="40"
       autocomplete="given-name"
-      class="w-full rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none sm:w-72"
+      class="field sm:w-72"
     />
 
     <!-- Hidden from people; bots that fill it in are ignored. -->
@@ -67,11 +67,11 @@
     <div class="mt-7 flex flex-wrap items-center gap-4">
       <button
         type="submit"
-        class="rounded-full bg-gold px-6 py-2.5 text-[15px] font-medium text-ink transition hover:brightness-110 disabled:opacity-60"
+        class="btn"
       >
         Send suggestion
       </button>
-      <p id="suggest-status" role="status" aria-live="polite" class="text-sm text-dim"></p>
+      <p id="suggest-status" role="status" aria-live="polite" class="text-base text-dim"></p>
     </div>
   </form>
 </div>
@@ -94,7 +94,7 @@
 
   const say = (text: string, tone: 'dim' | 'gold' | 'error' = 'dim') => {
     status.textContent = text;
-    status.className = `text-sm ${tone === 'gold' ? 'text-gold' : tone === 'error' ? 'text-danger' : 'text-dim'}`;
+    status.className = `text-base ${tone === 'gold' ? 'text-gold' : tone === 'error' ? 'text-danger' : 'text-dim'}`;
   };
 
   function closeList() {
@@ -112,9 +112,9 @@
       li.id = `suggest-opt-${i}`;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(i === active));
-      li.className = `flex cursor-pointer items-center gap-3 rounded px-2 py-1.5 ${i === active ? 'bg-line' : 'hover:bg-line/60'}`;
+      li.className = `flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 ${i === active ? 'bg-line' : 'hover:bg-reel'}`;
       const img = document.createElement('div');
-      img.className = 'h-12 w-8 shrink-0 overflow-hidden rounded-[2px] bg-line';
+      img.className = 'h-12 w-8 shrink-0 overflow-hidden rounded-[5px] bg-line';
       if (r.poster) {
         const el = document.createElement('img');
         el.src = r.poster;
@@ -125,10 +125,10 @@
       const text = document.createElement('div');
       text.className = 'min-w-0 flex-1';
       const t = document.createElement('p');
-      t.className = 'truncate text-[15px] text-screen';
+      t.className = 'truncate font-medium text-screen';
       t.textContent = r.title;
       const meta = document.createElement('p');
-      meta.className = 'text-xs text-faint';
+      meta.className = 'text-sm text-dim';
       meta.textContent = [r.year, r.kind === 'tv' ? 'Series' : 'Film', r.seen ? 'Already in my diary' : ''].filter(Boolean).join(' · ');
       text.append(t, meta);
       li.append(img, text);

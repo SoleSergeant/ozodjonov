@@ -1,8 +1,9 @@
 ---
-// Fonts are served from this site (no request to Google): the screenplay face and the reading serif.
+// Fonts are served from this site (no request to Google): the everyday face, the screenplay face
+// and the reading serif for posts.
+import '@fontsource-variable/onest';
 import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/700.css';
-import '@fontsource/courier-prime/400-italic.css';
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/400-italic.css';
 import '../styles/global.css';
@@ -17,15 +18,13 @@ interface Props {
   /** Use this exact title (tab and link previews) instead of "<title> · <name>". */
   fullTitle?: string;
   description?: string;
-  /** Leave out the closing credits (the landing page ends with its own). */
-  bare?: boolean;
   /** 'article' for blog posts; shapes how link previews are shown. */
   type?: 'website' | 'article';
   /** Keep this page out of search results (e.g. the 404 page). */
   noindex?: boolean;
 }
 
-const { title, fullTitle, description = site.intro || site.tagline, bare = false, type = 'website', noindex = false } = Astro.props;
+const { title, fullTitle, description = site.intro || site.tagline, type = 'website', noindex = false } = Astro.props;
 const pageTitle = fullTitle ?? (title ? `${title} · ${site.name}` : `${site.fullName} - ${site.tagline}`);
 const pageUrl = publicUrl(Astro.url.pathname.replace(/\/$/, '') || '/');
 // Each kind of page has its own preview card, drawn by src/pages/og/[...card].png.ts.
@@ -37,7 +36,7 @@ const card = /^\/blog\/[^/]+$/.test(route) ? route.slice(1)
   : route.startsWith('/cv') ? 'cv'
   : 'home';
 const ogImage = `${hosts.main}/og/${card}.png`;
-// The same links on every page; the one you're in is underlined.
+// The same links on every page; the one you're in is red.
 const path = Astro.url.pathname;
 const nav = [
   { label: 'Movies', href: url('movie'), here: /^\/(movies|collections)/.test(path) },
@@ -107,32 +106,32 @@ const sections = [
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <header class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-5 sm:px-8 print:hidden">
+    <header class="wrap flex flex-wrap items-center gap-x-6 gap-y-1 py-4 md:h-[92px] md:py-0 print:hidden">
       <a href={url('main')} class="-my-1.5 py-1.5 transition hover:opacity-80">
         {/* Only one logo shows per theme; lazy loading means the hidden one isn't downloaded. */}
         <img src="/logo-light.svg" alt={site.fullName} width="458" height="96" loading="lazy" class="logo-for-dark h-7 w-auto sm:h-8" />
         <img src="/logo.svg" alt={site.fullName} width="458" height="96" loading="lazy" class="logo-for-light h-7 w-auto sm:h-8" />
       </a>
-      <nav aria-label="Main" class="order-last flex w-full justify-between gap-x-3 text-[15px] md:order-none md:ml-auto md:w-auto md:gap-x-6 md:text-base">
+      <nav aria-label="Main" class="order-last flex w-full justify-between gap-x-3 text-[15px] md:order-none md:ml-auto md:w-auto md:gap-x-[30px] md:text-base">
         {nav.map((l) => (
           <a
             href={l.href}
             aria-current={l.here ? 'page' : undefined}
-            class:list={['border-b-2 py-2 transition hover:border-gold hover:text-gold', l.here ? 'border-gold font-bold text-screen' : 'border-transparent text-screen']}
+            class:list={['link py-2.5', l.here && 'text-gold!']}
           >{l.label}</a>
         ))}
       </nav>
-      <div class="ml-auto flex gap-2 md:ml-0">
+      <div class="-mr-[11px] ml-auto flex md:-ml-2">
         <button
           type="button"
           data-open-search
           aria-label="Search the site"
           title="Search (Ctrl+K)"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-edge text-dim transition hover:border-gold hover:text-gold"
+          class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-screen transition-colors hover:bg-reel"
         >
-          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <svg aria-hidden="true" class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         </button>
-        <ThemeToggle class="!h-10 !w-10" />
+        <ThemeToggle />
       </div>
     </header>
 
@@ -140,21 +139,19 @@ const sections = [
       <slot />
     </main>
 
-    {!bare && (
     <footer class="mt-24 border-t border-line">
-      <div class="mx-auto max-w-5xl px-5 py-14 text-center sm:px-8">
-        <p class="label mb-3">The end</p>
-        <p class="font-serif text-xl uppercase text-screen">Written and directed by {site.name}</p>
-        <nav aria-label="The whole site" class="mt-6 flex flex-wrap justify-center gap-x-5 text-sm uppercase text-screen">
-          {sections.map((l) => <a href={l.href} class="inline-block py-2 underline decoration-line underline-offset-4 hover:text-gold hover:decoration-gold">{l.label}</a>)}
+      <div class="wrap py-14 text-center">
+        <p class="scene-line">The end</p>
+        <p class="mt-3 font-script text-xl font-bold uppercase text-balance text-screen">Written and directed by {site.name}</p>
+        <nav aria-label="The whole site" class="mt-6 flex flex-wrap justify-center gap-x-6">
+          {sections.map((l) => <a href={l.href} class="link inline-block py-2">{l.label}</a>)}
         </nav>
-        <p class="mt-2 flex flex-wrap justify-center gap-x-5 text-sm text-dim">
-          {site.links.map((l) => <a href={l.href} class="inline-block py-2 hover:text-gold">{l.label}</a>)}
+        <p class="mt-1 flex flex-wrap justify-center gap-x-6 text-dim">
+          {site.links.map((l) => <a href={l.href} class="inline-block py-2 transition-colors hover:text-gold">{l.label}</a>)}
         </p>
-        <p class="label mt-8">© {new Date().getFullYear()} {site.fullName}</p>
+        <p class="label mt-6">© {new Date().getFullYear()} {site.fullName}</p>
       </div>
     </footer>
-    )}
     <SearchPalette />
   </body>
 </html>

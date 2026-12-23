@@ -16,36 +16,36 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 ---
 
 <Base fullTitle={`${site.fullName} · CV`} description={cv.summary}>
-  <article class="cv mx-auto max-w-5xl px-5 sm:px-8">
-    <header class="mt-10 flex flex-col gap-6 sm:mt-14 sm:flex-row sm:items-start sm:justify-between">
+  <article class="cv wrap">
+    <header class="mt-6 flex flex-col gap-6 sm:mt-10 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <p class="label mb-4 print:hidden">Curriculum vitae</p>
         <h1 class="cv-name page-title">{site.fullName}</h1>
-        <p class="cv-headline mt-2 text-gold">{cv.headline}<span class="text-dim"> · {cv.location}</span></p>
-        <p class="cv-contact mt-3 flex flex-wrap gap-x-6 gap-y-0 text-sm text-dim print:gap-x-3 sm:text-base">
-          {cv.email && <span class="whitespace-nowrap"><a href={`mailto:${cv.email}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.email}</a></span>}
-          {cv.phone && <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 hidden text-faint print:inline">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.phone}</a></span>}
-          {links.map((l) => <span class="whitespace-nowrap"><span aria-hidden="true" class="mr-3 hidden text-faint print:inline">·</span><a href={l.href} class="inline-block py-1.5 print:py-0 hover:text-gold">{l.label}</a></span>)}
+        <p class="cv-headline mt-4 text-xl font-semibold text-gold">{cv.headline}<span class="font-normal text-dim"> · {cv.location}</span></p>
+        <p class="cv-contact mt-3 flex flex-wrap gap-x-6 gap-y-0 text-dim print:gap-x-3">
+          {cv.email && <span class="wrap-anywhere sm:whitespace-nowrap"><a href={`mailto:${cv.email}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.email}</a></span>}
+          {cv.phone && <span class="wrap-anywhere sm:whitespace-nowrap print:whitespace-nowrap"><span aria-hidden="true" class="mr-3 hidden text-faint print:inline">·</span><a href={`tel:${cv.phone.replace(/\s/g, '')}`} class="inline-block py-1.5 print:py-0 hover:text-gold">{cv.phone}</a></span>}
+          {links.map((l) => <span class="wrap-anywhere sm:whitespace-nowrap print:whitespace-nowrap"><span aria-hidden="true" class="mr-3 hidden text-faint print:inline">·</span><a href={l.href} class="inline-block py-1.5 print:py-0 hover:text-gold">{l.label}</a></span>)}
         </p>
       </div>
       <button
         type="button"
         id="print"
-        class="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-gold/60 px-5 py-2.5 text-sm text-gold transition hover:bg-gold hover:text-ink print:hidden"
+        class="btn shrink-0 self-start print:hidden"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>
         Download PDF
       </button>
     </header>
 
-    <p class="cv-summary mt-8 max-w-3xl font-[family-name:var(--font-read)] text-xl leading-relaxed text-prose">{cv.summary}</p>
+    <p class="cv-summary mt-8 max-w-3xl text-[1.1875rem] leading-relaxed text-prose">{cv.summary}</p>
 
     {cv.stats.length > 0 && (
       <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 print:hidden">
         {cv.stats.map((s) => (
           <div class="flex flex-col-reverse border-t border-line pt-2">
             <dt class="label mt-1">{s.label}</dt>
-            <dd class="text-2xl font-bold text-screen">{s.value}</dd>
+            <dd class="text-3xl font-semibold tracking-tight text-screen">{s.value}</dd>
           </div>
         ))}
       </dl>
@@ -130,19 +130,19 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 </script>
 
 <style is:global>
-  .cv-section { margin-top: 2.5rem; border-top: 1px solid var(--color-line); padding-top: 1rem; }
-  .cv-section h2 { margin-bottom: 0.9rem; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; color: var(--color-screen); }
-  .cv-list > * + * { margin-top: 1.4rem; }
+  .cv-section { margin-top: 3rem; border-top: 1px solid var(--color-line); padding-top: 1.5rem; }
+  .cv-section h2 { margin-bottom: 0.9rem; font-family: var(--font-script); font-size: 1.2rem; font-weight: 700; line-height: 1.3; text-transform: uppercase; color: var(--color-screen); }
+  .cv-list > * + * { margin-top: 1.75rem; }
   .cv-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; }
-  .cv-row h3 { font-weight: 700; text-transform: uppercase; color: var(--color-screen); }
-  .cv-role { font-weight: 400; text-transform: none; color: var(--color-gold); }
+  .cv-row h3 { font-size: 1.125rem; font-weight: 600; color: var(--color-screen); }
+  .cv-role { color: var(--color-gold); }
   .cv-when { font-size: 0.95rem; color: var(--color-dim); }
-  .cv-about { margin-top: 0.15rem; font-style: italic; color: var(--color-dim); }
+  .cv-about { margin-top: 0.15rem; color: var(--color-dim); }
   .cv-points { margin-top: 0.5rem; color: var(--color-prose); }
   .cv-points li { position: relative; padding-left: 1.1rem; }
   .cv-points li + li { margin-top: 0.3rem; }
-  .cv-points li::before { content: '—'; position: absolute; left: 0; color: var(--color-faint); }
-  .cv-key { font-weight: 700; color: var(--color-screen); }
+  .cv-points li::before { content: ''; position: absolute; left: 0.1rem; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--color-gold); }
+  .cv-key { font-weight: 600; color: var(--color-screen); }
   .cv-links { display: block; margin-top: 0.2rem; overflow-wrap: anywhere; }
   .cv-links a { color: var(--color-gold); }
   .cv-links a:hover { text-decoration: underline; }
@@ -150,7 +150,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
   /* Section names sit in the left margin on wide screens. */
   @media screen and (min-width: 768px) {
-    .cv-section { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: 2rem; }
+    .cv-section { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 2rem; }
     .cv-section > h2 { grid-row: 1 / span 9; }
     .cv-section > :not(h2) { grid-column: 2; }
   }
@@ -169,7 +169,9 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
     .cv-section { margin-top: 11pt; padding-top: 6pt; }
     .cv-section h2 { margin-bottom: 4pt; font-size: 8pt; font-weight: 400; letter-spacing: 0.12em; color: var(--color-faint); }
     .cv-list > * + * { margin-top: 6pt; }
+    .cv-row h3 { font-size: 10.5pt; }
     .cv-points { margin-top: 2pt; }
+    .cv-points li::before { print-color-adjust: exact; width: 3px; height: 3px; }
     .cv-points li + li { margin-top: 1pt; }
     .cv-item { break-inside: avoid; }
     .cv-links, .cv-when { font-size: 8.5pt !important; }

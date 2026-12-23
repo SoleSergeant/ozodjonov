@@ -16,7 +16,7 @@ const { list: listLimit = 10, filmsOnly = false } = Astro.props;
 const START = '2026-11-02';
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const nice = (date: string) =>
-  new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }).toUpperCase();
+  new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 type Event = { kind: 'post' | 'film'; title: string; href: string; date: string };
 const events: Event[] = [
@@ -45,7 +45,7 @@ function weekGrid(from: string, to: string) {
       const d = iso(cursor);
       const inRange = d >= from && d <= to;
       if (inRange && (cursor.getUTCDate() === 1 || d === from)) {
-        month = cursor.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+        month = cursor.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
       }
       cursor.setUTCDate(cursor.getUTCDate() + 1);
       return inRange ? d : null;
@@ -67,19 +67,19 @@ const describe = (list: Event[]) => list.map((e) => (e.kind === 'post' ? `Wrote 
 
 <section aria-labelledby="montage">
   <h2 id="montage" class="slug">Montage — a life in days</h2>
-  <p class="mt-1 text-dim">
-    One square a day since 2 November 2026.
-    <span class="ml-2 whitespace-nowrap"><span class="inline-block h-2.5 w-2.5 bg-screen/75 align-middle"></span> film</span>
-    {!filmsOnly && <span class="ml-2 whitespace-nowrap"><span class="inline-block h-2.5 w-2.5 bg-gold align-middle"></span> post</span>}
+  <p class="mt-2 flex flex-wrap gap-x-4 text-dim">
+    <span>One square a day since 2 November 2026.</span>
+    <span class="whitespace-nowrap"><span class="inline-block h-3 w-3 rounded-[3px] bg-screen/75 align-middle"></span> film</span>
+    {!filmsOnly && <span class="whitespace-nowrap"><span class="inline-block h-3 w-3 rounded-[3px] bg-gold align-middle"></span> post</span>}
   </p>
 
   {grids.map(({ label, weeks }) => (
-    <div class="mt-4 overflow-x-auto pb-1">
+    <div class="mt-5 overflow-x-auto pb-1" tabindex="0" role="group" aria-label={`Days of ${label}`}>
       <p class="label mb-1">{label}</p>
-      <div class="grid gap-[3px]" style={`grid-template-columns: repeat(${weeks.length}, 11px)`}>
-        {weeks.map((w) => <span class="h-4 overflow-visible whitespace-nowrap text-[10px] leading-4 text-faint">{w.month ?? ''}</span>)}
+      <div class="grid gap-1" style={`grid-template-columns: repeat(${weeks.length}, 14px)`}>
+        {weeks.map((w) => <span class="h-5 overflow-visible whitespace-nowrap text-xs leading-5 text-dim">{w.month ?? ''}</span>)}
       </div>
-      <div class="grid grid-flow-col grid-rows-7 gap-[3px]" style={`grid-template-columns: repeat(${weeks.length}, 11px)`}>
+      <div class="grid grid-flow-col grid-rows-7 gap-1" style={`grid-template-columns: repeat(${weeks.length}, 14px)`}>
         {weeks.flatMap((w) =>
           w.days.map((d) => {
             if (!d) return <span aria-hidden="true" class="aspect-square"></span>;
@@ -88,9 +88,9 @@ const describe = (list: Event[]) => list.map((e) => (e.kind === 'post' ? `Wrote 
             const tip = `${nice(d)}${list.length ? `: ${describe(list)}` : ''}`;
             const tone = post ? 'bg-gold' : list.length ? 'bg-screen/75' : d > today ? 'border border-line' : 'bg-line';
             return post ? (
-              <a href={post.href} title={tip} aria-label={tip} class:list={['aspect-square rounded-[2px] hover:opacity-70', tone]}></a>
+              <a href={post.href} title={tip} aria-label={tip} class:list={['aspect-square rounded-[4px] hover:opacity-70', tone]}></a>
             ) : (
-              <span title={tip} class:list={['aspect-square rounded-[2px]', tone]}></span>
+              <span title={tip} class:list={['aspect-square rounded-[4px]', tone]}></span>
             );
           }),
         )}
@@ -103,20 +103,20 @@ const describe = (list: Event[]) => list.map((e) => (e.kind === 'post' ? `Wrote 
     if (!part.length) return null;
     const items = part.map((e) => (
       <li class="text-dim">
-        — {nice(e.date)}. {e.kind === 'post' ? 'Writes' : 'Watches'}{' '}
+        {nice(e.date)}. {e.kind === 'post' ? 'Writes' : 'Watches'}{' '}
         {filmsOnly ? (
-          <span class="uppercase text-screen">{e.title}</span>
+          <span class="font-medium text-screen">{e.title}</span>
         ) : (
-          <a href={e.href} class="uppercase text-screen underline decoration-line underline-offset-4 hover:text-gold hover:decoration-gold">{e.title}</a>
+          <a href={e.href} class="font-medium text-screen underline decoration-line underline-offset-4 hover:text-gold hover:decoration-gold">{e.title}</a>
         )}.
       </li>
     ));
     return i === 0 ? (
-      <ul class="mt-4 space-y-1 text-[15px]">{items}</ul>
+      <ul class="mt-5 space-y-1.5 text-base">{items}</ul>
     ) : (
-      <details class="mt-2 text-[15px]">
-        <summary class="cursor-pointer text-gold hover:underline">All {events.length} entries</summary>
-        <ul class="mt-2 space-y-1">{items}</ul>
+      <details class="mt-3 text-base">
+        <summary class="link link-accent cursor-pointer py-1">All {events.length} entries</summary>
+        <ul class="mt-2 space-y-1.5">{items}</ul>
       </details>
     );
   })}

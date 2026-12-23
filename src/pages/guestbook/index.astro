@@ -2,45 +2,46 @@
 // www.ozodjonov.com/guestbook: "Sign the call sheet". Visitors leave a line; it shows here once
 // approved in /keystatic. Entries load from /api/guestbook, so the page itself stays static.
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
 ---
 
 <Base title="Guestbook" description="Sign the call sheet: leave a line for Muhammadjon.">
-  <div class="mx-auto max-w-3xl px-5 sm:px-8">
-    <header class="mb-10 mt-12">
-      <p class="label mb-3">Ext. The studio gate — Night</p>
-      <h1 class="page-title">Sign the call sheet</h1>
-      <p class="mt-3 text-dim">Passing through? Leave a line. Every name here was part of the crew, even for one scene.</p>
-    </header>
+  <div class="wrap">
+    <PageHead title="Sign the call sheet" scene="Ext. The studio gate — Night">
+      <p>Passing through? Leave a line. Every name here was part of the crew, even for one scene.</p>
+    </PageHead>
 
-    <form id="gb-form" class="relative rounded-lg border border-line bg-reel p-5 sm:p-6" novalidate>
+    <div class="mt-10 grid gap-x-14 gap-y-14 lg:grid-cols-2">
+    <form id="gb-form" class="relative self-start rounded-[20px] bg-reel p-5 sm:p-7" novalidate>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block">
-          <span class="label mb-2 block">Your name</span>
-          <input name="name" required maxlength="40" autocomplete="name" class="w-full rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none" />
+          <span class="mb-2 block font-semibold">Your name</span>
+          <input name="name" required maxlength="40" autocomplete="name" class="field bg-ink" />
         </label>
         <label class="block">
-          <span class="label mb-2 block">Where from <span class="normal-case tracking-normal">(optional)</span></span>
-          <input name="place" maxlength="40" placeholder="e.g. Tashkent" class="w-full rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none" />
+          <span class="mb-2 block font-semibold">Where from <span class="font-normal text-dim">(optional)</span></span>
+          <input name="place" maxlength="40" placeholder="e.g. Tashkent" class="field bg-ink" />
         </label>
       </div>
       <label class="mt-4 block">
-        <span class="label mb-2 block">Your line</span>
-        <textarea name="message" required maxlength="280" rows="3" class="w-full resize-y rounded-md border border-edge bg-ink px-4 py-3 text-[15px] text-screen placeholder:text-faint focus:border-gold focus:outline-none"></textarea>
+        <span class="mb-2 block font-semibold">Your line</span>
+        <textarea name="message" required maxlength="280" rows="3" class="field resize-y bg-ink"></textarea>
       </label>
       <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
       <div class="mt-5 flex flex-wrap items-center gap-4">
-        <button type="submit" class="rounded-full bg-gold px-6 py-2.5 text-[15px] font-medium text-ink transition hover:brightness-110 disabled:opacity-60">Sign</button>
-        <p id="gb-status" role="status" aria-live="polite" class="text-sm text-dim"></p>
+        <button type="submit" class="btn">Sign</button>
+        <p id="gb-status" role="status" aria-live="polite" class="text-dim"></p>
       </div>
     </form>
 
-    <section aria-labelledby="crew" class="mt-14">
-      <h2 id="crew" class="label mb-4">The crew so far</h2>
-      <ol id="gb-list" class="text-[15px]"></ol>
-      <p id="gb-empty" class="border-t border-line py-6 text-dim">— Loading the call sheet…</p>
+    <section aria-labelledby="crew">
+      <h2 id="crew" class="slug mb-4">The crew so far</h2>
+      <ol id="gb-list"></ol>
+      <p id="gb-empty" class="border-t border-line py-6 text-dim">Loading the call sheet…</p>
     </section>
+    </div>
   </div>
 </Base>
 
@@ -60,7 +61,7 @@ import Base from '../../layouts/Base.astro';
           const li = document.createElement('li');
           li.className = 'border-t border-line py-4 last:border-b';
           const msg = document.createElement('p');
-          msg.className = 'font-[family-name:var(--font-read)] text-[17px] text-prose';
+          msg.className = 'text-prose';
           msg.textContent = `“${e.message}”`;
           const who = document.createElement('p');
           who.className = 'label mt-1';
@@ -70,9 +71,9 @@ import Base from '../../layouts/Base.astro';
         }),
       );
       empty.hidden = entries.length > 0;
-      empty.textContent = '— No one has signed yet. Be the first name on the sheet.';
+      empty.textContent = 'No one has signed yet. Be the first name on the sheet.';
     } catch {
-      empty.textContent = '— The call sheet couldn’t be loaded right now.';
+      empty.textContent = 'The call sheet couldn’t be loaded right now.';
     }
   }
   load();

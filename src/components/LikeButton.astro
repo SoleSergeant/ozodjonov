@@ -20,8 +20,8 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
   aria-pressed="false"
   hidden
   class:list={[
-    'like group inline-flex items-center gap-2 rounded-full border border-line text-dim transition hover:border-gold/60 hover:text-screen aria-pressed:border-gold/60 aria-pressed:text-gold',
-    size === 'lg' ? 'px-5 py-2.5 text-base' : 'px-3.5 py-1.5 text-sm',
+    'like group inline-flex items-center gap-2 cursor-pointer rounded-[14px] bg-reel font-semibold text-screen transition-colors hover:bg-line aria-pressed:text-gold',
+    size === 'lg' ? 'px-5 py-3 text-base' : 'px-3.5 py-1.5 text-sm',
   ]}
 >
   <span class:list={['heart relative block', size === 'lg' ? 'h-6 w-6' : 'h-4 w-4']}>
@@ -29,7 +29,7 @@ const icon = (svg: string) => svg.replace(/width="24"/, 'width="100%"').replace(
     <span class="filled-icon absolute inset-0 hidden group-aria-pressed:block" set:html={icon(heartFilled)} />
   </span>
   <span class="like-label sr-only">Like this post, likes:</span>
-  <span class="count font-mono tabular-nums">0</span>
+  <span class="count tabular-nums">0</span>
 </button>
 
 <script>

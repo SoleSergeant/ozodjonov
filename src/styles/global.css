@@ -3,20 +3,20 @@
 @theme {
   /* Dark: a script read under a desk lamp. ("gold" is the accent token: revision red now.) */
   --color-ink: #121110;
-  --color-reel: #1a1917;
+  --color-reel: #211f1c;
   --color-screen: #ece8df;
   --color-dim: #a8a296;
   --color-faint: #8d877b;
-  --color-line: #2c2a26;
+  --color-line: #34312c;
   --color-gold: #e0675a;
-  --color-edge: #3d3a34;
+  --color-edge: #4a463f;
   --color-prose: #dcd7cc;
   --color-danger: #e2572b;
 
-  /* The whole site is typed like a screenplay; only the post text uses a reading serif. */
-  --font-serif: "Courier Prime", "Courier New", monospace;
-  --font-sans: "Courier Prime", "Courier New", monospace;
-  --font-mono: "Courier Prime", "Courier New", monospace;
+  /* Onest for everything you read or press; Courier Prime (font-script) only for big titles,
+     scene headings and dialogue; Newsreader (font-read) for the text of blog posts. */
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-script: "Courier Prime", "Courier New", monospace;
   --font-read: "Newsreader", Georgia, serif;
 }
 
@@ -41,11 +41,6 @@ html {
   font-family: var(--font-sans);
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-:root[data-theme="light"] body::after {
-  opacity: 0.035;
 }
 
 /* The header shows the light logo on dark pages and the original dark logo on light pages. */
@@ -55,6 +50,8 @@ html {
 
 body {
   min-height: 100vh;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
 /* The intro: a curtain in the page colour lifts once per visit. The content underneath is drawn
@@ -72,17 +69,6 @@ body::before {
 
 .no-intro body::before {
   display: none;
-}
-
-/* Subtle film grain over everything */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @keyframes curtain-up {
@@ -103,18 +89,31 @@ body::after {
   color: var(--color-ink);
 }
 
+@layer components {
+/* The page's column: 1080px of content, the same on every page. */
+.wrap {
+  width: 100%;
+  max-width: 71.5rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .wrap { padding-inline: 2rem; }
+}
+
+/* Small supporting text: dates, counts, form labels. */
 .label {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--color-faint);
+  font-size: 0.9375rem;
+  color: var(--color-dim);
 }
 
 /* The one big heading on each page. */
 .page-title {
-  font-size: clamp(2.1rem, 6vw, 3.5rem);
+  font-family: var(--font-script);
+  font-size: clamp(2.25rem, 7vw, 3.875rem);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.035em;
   text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: break-word;
@@ -123,11 +122,117 @@ body::after {
 
 /* A scene heading, as in a script: INT. CINEMA — NIGHT. */
 .slug {
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-family: var(--font-script);
+  font-size: clamp(1.375rem, 3vw, 1.6875rem);
   font-weight: 700;
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--color-screen);
+}
+.scene-line {
+  font-family: var(--font-script);
+  font-size: clamp(0.875rem, 3.85vw, 1.0625rem);
+  line-height: 1.3;
+  text-wrap: balance;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+/* Buttons and filters. */
+.btn, .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.btn {
+  min-height: 3rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 14px;
+  font-weight: 600;
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+.btn:hover { background: color-mix(in srgb, var(--color-gold) 86%, var(--color-screen)); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-quiet, .chip { background: var(--color-reel); color: var(--color-screen); }
+.btn-quiet:hover, .chip:hover { background: var(--color-line); }
+.chip {
+  flex: none;
+  min-height: 2.625rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.chip[aria-pressed="true"] { background: var(--color-gold); color: var(--color-ink); }
+
+/* A plain text link that stands on its own. */
+.link { font-weight: 550; color: var(--color-screen); transition: color 0.15s; }
+.link:hover, .link-accent { color: var(--color-gold); }
+.link-accent:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Text boxes. 16px text, so phones don't zoom in when one is tapped. */
+.field {
+  width: 100%;
+  border: 1px solid var(--color-edge);
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  color: var(--color-screen);
+  background: var(--color-reel);
+}
+.field::placeholder { color: var(--color-dim); opacity: 1; }
+.search-field { border-color: transparent; border-radius: 15px; padding: 0.9rem 1rem 0.9rem 3.1rem; font-size: 1.0625rem; }
+
+/* Posters and book covers, with the title, stars and a line underneath. */
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem 0.75rem;
+}
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+/* Keeps a poster reached with Tab clear of the diary's pinned search bar. */
+.poster a { scroll-margin-top: 11rem; }
+a.cover, .cover-link .cover { transition: filter 0.2s; }
+a.cover:hover, .cover-link:hover .cover { filter: brightness(1.08); }
+.cover-blank { display: flex; height: 100%; flex-direction: column; justify-content: space-between; padding: 0.75rem; font-size: 0.8125rem; color: var(--color-dim); }
+.cover-blank b { font-size: 0.9375rem; font-weight: 600; line-height: 1.25; color: var(--color-screen); overflow-wrap: anywhere; }
+.cover-badge { position: absolute; right: 0.4rem; top: 0.4rem; border-radius: 7px; padding: 0.15rem 0.45rem; font-size: 0.75rem; font-weight: 600; background: var(--color-gold); color: var(--color-ink); }
+.cover-text { margin-top: 0.6rem; font-size: 0.8125rem; line-height: 1.42; color: var(--color-dim); overflow-wrap: break-word; }
+.cover-text b { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--color-screen); }
+.cover-text .stars { margin-top: 0.4rem; }
+.cover-text .quote { display: block; margin-top: 0.4rem; }
+@media (min-width: 640px) {
+  .poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.875rem 1.125rem; }
+  .cover { border-radius: 12px; }
+  .cover-text { font-size: 0.90625rem; }
+  .cover-text b { font-size: 0.96875rem; }
+}
+@media (min-width: 900px) {
+  .poster-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* Five stars, filled up to --r (0 to 100%). One star shape, repeated. */
+.stars {
+  display: block;
+  width: 5.3125rem;
+  max-width: 100%;
+  aspect-ratio: 85 / 16;
+  forced-color-adjust: none;
+  background: linear-gradient(to right, var(--color-gold) var(--r), var(--color-edge) var(--r));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25.5 24'%3E%3Cpath d='m8.243 7.34-6.38.925-.113.023a1 1 0 0 0-.44 1.684l4.622 4.499-1.09 6.355-.013.11a1 1 0 0 0 1.464.944l5.706-3 5.693 3 .1.046a1 1 0 0 0 1.352-1.1l-1.091-6.355 4.624-4.5.078-.085a1 1 0 0 0-.633-1.62l-6.38-.926-2.852-5.78a1 1 0 0 0-1.794 0z'/%3E%3C/svg%3E") 0 0 / 20% 100% repeat-x;
+}
 }
 
 /* Blog post typography */
@@ -140,15 +245,15 @@ body::after {
 .prose-film > * + * { margin-top: 1.25em; }
 .prose-film h2,
 .prose-film h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-script);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-screen);
   line-height: 1.2;
-  margin-top: 2em;
+  margin-top: 1.9em;
 }
-.prose-film h2 { font-size: 1.25rem; }
-.prose-film h3 { font-size: 1.1rem; }
+.prose-film h2 { font-size: 1.45rem; }
+.prose-film h3 { font-size: 1.2rem; }
 .prose-film a { color: var(--color-gold); text-underline-offset: 3px; text-decoration: underline; }
 .prose-film blockquote {
   font-style: italic;
@@ -160,14 +265,14 @@ body::after {
 }
 .prose-film ul { list-style: disc; padding-left: 1.25rem; }
 .prose-film ol { list-style: decimal; padding-left: 1.25rem; }
-.prose-film code { font-family: var(--font-mono); font-size: 0.9em; color: var(--color-gold); }
+.prose-film code { font-family: var(--font-script); font-size: 0.9em; color: var(--color-gold); }
+.prose-film img { border-radius: 14px; }
 .prose-film hr { border-color: var(--color-line); }
 
-/* Keyboard focus: a gold ring on whatever is selected with Tab (mouse clicks don't show it). */
+/* Keyboard focus: a red ring on whatever is selected with Tab (mouse clicks don't show it). */
 :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /* "Skip to content" link: hidden until a keyboard user tabs to it. */
@@ -176,11 +281,12 @@ body::after {
   left: 12px;
   top: -60px;
   z-index: 60;
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 600;
   background: var(--color-gold);
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: 15px;
   transition: top 0.15s ease;
 }
 .skip-link:focus {

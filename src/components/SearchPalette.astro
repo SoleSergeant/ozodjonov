@@ -6,23 +6,27 @@
 <dialog
   id="palette"
   aria-label="Search the site"
-  class="palette m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-lg border border-edge bg-ink p-0 text-screen shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+  class="palette m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-[20px] border border-line bg-ink p-0 text-screen shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
 >
   <div class="flex items-center gap-3 border-b border-line px-4">
-    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <svg aria-hidden="true" class="h-5 w-5 shrink-0 text-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
     <input
       id="palette-input"
       type="search"
       autocomplete="off"
       spellcheck="false"
       placeholder="Search posts, films, books…"
+      role="combobox"
+      aria-expanded="true"
+      aria-autocomplete="list"
+      aria-label="Search the site"
       aria-controls="palette-results"
-      class="w-full bg-transparent py-4 text-[15px] text-screen placeholder:text-faint focus:outline-none"
+      class="w-full bg-transparent py-4 text-[17px] text-screen placeholder:text-dim focus:outline-none"
     />
-    <kbd class="label shrink-0 rounded border border-line px-1.5 py-0.5 !text-[10px]">Esc</kbd>
+    <button type="button" id="palette-close" class="link -mr-2 shrink-0 cursor-pointer p-2 text-[15px]">Close</button>
   </div>
-  <ul id="palette-results" role="listbox" class="max-h-[55vh] overflow-y-auto py-2"></ul>
-  <p id="palette-empty" hidden class="px-4 pb-4 pt-2 text-sm text-dim">Nothing matches. Not written, not watched, not read. Yet.</p>
+  <ul id="palette-results" role="listbox" class="max-h-[55vh] overflow-y-auto p-2"></ul>
+  <p id="palette-empty" hidden class="px-4 pb-4 pt-2 text-dim">Nothing matches. Not written, not watched, not read. Yet.</p>
 </dialog>
 
 <script>
@@ -64,12 +68,15 @@
     list.replaceChildren(
       ...shown.map((item, n) => {
         const li = document.createElement('li');
+        li.id = `palette-opt-${n}`;
+        li.className = 'rounded-xl';
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', String(n === active));
         const a = document.createElement('a');
         a.href = item.h;
-        a.className = 'flex items-baseline gap-3 px-4 py-2 aria-selected:bg-reel';
-        a.innerHTML = '<span class="min-w-0 flex-1"><span class="block truncate"></span><span class="block truncate text-[13px] text-dim"></span></span><span class="label shrink-0 !text-[10px]"></span>';
+        a.tabIndex = -1; // the arrow keys move through the list
+        a.className = 'flex items-baseline gap-3 px-3 py-2.5';
+        a.innerHTML = '<span class="min-w-0 flex-1"><span class="block truncate font-medium"></span><span class="block truncate text-[15px] text-dim"></span></span><span class="label shrink-0 !text-sm"></span>';
         const [title, desc, kind] = a.querySelectorAll('span span, span.label');
         title.textContent = item.t;
         desc.textContent = item.d ?? '';
@@ -81,8 +88,13 @@
         return li;
       }),
     );
+    point();
     empty.hidden = shown.length > 0 || !words.length;
   }
+
+  // Tells screen readers which result is highlighted while typing stays in the box.
+  const point = () =>
+    shown.length ? input.setAttribute('aria-activedescendant', `palette-opt-${active}`) : input.removeAttribute('aria-activedescendant');
 
   function select(n: number) {
     if (n === active) return;
@@ -91,6 +103,7 @@
       li.setAttribute('aria-selected', String(i === active));
       li.classList.toggle('bg-reel', i === active);
     });
+    point();
     list.children[active]?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -124,6 +137,7 @@
       location.href = shown[active].h;
     }
   });
+  document.getElementById('palette-close')!.addEventListener('click', () => dialog.close());
   // Clicking the dimmed background closes it.
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();

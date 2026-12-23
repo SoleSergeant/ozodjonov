@@ -53,23 +53,23 @@ const related = bags
   <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-[3px] print:hidden">
     <div id="progress" class="h-full origin-left scale-x-0 bg-gold"></div>
   </div>
-  <article class="mx-auto max-w-[40rem] px-5 sm:px-8">
-    <header class="mb-12 mt-14">
+  <article class="mx-auto max-w-[44rem] px-5 sm:px-8">
+    <header class="mb-10 mt-8 sm:mt-12">
       <p class="label mb-4">
         Scene {scene} · {formatDate(post.data.date)} · {runtime(post.body ?? '')} min
         {post.data.tags.length > 0 && <> · {post.data.tags.join(' / ')}</>}
       </p>
       <h1 class="page-title">{post.data.title}</h1>
-      {post.data.description && <p class="mt-4 font-[family-name:var(--font-read)] text-xl italic text-dim">{post.data.description}</p>}
+      {post.data.description && <p class="mt-4 font-read text-xl italic text-dim">{post.data.description}</p>}
     </header>
 
     {showToc && (
-      <nav aria-label="Scene list" class="mb-10 border-y border-line py-4">
-        <p class="label mb-2">Scene list</p>
-        <ol class="text-[15px]">
+      <nav aria-label="Scene list" class="mb-10 rounded-[18px] bg-reel px-5 py-4 sm:px-6">
+        <p class="mb-1 font-semibold text-screen">Scene list</p>
+        <ol>
           {toc.map((h, i) => (
             <li class:list={[h.depth === 3 && 'pl-5']}>
-              <a href={`#${h.slug}`} class="inline-block py-1.5 text-dim hover:text-gold">{h.depth === 2 ? `${i + 1}. ` : '— '}{h.text}</a>
+              <a href={`#${h.slug}`} class="inline-block py-1.5 text-dim hover:text-gold">{h.depth === 2 ? `${i + 1}. ` : ''}{h.text}</a>
             </li>
           ))}
         </ol>
@@ -85,28 +85,28 @@ const related = bags
       type="button"
       id="quote-btn"
       hidden
-      class="absolute z-30 -translate-x-1/2 rounded-full bg-screen px-3.5 py-1.5 text-[13px] text-ink shadow-lg transition hover:bg-gold print:hidden"
+      class="absolute z-30 -translate-x-1/2 cursor-pointer rounded-xl bg-screen px-4 py-2.5 text-[15px] font-semibold text-ink shadow-lg transition-colors hover:bg-gold print:hidden"
     >
       Share as image
     </button>
 
     <div class="mt-16 border-t border-line pt-8">
-      <p class="text-right text-screen">FADE OUT.</p>
+      <p class="text-right font-script text-lg text-screen">FADE OUT.</p>
       <div class="mt-10 flex flex-wrap items-center justify-center gap-6">
         <LikeButton slug={post.id} size="lg" />
-        <a href={`${url('main')}#contact`} class="inline-block py-2 text-gold hover:underline">What do you think?</a>
+        <a href={`${url('main')}#contact`} class="link link-accent inline-block py-2">What do you think?</a>
       </div>
     </div>
 
     {related.length > 0 && (
       <section aria-labelledby="related" class="mt-12 border-t border-line pt-6">
-        <h2 id="related" class="label mb-3">If you liked this scene</h2>
+        <h2 id="related" class="slug mb-4">If you liked this scene</h2>
         <ul class="space-y-3">
           {related.map((r) => (
             <li>
               <a href={url('blog', `/${r.post.id}`)} class="group block">
-                <span class="font-bold uppercase text-screen group-hover:text-gold">Scene {r.scene}. {r.post.data.title}</span>
-                {r.post.data.description && <span class="mt-0.5 block font-[family-name:var(--font-read)] text-dim">{r.post.data.description}</span>}
+                <span class="font-semibold text-screen transition-colors group-hover:text-gold">Scene {r.scene}. {r.post.data.title}</span>
+                {r.post.data.description && <span class="mt-0.5 block text-dim">{r.post.data.description}</span>}
               </a>
             </li>
           ))}
@@ -118,14 +118,14 @@ const related = bags
       <nav aria-label="More scenes" class="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
         {previous ? (
           <a href={url('blog', `/${previous.id}`)} class="group block">
-            <span class="text-dim">FLASH FORWARD:</span>
-            <span class="mt-1 block font-bold uppercase text-screen group-hover:text-gold">Scene {scene + 1}. {previous.data.title}</span>
+            <span class="font-script text-dim">FLASH FORWARD:</span>
+            <span class="mt-1 block font-semibold text-screen transition-colors group-hover:text-gold">Scene {scene + 1}. {previous.data.title}</span>
           </a>
         ) : <span></span>}
         {next && (
           <a href={url('blog', `/${next.id}`)} class="group block sm:text-right">
-            <span class="text-dim">CUT TO:</span>
-            <span class="mt-1 block font-bold uppercase text-screen group-hover:text-gold">Scene {scene - 1}. {next.data.title}</span>
+            <span class="font-script text-dim">CUT TO:</span>
+            <span class="mt-1 block font-semibold text-screen transition-colors group-hover:text-gold">Scene {scene - 1}. {next.data.title}</span>
           </a>
         )}
       </nav>
@@ -164,7 +164,7 @@ const related = bags
     quote = q.text;
     btn.hidden = false;
     btn.style.left = `${q.rect.left + q.rect.width / 2 + scrollX}px`;
-    btn.style.top = `${q.rect.top + scrollY - 44}px`;
+    btn.style.top = `${q.rect.top + scrollY - 52}px`;
   };
   document.addEventListener('mouseup', () => setTimeout(place));
   document.addEventListener('keyup', () => setTimeout(place));
