@@ -93,7 +93,7 @@ export function Gate({ store }: { store: Store }) {
   if (store.status === 'owner-only') {
     return (
       <Page title="Sign in first">
-        <p>This is a private app. To set it up, sign in to your website admin, then come back here.</p>
+        <p>This is a private app. To set it up, sign in to your website admin with GitHub, then come back here.</p>
         <a className="main" href="/keystatic" target="_top">Open the website admin</a>
         <button type="button" className="text" onClick={() => store.start()}>I’ve signed in</button>
       </Page>
