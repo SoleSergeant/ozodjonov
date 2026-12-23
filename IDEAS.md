@@ -20,7 +20,7 @@ Status: ✅ done on branch `claude/adoring-lovelace-qpe1w0` · ⭐ recommended n
 - ✅ **Blog posts**: reading progress bar, "Scene list" table of contents (posts with 3+ headings), "If you liked this scene" related posts.
 - ✅ **Quote cards**: select text in a post → "Share as image" makes a screenplay-styled square image (shares on phones, downloads on desktop).
 - ✅ **Bookshelf** at www.ozodjonov.com/books: a reading diary edited in the admin under "Reading", covers found on Open Library automatically.
-- ✅ **Guestbook** ("Sign the call sheet") at /guestbook, with approval at /guestbook/admin (same password as /suggestions).
+- ✅ **Guestbook** ("Sign the call sheet") at /guestbook, with approval in Keystatic's Inbox.
 - ✅ **Fonts served from the site** (no Google Fonts), **fade-to-black page transitions**, **Vercel Web Analytics** (turn on in the Vercel dashboard).
 
 Not wanted for now: newsletter, /now page, projects page, Uzbek version, /uses.
@@ -33,7 +33,7 @@ Not wanted for now: newsletter, /now page, projects page, Uzbek version, /uses.
 2. ⭐ **A page for every film** (`/film/<slug>`): poster, year, director, runtime, your rating, verdict, reflection, the leading men in it, which collections it's in, and every date you watched it. Turns posters into real links and gives search engines hundreds of pages.
 3. ⭐ **Director pages, like the leading men.** Save the director in `credits.json` alongside the cast and get "The directors" (Nolan, Scorsese, Fincher…) with no extra typing.
 4. ⭐ **Year in review ("Wrapped")** at `/movies/2026`: total titles, hours watched (runtime from TMDB), top actor, top director, most-watched decade, longest film, first and last film of the year. Plus a shareable OG image for each year.
-5. **Watchlist ("Coming soon")**: a Keystatic list of films you plan to watch. Visitor suggestions you accept could move there with one click from `/suggestions`.
+5. **Watchlist ("Coming soon")**: a Keystatic list of films you plan to watch. Visitor suggestions you accept could move there with one click from Keystatic's Inbox.
 6. **Letterboxd sync**: import or export the diary as CSV so it stays in step with Letterboxd if you use it.
 7. **Rewatch streaks and "anniversaries"**: "One year ago today you watched *Prisoners*" on the diary page.
 8. **Genre and country breakdowns** from TMDB (needs one more field saved by the build script).

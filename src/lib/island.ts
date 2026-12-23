@@ -4,7 +4,7 @@
 //   island:2027:photo:<id>   the photo, base64 WebP
 //   island:2027:photos       hash: photo id -> stored size, to know how much space is used
 // Everything here needs a password, photos included: ISLAND_PASSWORD in Vercel, or
-// SUGGESTIONS_PASSWORD (shared with /suggestions and /guestbook/admin) while that isn't set.
+// SUGGESTIONS_PASSWORD while that isn't set.
 import { askPassword, env, json, redis, redisEnabled } from './server';
 
 const KEY = 'island:2027';

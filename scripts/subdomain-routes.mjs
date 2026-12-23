@@ -34,6 +34,11 @@ const adminRoutes = [
   ...['blog.ozodjonov.com', 'movie.ozodjonov.com', 'cv.ozodjonov.com'].map((h) => ({
     src: '^/keystatic(/.*)?$', has: host(h), status: 308, headers: { Location: 'https://www.ozodjonov.com/keystatic$1' },
   })),
+  // The old password pages moved into Keystatic's inboxes.
+  ...['www.ozodjonov.com', 'ozodjonov.com'].flatMap((h) => [
+    { src: '^/suggestions/?$', has: host(h), status: 307, headers: { Location: 'https://www.ozodjonov.com/keystatic/branch/main/singleton/suggestionInbox' } },
+    { src: '^/guestbook/admin/?$', has: host(h), status: 307, headers: { Location: 'https://www.ozodjonov.com/keystatic/branch/main/singleton/guestbookInbox' } },
+  ]),
 ];
 
 // Each subdomain only serves its own section; another section's path goes to its real address
