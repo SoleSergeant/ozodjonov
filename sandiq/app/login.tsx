@@ -2,6 +2,18 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type ReactNode } from "react";
 import { Archive } from "../lib/archive";
+
+const OFFLINE =
+  "Cannot reach your archive. Check your connection. If that's fine, its Supabase project may be paused.";
+
+/** Only a refused sign-in means the email or password is wrong. */
+function signInMessage(status?: number) {
+  if (status === 429) return "Too many attempts. Wait a few minutes and retry.";
+  if (status && status >= 400 && status < 500)
+    return "Sign-in failed. Check your email and password.";
+  return OFFLINE;
+}
+
 export function Login({
   children,
 }: {
@@ -67,9 +79,9 @@ export function Login({
               email: String(form.get("email")).trim(),
               password: String(form.get("password")),
             });
-            if (error) fail("Sign-in failed. Check your email and password.");
+            if (error) fail(signInMessage(error.status));
           } catch {
-            fail("Could not connect. Please try again.");
+            fail(OFFLINE);
           } finally {
             setBusy(false);
           }
