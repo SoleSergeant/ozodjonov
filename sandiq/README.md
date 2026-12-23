@@ -10,7 +10,9 @@ A single-owner personal file archive. Cloudflare Workers serves the UI. Supabase
 
 ## Cloudflare Workers Builds
 
-Import SoleSergeant/ozodjonov under Workers & Pages, using the sandiq directory, branch main, Worker name sandiq, Node 22.16+ and npm. Build with `npm run build`. Deploy with `npx wrangler deploy --config dist/server/wrangler.json`. Keep non-production deployments off.
+Import SoleSergeant/ozodjonov under Workers & Pages, using the sandiq directory, branch main, Worker name sandiq, Node 22.16+ and npm. Build with `npm run build`. Deploy with `npx wrangler deploy --config dist/server/wrangler.json`. Under Settings → Build, keep automatic builds on for main, so a merge goes live by itself, and Preview builds off: this project has no preview settings, so they fail.
+
+If sign-in says the archive can't be reached, check whether the Supabase project is paused and restore it there. The free plan pauses unused projects.
 
 The two Supabase settings live in `wrangler.jsonc`, so a first deployment works without touching the dashboard. To use another Supabase project, change them there:
 
