@@ -34,7 +34,7 @@ export const POST: APIRoute = async ({ request, url, cookies, clientAddress }) =
     }
     if (body.action === 'create') {
       const own = request.headers.get('origin') === url.origin && (await isOwner(cookies.get('keystatic-gh-access-token')?.value));
-      if (!own) return json({ error: 'Sign in to your website admin with GitHub first, then come back here.' }, 403);
+      if (!own) return json({ error: 'Sign in to your website admin first, then come back here.' }, 403);
       const made = await createVault(redis, body);
       if (made === 'exists') return json({ error: 'A password has already been set. Reload the page and use it.' }, 409);
       return made === 'bad' ? json({}, 400) : json(made);

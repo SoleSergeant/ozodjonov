@@ -13,7 +13,7 @@ function Status() {
   const { site, siteError, loadSite } = useApp();
   if (siteError) return <div className="card pad"><Problem text={siteError} /><button type="button" className="quiet" onClick={loadSite}>Try again</button></div>;
   if (!site) return <p className="dim" role="status">Loading…</p>;
-  if (!site.canPublish) return <p className="notice">To publish from this device, <a href="/keystatic" target="_top">sign in to the website admin</a> with GitHub first.</p>;
+  if (!site.canPublish) return <p className="notice">To publish from this device, <a href="/keystatic" target="_top">sign in to the website admin</a> first.</p>;
   return null;
 }
 const Poster = ({ src, title }: { src: string | null; title: string }) => (src ? <img src={src} alt="" loading="lazy" /> : <span className="noposter">{title}</span>);
