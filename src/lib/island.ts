@@ -3,8 +3,9 @@
 //   island:2027:seed         JSON of the line planted at the summit
 //   island:2027:photo:<id>   the photo, base64 WebP
 //   island:2027:photos       hash: photo id -> stored size, to know how much space is used
-// Everything here needs the site's private password, photos included.
-import { authorized, env, json, redis, redisEnabled } from './server';
+// Everything here needs a password, photos included: ISLAND_PASSWORD in Vercel, or
+// SUGGESTIONS_PASSWORD (shared with /suggestions and /guestbook/admin) while that isn't set.
+import { askPassword, env, json, redis, redisEnabled } from './server';
 
 const KEY = 'island:2027';
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -15,18 +16,14 @@ const MAX_FILES = 3000;
 export const PHOTO_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 /** A response to send instead when the visitor may not go on, or null when it's the owner. */
-export function guard(request: Request, url: URL): Response | null {
+export async function guard(request: Request, url: URL, clientAddress: string): Promise<Response | null> {
   const headers = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' };
   // Only on www (and localhost), not on the blog., movie. or cv. subdomains.
   if (/^(blog|movie|cv)\./.test(url.hostname)) return new Response('Not found', { status: 404, headers });
-  const password = env('SUGGESTIONS_PASSWORD');
-  if (!password) return new Response('Set SUGGESTIONS_PASSWORD in Vercel and redeploy to open this page.', { status: 503, headers });
-  if (!authorized(request.headers.get('authorization'), password)) {
-    return new Response('Password required.', {
-      status: 401,
-      headers: { ...headers, 'WWW-Authenticate': 'Basic realm="My 2027", charset="UTF-8"' },
-    });
-  }
+  const password = env('ISLAND_PASSWORD') || env('SUGGESTIONS_PASSWORD');
+  if (!password) return new Response('Set ISLAND_PASSWORD in Vercel and redeploy to open this page.', { status: 503, headers });
+  const blocked = await askPassword(request, clientAddress, password, 'My 2027');
+  if (blocked) return blocked;
   // The browser resends the password on its own, so only accept changes made from this site's own page.
   if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== url.origin) {
     return new Response('Forbidden', { status: 403, headers });
@@ -35,8 +32,8 @@ export function guard(request: Request, url: URL): Response | null {
 }
 
 /** guard(), plus a plain answer when the database is missing. */
-export const guardApi = (request: Request, url: URL) =>
-  guard(request, url) ?? (redisEnabled ? null : json({ error: 'The database isn’t connected.' }, 503));
+export const guardApi = async (request: Request, url: URL, clientAddress: string) =>
+  (await guard(request, url, clientAddress)) ?? (redisEnabled ? null : json({ error: 'The database isn’t connected.' }, 503));
 
 export function isDay(id: string) {
   const at = new Date(`${id}T00:00:00Z`);

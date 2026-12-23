@@ -1,6 +1,6 @@
 ---
 // Private: "My 2027", a 3D island that grows with one line (and photos) a day.
-// Uses the same password as /suggestions (SUGGESTIONS_PASSWORD in Vercel; any username works).
+// Password: ISLAND_PASSWORD in Vercel, or SUGGESTIONS_PASSWORD while that isn't set (any username works).
 // The island itself lives in src/island, and is saved through /api/island.
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/500.css';
@@ -12,7 +12,7 @@ import { guard } from '../lib/island';
 
 export const prerender = false;
 
-const blocked = guard(Astro.request, Astro.url);
+const blocked = await guard(Astro.request, Astro.url, Astro.clientAddress);
 if (blocked) return blocked;
 
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');

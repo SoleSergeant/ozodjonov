@@ -98,7 +98,9 @@ async function shrink(file) {
   const blob = await new Promise(r => draw(Math.round(W * k), Math.round(H * k), 0, 0, W, H).toBlob(r, 'image/jpeg', .84)); if (!blob) throw 0;
   return { blob, thumb: draw(102, 102, (W - s) / 2, (H - s) / 2, s, s).toDataURL('image/jpeg', .72), url: URL.createObjectURL(blob) };
 }
-const uploadAll = async list => { const out = [], fresh = []; try { for (const p of list) { if (p.id) out.push({ id: p.id, thumb: p.thumb }); else { const u = await assets.upload(p.blob); fresh.push(u); out.push({ id: u.id, thumb: p.thumb }); } } } catch (e) { drop(fresh); throw e; } return { out, fresh }; };
+// An uploaded photo keeps its id, so trying again after a failed save doesn't upload it twice.
+const discard = l => { drop(l); for (const p of l) delete p.id; };
+const uploadAll = async list => { const out = [], fresh = []; try { for (const p of list) { if (!p.id) { p.id = (await assets.upload(p.blob)).id; fresh.push(p); } out.push({ id: p.id, thumb: p.thumb }); } } catch (e) { discard(fresh); throw e; } return { out, fresh }; };
 $('photo').addEventListener('change', async () => { const files = [...$('photo').files]; $('photo').value = ''; let bad = 0; for (const f of files) { if (pics.length >= MAX) { say(`A day holds up to ${MAX} photos.`); break; } try { pics.push(await shrink(f)); } catch (e) { bad++; } strip(); } if (bad) say(`${plural(bad, 'picture')} could not be opened. Try JPEG or PNG.`); render(); });
 const why = e => e && e.code === 'full' ? 'Your island’s storage is full. Remove a day or a photo to make room.' : 'That did not save. Your words are still here, so try again in a moment.';
 $('day-form').addEventListener('submit', async ev => {
@@ -111,7 +113,7 @@ $('day-form').addEventListener('submit', async ev => {
     justSaved = i; await col.set(idOf(i), doc);
     if (old) drop(old.pics.filter(p => !r.out.some(q => q.id === p.id)));
     clearForm(); const e = mine.find(x => x.i === i); if (e && World.ok) { const o = World.items().find(x => x.i === i); World.focus(o || e); World.grow(i); }
-  } catch (e) { drop(up); say(why(e)); }
+  } catch (e) { if (e.refused) discard(up); say(why(e)); }
   justSaved = null; busy = false; render();
 });
 $('seed-form').addEventListener('submit', async ev => { ev.preventDefault(); const v = $('seed').value.trim(); if (busy || !col) return; if (!v) { say('Write one line to plant.'); return; } busy = true; say(''); render();
@@ -211,7 +213,7 @@ $('sort-save').onclick = async () => {
   const days = [...new Set(batch.filter(p => p.i >= 0).map(p => p.i))].sort((a, b) => a - b); if (!days.length || busy) return;
   if (sample) { if (!tried) sample.forEach(e => put(e, [])); tried = true; for (const i of days) { let e = sample.find(x => x.i === i); if (!e) sample.push(e = { i, kind: 'moment', mood: 'calm' }); e.line = (notes[i] || '').trim(); put(e, batch.filter(p => p.i === i).slice(0, MAX)); } sample.sort((a, b) => a.i - b.i); batch = []; seen.clear(); show('sort', false); rebuild(); const e = World.ok ? World.items().find(x => x.i === days[days.length - 1]) : sample.find(x => x.i === days[0]); return step1(e); }
   busy = true; $('sort-save').disabled = true; let done = 0;
-  try { for (const i of days) { $('sort-msg').textContent = `Saving day ${done + 1} of ${days.length}`; const old = mine.find(e => e.i === i), have = old ? old.pics : [], r = await uploadAll([...have, ...batch.filter(p => p.i === i)].slice(0, MAX)), line = (notes[i] ?? (old ? old.line : '')).trim(), doc = { line, kind: old ? old.kind : 'moment', at: new Date().toISOString(), photos: r.out }; if (old && old.kind === 'mood') doc.mood = old.mood; try { await col.set(idOf(i), doc); } catch (e) { drop(r.fresh); throw e; } batch = batch.filter(p => p.i !== i); done++; } show('sort', false); say(''); if (World.ok) World.home(); }
+  try { for (const i of days) { $('sort-msg').textContent = `Saving day ${done + 1} of ${days.length}`; const old = mine.find(e => e.i === i), have = old ? old.pics : [], r = await uploadAll([...have, ...batch.filter(p => p.i === i)].slice(0, MAX)), line = (notes[i] ?? (old ? old.line : '')).trim(), doc = { line, kind: old ? old.kind : 'moment', at: new Date().toISOString(), photos: r.out }; if (old && old.kind === 'mood') doc.mood = old.mood; try { await col.set(idOf(i), doc); } catch (e) { if (e.refused) discard(r.fresh); throw e; } batch = batch.filter(p => p.i !== i); done++; } show('sort', false); say(''); if (World.ok) World.home(); }
   catch (e) { sorted(0); $('sort-msg').textContent = e && e.code === 'full' ? 'Your photo space is full. The days above were not saved.' : `${plural(done, 'day')} saved. The days above did not save, so try again in a moment.`; }
   busy = false; $('sort-save').disabled = !batch.some(p => p.i >= 0); render();
 };
