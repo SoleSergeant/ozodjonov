@@ -184,6 +184,8 @@ export class Store {
   }
 
   async lock(signedOut = false) {
+    // The island opens with this app's sign-in, so it closes with it.
+    if (this.key) void this.call('/api/app/island', { close: true }).catch(() => {});
     this.key = undefined;
     this.docs.clear();
     this.rows.clear();

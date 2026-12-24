@@ -4,7 +4,8 @@
 //   island:2027:photo:<id>   the photo, base64 WebP
 //   island:2027:photos       hash: photo id -> stored size, to know how much space is used
 // Everything here needs a password, photos included: ISLAND_PASSWORD in Vercel, or
-// SUGGESTIONS_PASSWORD while that isn't set.
+// SUGGESTIONS_PASSWORD while that isn't set. The unlocked private app opens it too (island-pass.ts).
+import { hasPass } from './island-pass';
 import { askPassword, env, json, redis, redisEnabled } from './server';
 
 const KEY = 'island:2027';
@@ -22,7 +23,9 @@ export async function guard(request: Request, url: URL, clientAddress: string): 
   if (/^(blog|movie|cv)\./.test(url.hostname)) return new Response('Not found', { status: 404, headers });
   const password = env('ISLAND_PASSWORD') || env('SUGGESTIONS_PASSWORD');
   if (!password) return new Response('Set ISLAND_PASSWORD in Vercel and redeploy to open this page.', { status: 503, headers });
-  const blocked = await askPassword(request, clientAddress, password, 'My 2027');
+  // The private app at /app shows the island too, with its own sign-in instead of this password.
+  const fromApp = redisEnabled && (await hasPass(redis, request.headers.get('cookie')).catch(() => false));
+  const blocked = fromApp ? null : await askPassword(request, clientAddress, password, 'My 2027');
   if (blocked) return blocked;
   // The browser resends the password on its own, so only accept changes made from this site's own page.
   if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== url.origin) {

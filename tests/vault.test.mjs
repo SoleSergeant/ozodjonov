@@ -2,6 +2,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { hasRedis, startRedis } from './redis.mjs';
 import * as c from '../src/app/vault/crypto.ts';
+import { hasPass, passCookies } from '../src/lib/island-pass.ts';
 import { createVault, openVault, pull, push, resetPassword, signedIn, signOut, vaultInfo } from '../src/lib/vault.ts';
 
 const keys = async (password) => {
@@ -58,8 +59,12 @@ test('the server side, against a real Redis', { skip: !hasRedis && 'redis-server
     assert.equal(await openVault(redis, {}), null);
     const other = await openVault(redis, { auth: first.secret.auth });
     assert.equal(other.wrapped, wrapped[0]);
+    const pass = passCookies(other.token, true)[0].split(';')[0];
+    assert.equal(await hasPass(redis, `a=1; ${pass}; b=2`), true, 'the app’s sign-in opens the island');
+    for (const no of [null, '', 'island-pass=', `island-pass=${'0'.repeat(64)}`, `x${pass}`]) assert.equal(await hasPass(redis, no), false);
     await signOut(redis, `Bearer ${other.token}`);
     assert.equal(await signedIn(redis, `Bearer ${other.token}`), false);
+    assert.equal(await hasPass(redis, pass), false, 'and stops with it');
   });
 
   await t.test('stores records and says what changed', async () => {
@@ -97,4 +102,9 @@ test('the server side, against a real Redis', { skip: !hasRedis && 'redis-server
     const row = (await pull(redis, 2)).rows[0];
     assert.deepEqual(await c.decrypt(await c.unwrap(second.secret, again.wrapped), row.id, row.box), { n: 1 });
   });
+});
+
+test('the island pass goes only to the island and can’t be read by scripts', () => {
+  for (const c of passCookies('a'.repeat(64), true)) assert.match(c, /^island-pass=a{64}; Path=\/(api\/)?island; Max-Age=7200; HttpOnly; SameSite=Strict; Secure$/);
+  for (const c of passCookies(null, true)) assert.match(c, /^island-pass=; .*Max-Age=0;/);
 });

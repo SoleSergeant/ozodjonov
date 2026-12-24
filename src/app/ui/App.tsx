@@ -4,6 +4,7 @@ import { addDays, dayOf, type Currency, type Entry } from '../money/types';
 import { Ctx, type App as AppContext, type Site } from './context';
 import { blank, EntrySheet, Pad, ReceiptSheet } from './Edit';
 import { Gate } from './Gate';
+import { Island } from './Island';
 import { CategoryPage, History, Home, Insights, QuickLine } from './Money';
 import { Settings } from './Settings';
 import { Blog, Movies, Suggestions } from './Website';
@@ -12,6 +13,7 @@ import type { Shared } from '../phone';
 
 const MONEY = [['home', 'Home', 'home'], ['history', 'History', 'list'], ['insights', 'Insights', 'chart-bar']] as const;
 const SITE = [['movies', 'Movies', 'movie'], ['suggestions', 'Suggestions', 'bulb'], ['blog', 'Blog', 'writing']] as const;
+const ISLAND = ['island', 'Island', 'beach'] as const;
 const hash = () => decodeURIComponent(location.hash.slice(1)) || 'home';
 
 /** `inAdmin`: shown inside Keystatic, which has its own menu and its own website tools. */
@@ -95,27 +97,29 @@ function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shar
         <nav className="side" aria-label="Menu">
           {!inAdmin && <p>Money</p>}
           {MONEY.map(link)}
-          {!inAdmin && <><p>Website</p>{SITE.map(link)}</>}
+          {!inAdmin && <><p>Website</p>{SITE.map(link)}<p>My 2027</p>{link(ISLAND)}</>}
           <div className="end">
             {link(['settings', 'Settings', 'adjustments-horizontal'])}
             <button type="button" className="sync" onClick={() => store.syncNow()} title="Sync now"><Icon name={store.sync === 'offline' ? 'cloud-off' : 'cloud-check'} size={20} />{synced}</button>
           </div>
         </nav>
-        <main ref={main}>
+        {!inAdmin && <Island shown={page === 'island'} />}
+        <main ref={main} hidden={page === 'island' && !inAdmin}>
           {isSite && <div className="sitetabs">{SITE.map(link)}</div>}
           {!isSite && page !== 'settings' && <QuickLine />}
           {page === 'history' ? <History /> : page === 'insights' ? <Insights />
             : page === 'category' && period ? <CategoryPage id={id} period={period} cur={cur === 'USD' ? 'USD' : 'UZS' as Currency} />
             : page === 'settings' ? <Settings /> : page === 'movies' ? <Movies /> : page === 'suggestions' ? <Suggestions /> : page === 'blog' ? <Blog /> : <Home />}
         </main>
-        <nav className="tabs" aria-label="Menu">
+        <nav className={inAdmin ? 'tabs' : 'tabs six'} aria-label="Menu">
           {MONEY.map(link)}
           {!inAdmin
             ? <a href="#movies" aria-current={isSite ? 'page' : undefined}><Icon name="world" />Website{suggestions > 0 && <i className="badge">{suggestions}</i>}</a>
             : link(['settings', 'Settings', 'adjustments-horizontal'])}
+          {!inAdmin && link(ISLAND)}
           <button type="button" className="plus" aria-label="Add a payment" onClick={() => setSheet('pad')}><Icon name="plus" size={28} /></button>
         </nav>
-        {!inAdmin && <a className="gear" href="#settings" aria-label="Settings" title={synced}><Icon name={store.sync === 'offline' ? 'cloud-off' : 'adjustments-horizontal'} size={24} /></a>}
+        {!inAdmin && page !== 'island' && <a className="gear" href="#settings" aria-label="Settings" title={synced}><Icon name={store.sync === 'offline' ? 'cloud-off' : 'adjustments-horizontal'} size={24} /></a>}
         {sheet === 'pad' && <Pad onClose={close} onMore={(entry) => setSheet({ entry: { ...blank(today), ...entry } })} />}
         {sheet && sheet !== 'pad' && 'entry' in sheet && <EntrySheet key={sheet.entry.id} entry={sheet.entry} onClose={close} />}
         {sheet && sheet !== 'pad' && 'file' in sheet && <ReceiptSheet file={sheet.file} onClose={close} />}

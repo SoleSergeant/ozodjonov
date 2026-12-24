@@ -4,7 +4,7 @@ import { INCOME, inSoums, toDate, type Category, type Currency, type Entry, digi
 import { useApp } from './context';
 
 const files = import.meta.glob<string>(
-  '/node_modules/@tabler/icons/icons/outline/{home,list,chart-bar,plus,x,search,adjustments-horizontal,chevron-left,chevron-right,chevron-down,calendar,backspace,basket,car,coffee,book-2,device-mobile,shopping-bag,dots,cash,heart,movie,plane,bus,gift,paw,ball-football,school,tool,scissors,music,photo,trash,lock,cloud-check,cloud-off,refresh,bulb,writing,pencil,copy,check,world,bold,italic,link,quote,h-2,eye,repeat}.svg',
+  '/node_modules/@tabler/icons/icons/outline/{home,list,chart-bar,plus,x,search,adjustments-horizontal,chevron-left,chevron-right,chevron-down,calendar,backspace,basket,car,coffee,book-2,device-mobile,shopping-bag,dots,cash,heart,movie,plane,bus,gift,paw,ball-football,school,tool,scissors,music,photo,trash,lock,cloud-check,cloud-off,refresh,bulb,writing,pencil,copy,check,world,bold,italic,link,quote,h-2,eye,repeat,beach}.svg',
   { query: '?raw', import: 'default', eager: true },
 );
 const svg = new Map(Object.entries(files).map(([path, text]) => [path.split('/').pop()!.slice(0, -4), text.replace(/<!--[\s\S]*?-->/, '').replace(/\sclass="[^"]*"/, '')]));

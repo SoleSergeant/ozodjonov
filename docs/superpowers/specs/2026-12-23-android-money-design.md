@@ -192,3 +192,7 @@ The owner has the app installed, can log a payment from the widget in about thre
 ## Left to the builder
 
 Screen details, icons, animation, chart style, library versions and code structure.
+
+## Island
+
+The island ("My 2027", `/island`) has its own place in the menu, on the phone and the laptop. It's the same page, shown inside the app. The unlocked app gives the browser a pass (an HttpOnly cookie, two hours, renewed while the island is open), so the island's password isn't asked for. The pass ends when the app locks. `/island` on its own still asks for its password.
