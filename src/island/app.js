@@ -1,6 +1,6 @@
 // Entries, saving and the controls around the world.
 import { World } from './world.js';
-import { MOODS, SAMPLE_LINES } from './sample.js';
+import { MOODS } from './moods.js';
 import { store } from './store.js';
 
 {
@@ -9,11 +9,11 @@ const DAYS = 365, UTC0 = Date.UTC(2027, 0, 1);
 const idOf = i => { const d = World.dateOf(i); return `2027-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const idxOf = id => { const m = /^2027-(\d\d)-(\d\d)$/.exec(id); if (!m) return -1; const i = Math.round((Date.UTC(2027, m[1] - 1, +m[2]) - UTC0) / 864e5); return i >= 0 && i < DAYS && idOf(i) === id ? i : -1; };
 const todayIdx = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - UTC0) / 864e5); };
-const nice = (i, o = { weekday: sample ? undefined : 'long', day: 'numeric', month: 'long' }) => World.dateOf(i).toLocaleDateString('en-GB', o);
+const nice = (i, o = { weekday: 'long', day: 'numeric', month: 'long' }) => World.dateOf(i).toLocaleDateString('en-GB', o);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-let tried = false, col = null, assets = null, state = 'loading', mine = [], wish = '', sample = null, day = 0, editing = false, editSeed = false, pics = [], busy = false, selected = null, lastToday = todayIdx(), justSaved = null;
-const entries = () => sample || mine;
+let col = null, assets = null, state = 'loading', mine = [], wish = '', day = 0, editing = false, editSeed = false, pics = [], busy = false, selected = null, lastToday = todayIdx(), justSaved = null;
+const entries = () => mine;
 const MAX = 8, src = p => p.url || '/api/island/photo/' + p.id, withPics = () => entries().filter(e => e.pics.length);
 const put = (e, p) => { e.pics = p; e.thumb = p[0] && p[0].thumb; e.more = p.length > 1; return e; };
 
@@ -29,17 +29,17 @@ function measure() { const h = ($('dock').offsetHeight || $('card').offsetHeight
 const ro = new ResizeObserver(() => measure()); ro.observe($('dock'));
 
 /* ---------- drawing the page from state ---------- */
-function rebuild() { if (World.ok) World.build(entries(), sample ? 'sample' : wish, sample ? 365 : todayIdx()); list(); render(); }
+function rebuild() { if (World.ok) World.build(entries(), wish, todayIdx()); list(); render(); }
 function render() {
   const n = mine.length, td = todayIdx(), pre = td < 0;
-  $('status').textContent = sample ? `${plural(sample.length, 'day')} grown` : state === 'loading' ? 'Opening your island…' : state === 'off' ? 'Not connected' :
+  $('status').textContent = state === 'loading' ? 'Opening your island…' : state === 'off' ? 'Not connected' :
     pre ? `${plural(-td, 'day')} until the first one` : n ? `${plural(n, 'day')} grown${td < DAYS ? `, ${plural(DAYS - 1 - td, 'day')} still to come` : ''}` : td < DAYS ? 'Nothing here yet. Today is a good start.' : 'The year is over, but you can still fill it in.';
-  show('sample-bar', !!sample); show('sample', !sample && n < 3); show('fly', entries().length > 0); show('again', withPics().length > 0); $('sample-text').textContent = tried ? 'Your own photos, on the days you took them. They are only in this browser and will be gone when you leave.' : 'A sample year with made-up days. Try it with your own photos from any year. Nothing here is saved.';
-  const live = !sample && state === 'ready', seedNow = live && (editSeed || (pre && !wish)), showDay = live && !pre && !editSeed, has = mine.find(e => e.i === day);
+  show('fly', n > 0); show('again', withPics().length > 0);
+  const live = state === 'ready', seedNow = live && (editSeed || (pre && !wish)), showDay = live && !pre && !editSeed, has = mine.find(e => e.i === day);
   show('seed-form', seedNow);
   let note = '', act = '', fn = null;
-  if (!sample && state === 'off') note = 'Your island can’t be saved right now, because the site’s database isn’t connected.';
-  else if (!sample && state === 'slow') note = 'Still trying to reach your saved days. Check your connection. The page will carry on by itself.';
+  if (state === 'off') note = 'Your island can’t be saved right now, because the site’s database isn’t connected.';
+  else if (state === 'slow') note = 'Still trying to reach your saved days. Check your connection. The page will carry on by itself.';
   else if (live && pre && wish && !editSeed) { note = `“${wish}” is planted at the summit. It grows a little with every day you add, starting 1 January.`; act = 'Change it'; fn = () => { editSeed = true; $('seed').value = wish; render(); $('seed').focus(); }; }
   else if (showDay && has && !editing) { note = `${day === td ? 'Today' : nice(day)}: “${has.line || 'a photo'}”`; act = 'Edit'; fn = () => edit(day); }
   show('note', !!note); $('note-text').textContent = note; show('note-act', !!act); $('note-act').textContent = act; $('note-act').onclick = fn;
@@ -51,7 +51,7 @@ function render() {
   show('day-cancel', editing); show('photo-btn', !!assets); show('batch-btn', !!assets && !editing && !pics.length); strip();
   view(); kindUI();
 }
-function view() { const w = World.ok; show('home', w && !World.overview); $('year').hidden = !w; $('fly').textContent = w && World.mode === 'path' ? (World.playing ? 'Pause' : 'Fly on') : 'Fly through'; if (!w || World.mode !== 'path') show('caption', false); }
+function view() { const w = World.ok; show('home', w && !World.overview); show('year', w && (mine.length > 0 || !World.overview)); document.querySelector('.track').hidden = !mine.length; $('fly').textContent = w && World.mode === 'path' ? (World.playing ? 'Pause' : 'Fly on') : 'Fly through'; if (!w || World.mode !== 'path') show('caption', false); }
 
 /* ---------- list ---------- */
 function list() {
@@ -66,12 +66,12 @@ $('journal-close').onclick = () => { show('journal', false); $('journal-open').f
 /* ---------- one day's card ---------- */
 function open(o, quiet) {
   if (!o) { show('card', false); selected = null; return; }
-  if (o.wish) { if (!sample && state === 'ready') { editSeed = true; $('seed').value = wish; render(); } World.focus(o); return; }
+  if (o.wish) { if (state === 'ready') { editSeed = true; $('seed').value = wish; render(); } World.focus(o); return; }
   const live = (World.ok && World.items().find(x => x.i === o.i)) || o; selected = o.i; if (!quiet && o.pics.length) return step1(live); if (World.ok && live.pos) World.focus(live);
   $('card-date').textContent = nice(o.i) + (o.kind === 'mood' && MOODS[o.mood] ? `, ${MOODS[o.mood][0].toLowerCase()}` : ''); $('card-line').textContent = o.line;
   const im = $('card-photo'); show('card-photo', !!o.thumb); if (o.thumb) { im.alt = `Step inside ${nice(o.i)}`; im.onerror = () => { im.onerror = null; im.src = o.thumb; }; im.src = src(o.pics[0]); im.onclick = () => step1(live); }
   const k = entries().findIndex(e => e.i === o.i); $('card-prev').disabled = k <= 0; $('card-next').disabled = k >= entries().length - 1;
-  show('card-edit', !sample); show('card-del', !sample); $('card-del').textContent = 'Remove'; show('card', true); view();
+  $('card-del').textContent = 'Remove'; show('card', true); view();
 }
 const step = d => { const l = entries(), k = l.findIndex(e => e.i === selected); if (l[k + d]) open(l[k + d]); };
 $('card-prev').onclick = () => step(-1); $('card-next').onclick = () => step(1); $('card-close').onclick = () => open(null);
@@ -132,31 +132,9 @@ if (World.ok) {
   const h = new Date().getHours(); time(h >= 8 && h < 17 ? 'day' : (h >= 6 && h < 8) || (h >= 17 && h < 20) ? 'dusk' : 'night');
 } else { $('status').textContent = ''; show('journal', true); document.querySelector('header nav .seg').hidden = true; }
 
-/* ---------- the made-up year ---------- */
-// painted stand-ins for photos in the made-up year
-function paintPic(m, seed) {
-  const h = n => { const s = Math.sin((n + seed) * 91.7 + 4.2) * 9973.13; return s - Math.floor(s); }, SK = [['#33466f', '#d9b8b4', '#e9f0f4', '#9fb5c4', '#3a5567'], ['#7fb9dc', '#fbe3d6', '#e6a9bb', '#93b873', '#4a7550'], ['#2f7fb8', '#ffe6b0', '#79a95e', '#417b4c', '#1f4a3c'], ['#6b4a6e', '#ffb067', '#c96a37', '#8d3f2b', '#3d2329']][m < 2 || m === 11 ? 0 : m < 5 ? 1 : m < 8 ? 2 : 3];
-  const big = document.createElement('canvas'), W = big.width = 1200, H = big.height = 800, x = big.getContext('2d'); let g = x.createLinearGradient(0, 0, 0, H * .7); g.addColorStop(0, SK[0]); g.addColorStop(1, SK[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const sx = W * (.2 + h(1) * .6), sy = H * (.25 + h(2) * .2); g = x.createRadialGradient(sx, sy, 0, sx, sy, 420); g.addColorStop(0, 'rgba(255,248,220,1)'); g.addColorStop(.1, 'rgba(255,240,205,.85)'); g.addColorStop(1, 'rgba(255,235,200,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let l = 0; l < 3; l++) { const y0 = H * (.52 + l * .15), f = q => y0 + Math.sin(q * .004 * (l + 1) + h(l + 5) * 9) * 60 + Math.sin(q * .013 + h(l + 8) * 9) * 18; x.fillStyle = SK[2 + l]; x.beginPath(); x.moveTo(0, H); for (let q = 0; q <= W; q += 8) x.lineTo(q, f(q)); x.lineTo(W, H); x.fill();
-    for (let t = 0; t < 26 + l * 6; t++) { const q = h(l * 90 + t + 20) * W, s = (16 + h(l * 70 + t) * 26) * (1 + l * .9); x.fillStyle = SK[Math.min(4, 3 + l)]; x.globalAlpha = .55 + l * .2; x.beginPath(); if (m < 2 || m === 11) { x.moveTo(q - s * .4, f(q) + 6); x.lineTo(q, f(q) - s * 1.7); x.lineTo(q + s * .4, f(q) + 6); } else x.ellipse(q, f(q) - s * .5, s * .6, s * .75, 0, 0, 7); x.fill(); } x.globalAlpha = 1; }
-  if (m < 2 || m === 11) { x.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 160; k++) { x.beginPath(); x.arc(h(k + 300) * W, h(k + 500) * H, 1 + h(k + 700) * 4, 0, 7); x.fill(); } }
-  const sm = document.createElement('canvas'); sm.width = sm.height = 102; sm.getContext('2d').drawImage(big, 200, 0, 800, 800, 0, 0, 102, 102);
-  const p = { thumb: sm.toDataURL('image/jpeg', .75), url: '' }; let u; Object.defineProperty(p, 'url', { get: () => u || (u = big.toDataURL('image/jpeg', .82)) }); return p;
-}
-function makeSample() {
-  const h = n => { const s = Math.sin(n * 91.7 + 4.2) * 9973.13; return s - Math.floor(s); }, out = [], seen = Array(12).fill(0);
-  for (let i = 0; i < DAYS; i++) { if (h(i) < .14) continue; const m = World.dateOf(i).getMonth(), pool = SAMPLE_LINES[m], [k, line, md] = pool[seen[m]++ % pool.length], e = { i, line, kind: k, mood: md };
-    put(e, h(i + 777) < .13 ? Array.from({ length: 1 + Math.floor(h(i + 31) * 3) }, (_, k) => paintPic(m, i * 7 + k)) : []);
-    out.push(e); }
-  return out;
-}
-$('sample').onclick = () => { open(null); show('journal', false); show('back', false); tried = false; sample = makeSample(); say(''); rebuild(); if (World.ok) World.home(); };
-$('sample-exit').onclick = () => { open(null); show('back', false); sample = null; tried = false; $('scrub').value = 0; rebuild(); if (World.ok) World.home(); };
-
 /* ---------- stepping inside a day ---------- */
 let at = 0, auto = 0, inDay = null, backTo = null; const seen = new Set(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const now = () => sample ? 365 : Math.min(todayIdx(), 365);
+const now = () => Math.min(todayIdx(), 365);
 const ago = i => { const n = now() - i; if (n <= 0) return 'Today'; if (n === 1) return 'Yesterday'; const a = World.dateOf(i), b = World.dateOf(now()), m = b.getMonth() - a.getMonth() + (b.getFullYear() - a.getFullYear()) * 12; if (m && a.getDate() === b.getDate()) return `${plural(m, 'month')} ago today`; if (n < 14) return n === 7 ? 'A week ago today' : `${n} days ago`; return n < 60 ? `${Math.round(n / 7)} weeks ago` : `${Math.floor(n / 30.4)} months ago`; };
 function step1(o) { show('card', false); show('back', false); show('journal', false); show('caption', false); if (World.ok) World.enter(o, () => inside(o)); else inside(o); }
 // a soft wash of the photo's own colours, for screens it does not fill
@@ -185,7 +163,7 @@ function memory(exact) {
   let pool = l.filter(e => !seen.has(e.i) && (!exact || now() - e.i > 13)); if (!pool.length && !exact) { seen.clear(); pool = l.filter(e => e !== inDay); } return pool[Math.floor(Math.random() * pool.length)] || null;
 }
 let invited = false;
-function invite() { if (invited || sample || state !== 'ready') return; const e = memory(true); invited = true; if (!e) return; $('back-img').src = e.thumb; $('back-when').textContent = ago(e.i); $('back-line').textContent = e.line; $('back-go').onclick = () => step1((World.ok && World.items().find(x => x.i === e.i)) || e); show('back', true); }
+function invite() { if (invited || state !== 'ready') return; const e = memory(true); invited = true; if (!e) return; $('back-img').src = e.thumb; $('back-when').textContent = ago(e.i); $('back-line').textContent = e.line; $('back-go').onclick = () => step1((World.ok && World.items().find(x => x.i === e.i)) || e); show('back', true); }
 $('back-x').onclick = () => show('back', false);
 $('again').onclick = () => { const e = memory(); if (e) step1((World.ok && World.items().find(x => x.i === e.i)) || e); };
 $('in-another').onclick = () => { const e = memory(); if (e) { $('inside').style.animation = 'none'; void $('inside').offsetWidth; $('inside').style.animation = ''; inside(e); if (World.ok) { World.hold(false); World.enter(World.items().find(x => x.i === e.i) || e, () => { if (!$('inside').hidden) World.hold(true); }); } } };
@@ -195,29 +173,28 @@ $('in-another').onclick = () => { const e = memory(); if (e) { $('inside').style
 async function taken(file) { const s = new TextDecoder('latin1').decode(await file.slice(0, 524288).arrayBuffer()), l = (s.match(/(?:19|20)\d\d:(?:0[1-9]|1[0-2]):(?:0[1-9]|[12]\d|3[01]) [0-2]\d:[0-5]\d:[0-5]\d/g) || []).filter(d => d > '1995').sort(); return l[0] || ''; }
 let batch = [], notes = {};
 async function sortIn(input) {
-  const files = [...input.files]; input.value = ''; if (!files.length) return; const own = !sample; batch = []; notes = {}; let bad = 0; open(null); show('back', false); show('sort', true); $('groups').replaceChildren(); $('sort-save').disabled = true; $('sort-save').textContent = 'Reading…'; $('sort-msg').textContent = ''; const run = sortIn.run = {};
-  for (const [k, f] of files.entries()) { $('sort-note').textContent = `Reading photo ${k + 1} of ${files.length}`; try { const when = await taken(f), p = await shrink(f); if (sortIn.run !== run) return; const id = own ? when.slice(0, 10).replace(/:/g, '-') : when && '2027-' + when.slice(5, 10).replace(':', '-'); let i = idxOf(id || ''); if (own && i > todayIdx()) i = -1; batch.push({ ...p, when, i }); } catch (e) { bad++; } }
+  const files = [...input.files]; input.value = ''; if (!files.length) return; batch = []; notes = {}; let bad = 0; open(null); show('back', false); show('sort', true); $('groups').replaceChildren(); $('sort-save').disabled = true; $('sort-save').textContent = 'Reading…'; $('sort-msg').textContent = ''; const run = sortIn.run = {};
+  for (const [k, f] of files.entries()) { $('sort-note').textContent = `Reading photo ${k + 1} of ${files.length}`; try { const when = await taken(f), p = await shrink(f); if (sortIn.run !== run) return; const id = when.slice(0, 10).replace(/:/g, '-'); let i = idxOf(id || ''); if (i > todayIdx()) i = -1; batch.push({ ...p, when, i }); } catch (e) { bad++; } }
   if (sortIn.run !== run) return; batch.sort((a, b) => a.when < b.when ? -1 : 1); sorted(bad);
 }
 function sorted(bad) {
-  const days = [...new Set(batch.filter(p => p.i >= 0).map(p => p.i))].sort((a, b) => a - b), lost = batch.filter(p => p.i < 0), over = days.some(i => batch.filter(p => p.i === i).length + (sample ? 0 : (mine.find(e => e.i === i) || put({}, [])).pics.length) > MAX);
+  const days = [...new Set(batch.filter(p => p.i >= 0).map(p => p.i))].sort((a, b) => a - b), lost = batch.filter(p => p.i < 0), over = days.some(i => batch.filter(p => p.i === i).length + (mine.find(e => e.i === i) || put({}, [])).pics.length > MAX);
   $('sort-note').textContent = [batch.length ? 'Each photo goes to the day it was taken. Add a line where you want one.' : 'None of those pictures could be opened. Try JPEG or PNG.', over ? `A day keeps its first ${MAX} photos.` : '', bad && batch.length ? `${plural(bad, 'picture')} could not be opened.` : ''].filter(Boolean).join(' ');
   const pic = p => { const im = document.createElement('img'); im.src = p.thumb; im.alt = ''; return im; }, sec = (t, ...kids) => { const s = document.createElement('section'), h = document.createElement('h3'), d = document.createElement('div'); h.textContent = t; d.className = 'pics'; d.append(...kids); s.append(h, d); return s; };
-  $('groups').replaceChildren(...(lost.length ? [sec(sample ? 'No date found. Pick one, or leave them out.' : 'No 2027 date found. Pick a day, or leave them out.', ...lost.map(p => { const l = document.createElement('label'), d = document.createElement('input'); d.type = 'date'; d.min = '2027-01-01'; d.max = idOf(sample ? 364 : Math.max(0, Math.min(364, todayIdx()))); d.setAttribute('aria-label', 'Day for this photo'); d.onchange = () => { const i = idxOf(d.value); if (i >= 0 && d.value <= d.max) { p.i = i; sorted(0); } }; l.append(pic(p), d); return l; }))] : []),
-    ...days.map(i => { const s = sec(nice(i), ...batch.filter(p => p.i === i).map(pic)), t = document.createElement('input'), old = !sample && mine.find(e => e.i === i); t.maxLength = 200; t.placeholder = 'One line, if you like'; t.setAttribute('aria-label', `Line for ${nice(i)}`); t.value = notes[i] ?? (old ? old.line : ''); t.oninput = () => { notes[i] = t.value; }; s.append(t); return s; }));
+  $('groups').replaceChildren(...(lost.length ? [sec('No 2027 date found. Pick a day, or leave them out.', ...lost.map(p => { const l = document.createElement('label'), d = document.createElement('input'); d.type = 'date'; d.min = '2027-01-01'; d.max = idOf(Math.max(0, Math.min(364, todayIdx()))); d.setAttribute('aria-label', 'Day for this photo'); d.onchange = () => { const i = idxOf(d.value); if (i >= 0 && d.value <= d.max) { p.i = i; sorted(0); } }; l.append(pic(p), d); return l; }))] : []),
+    ...days.map(i => { const s = sec(nice(i), ...batch.filter(p => p.i === i).map(pic)), t = document.createElement('input'), old = mine.find(e => e.i === i); t.maxLength = 200; t.placeholder = 'One line, if you like'; t.setAttribute('aria-label', `Line for ${nice(i)}`); t.value = notes[i] ?? (old ? old.line : ''); t.oninput = () => { notes[i] = t.value; }; s.append(t); return s; }));
   $('sort-save').disabled = !days.length; $('sort-save').textContent = days.length ? `Grow ${plural(days.length, 'day')}` : 'Grow';
 }
-$('batch').addEventListener('change', () => sortIn($('batch'))); $('try').addEventListener('change', () => sortIn($('try')));
+$('batch').addEventListener('change', () => sortIn($('batch')));
 $('sort-cancel').onclick = () => { if (busy) return; sortIn.run = null; batch = []; show('sort', false); };
 $('sort-save').onclick = async () => {
   const days = [...new Set(batch.filter(p => p.i >= 0).map(p => p.i))].sort((a, b) => a - b); if (!days.length || busy) return;
-  if (sample) { if (!tried) sample.forEach(e => put(e, [])); tried = true; for (const i of days) { let e = sample.find(x => x.i === i); if (!e) sample.push(e = { i, kind: 'moment', mood: 'calm' }); e.line = (notes[i] || '').trim(); put(e, batch.filter(p => p.i === i).slice(0, MAX)); } sample.sort((a, b) => a.i - b.i); batch = []; seen.clear(); show('sort', false); rebuild(); const e = World.ok ? World.items().find(x => x.i === days[days.length - 1]) : sample.find(x => x.i === days[0]); return step1(e); }
   busy = true; $('sort-save').disabled = true; let done = 0;
   try { for (const i of days) { $('sort-msg').textContent = `Saving day ${done + 1} of ${days.length}`; const old = mine.find(e => e.i === i), have = old ? old.pics : [], r = await uploadAll([...have, ...batch.filter(p => p.i === i)].slice(0, MAX)), line = (notes[i] ?? (old ? old.line : '')).trim(), doc = { line, kind: old ? old.kind : 'moment', at: new Date().toISOString(), photos: r.out }; if (old && old.kind === 'mood') doc.mood = old.mood; try { await col.set(idOf(i), doc); } catch (e) { if (e.refused) discard(r.fresh); throw e; } batch = batch.filter(p => p.i !== i); done++; } show('sort', false); say(''); if (World.ok) World.home(); }
   catch (e) { sorted(0); $('sort-msg').textContent = e && e.code === 'full' ? 'Your photo space is full. The days above were not saved.' : `${plural(done, 'day')} saved. The days above did not save, so try again in a moment.`; }
   busy = false; $('sort-save').disabled = !batch.some(p => p.i >= 0); render();
 };
-async function space() { $('space').textContent = ''; if (sample || !assets || !assets.list) return; try { const { usage: u } = await assets.list(); const full = Math.max(u.bytes / u.maxBytes, u.files / u.maxFiles); if (u.files) $('space').textContent = `${plural(u.files, 'photo')} saved, ${Math.max(1, Math.round(full * 100))}% of your photo space used`; } catch (e) {} }
+async function space() { $('space').textContent = ''; if (!assets || !assets.list) return; try { const { usage: u } = await assets.list(); const full = Math.max(u.bytes / u.maxBytes, u.files / u.maxFiles); if (u.files) $('space').textContent = `${plural(u.files, 'photo')} saved, ${Math.max(1, Math.round(full * 100))}% of your photo space used`; } catch (e) {} }
 
 /* ---------- saved data ---------- */
 const clean = (id, v) => { const i = idxOf(id); if (i < 0) return null; const e = { i, line: String(v.line || '').slice(0, 400), kind: ['win', 'moment', 'mood'].includes(v.kind) ? v.kind : 'moment', mood: Object.hasOwn(MOODS, v.mood) ? v.mood : 'calm' };
@@ -227,11 +204,11 @@ function connect() {
   store.subscribe(docs => {
     mine = Object.entries(docs).map(([id, v]) => clean(id, v)).filter(Boolean).sort((a, b) => a.i - b.i); wish = docs.seed ? String(docs.seed.line || '').slice(0, 200) : '';
     col = store; assets = store.photos; state = 'ready';
-    if (sample) return; rebuild(); invite(); if (justSaved !== null && World.ok) World.grow(justSaved);
+    rebuild(); invite(); if (justSaved !== null && World.ok) World.grow(justSaved);
   }, off => { if (state === 'ready') return; state = off ? 'off' : 'slow'; render(); });
 }
 day = Math.max(0, Math.min(364, todayIdx()));
 // the page can stay open past midnight
-setInterval(() => { const t = todayIdx(); if (t === lastToday) return; const follow = day === lastToday || lastToday < 0; lastToday = t; if (follow && !$('line').value && !editing) day = Math.max(0, Math.min(364, t)); if (!sample) rebuild(); }, 30000);
+setInterval(() => { const t = todayIdx(); if (t === lastToday) return; const follow = day === lastToday || lastToday < 0; lastToday = t; if (follow && !$('line').value && !editing) day = Math.max(0, Math.min(364, t)); rebuild(); }, 30000);
 rebuild(); connect();
 }

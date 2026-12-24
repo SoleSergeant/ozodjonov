@@ -81,8 +81,8 @@ input:is(:not([type]),[type=search],[type=date]){min-height:44px;border:1px soli
 #in-prev{left:14px}#in-next{right:14px}.arrow:disabled{display:none}
 #msg{font-size:15px;font-weight:500;color:var(--hot)}
 #msg:empty{display:none}
-#sample-bar,#note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#note p,#sample-bar p{flex:1 1 260px;overflow-wrap:anywhere}
+#note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#note p{flex:1 1 260px;overflow-wrap:anywhere}
 #year{display:flex;gap:12px;align-items:center}
 .track{flex:1}
 #scrub{width:100%;margin:0;height:24px;accent-color:var(--hot);display:block}

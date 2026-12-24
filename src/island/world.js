@@ -1,6 +1,6 @@
 // The 3D world: terrain, spiral of days, plants, sky, camera. Exposes `World`.
 import * as T from 'three';
-import { MOODS } from './sample.js';
+import { MOODS } from './moods.js';
 
 export const World = (() => {
 const TAU = Math.PI * 2, N = 365;
