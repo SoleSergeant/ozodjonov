@@ -34,7 +34,7 @@ const card = /^\/blog\/[^/]+$/.test(route) ? route.slice(1)
   : route.startsWith('/cv') ? 'cv'
   : 'home';
 // The number is only there so apps that saved the old picture fetch the new one.
-const ogImage = `${hosts.main}/og/${card}.png?v=2`;
+const ogImage = `${hosts.main}/og/${card}.png?v=3`;
 // The same links on every page; the one you're in is blue.
 const path = Astro.url.pathname;
 const nav = [
@@ -108,8 +108,8 @@ const sections = [
     <header class="wrap flex flex-wrap items-center gap-x-6 gap-y-1 py-4 md:h-[92px] md:py-0 print:hidden">
       <a href={url('main')} class="-my-1.5 py-1.5 transition hover:opacity-80">
         {/* Only one logo shows per theme; lazy loading means the hidden one isn't downloaded. */}
-        <img src="/logo-light.svg" alt={site.fullName} width="458" height="96" loading="lazy" class="logo-for-dark h-7 w-auto sm:h-8" />
-        <img src="/logo.svg" alt={site.fullName} width="458" height="96" loading="lazy" class="logo-for-light h-7 w-auto sm:h-8" />
+        <img src="/logo-light.svg" alt={site.fullName} width="518" height="96" loading="lazy" class="logo-for-dark h-7 w-auto sm:h-8" />
+        <img src="/logo.svg" alt={site.fullName} width="518" height="96" loading="lazy" class="logo-for-light h-7 w-auto sm:h-8" />
       </a>
       <nav aria-label="Main" class="order-last flex w-full justify-between gap-x-3 text-[15px] md:order-none md:ml-auto md:w-auto md:gap-x-[30px] md:text-base">
         {nav.map((l) => (

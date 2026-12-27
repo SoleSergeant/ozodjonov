@@ -4,6 +4,7 @@
 import sharp from 'sharp';
 import path from 'node:path';
 import { site } from '../data/site.js';
+import { headshot } from './headshot';
 
 const FONTS = path.join(process.cwd(), 'src/assets/fonts');
 const FG = '#12141c', DIM = '#5d6272', ACCENT = '#3346e8';
@@ -35,15 +36,6 @@ const box = (w: number, h: number, r: number, fill: string) =>
 const rounded = (img: sharp.Sharp, w: number, h: number, r: number) =>
   img.resize(w, h, { fit: 'cover' }).composite([{ input: box(w, h, r, '#fff'), blend: 'dest-in' }]).png().toBuffer();
 
-/** The headshot, cropped to the same framing as components/Headshot.astro. */
-async function photo(w: number, h: number) {
-  const file = path.join(process.cwd(), 'public', site.photo);
-  const zoom = 1.45, W = Math.round(w * zoom), H = Math.round(h * zoom);
-  const big = await sharp(file).rotate().resize(W, H, { fit: 'cover' }).toBuffer();
-  const crop = await sharp(big).extract({ left: Math.round((W - w) * 0.51), top: Math.round((H - h) * 0.42), width: w, height: h }).toBuffer();
-  return rounded(sharp(crop), w, h, 40);
-}
-
 const download = async (url: string) => {
   // Posters uploaded in the admin are files of this site.
   if (url.startsWith('/')) return path.join(process.cwd(), 'public', url);
@@ -57,7 +49,7 @@ export async function card(opts: { lines: Line[]; address: string; photo?: boole
   let width = 1200 - PAD * 2;
 
   if (opts.photo && site.photo) {
-    layers.push({ input: await photo(378, 434), left: 1200 - PAD - 378, top: 98 });
+    layers.push({ input: await rounded(await headshot(), 378, 434, 40), left: 1200 - PAD - 378, top: 98 });
     width = 630;
   } else if (opts.posters?.length) {
     // Four posters in a white box. If they can't be fetched, the card is just the words.
