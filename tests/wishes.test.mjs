@@ -99,7 +99,7 @@ test('devices are told, with a signature they can check, and gone ones are forgo
     const calls = [];
     const http = async (url, init) => { calls.push([url, init]); return new Response(null, { status: url.includes('gone') ? 410 : 201 }); };
     assert.equal(await tellOwner(redis, http), 1);
-    const [, init] = calls.find(([u]) => u.includes('one'));
+    const [, init] = calls.find(([u]) => u.endsWith('/one'));
     assert.equal(init.body, undefined); // no words are sent
     const [, t, k] = /^vapid t=(\S+), k=(\S+)$/.exec(init.headers.Authorization);
     assert.equal(k, keys[0]);
