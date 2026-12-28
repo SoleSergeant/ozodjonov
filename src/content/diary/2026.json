@@ -1136,6 +1136,16 @@
       "rewatch": false,
       "uzbek": false,
       "series": true
+    },
+    {
+      "title": "I Play Rocky",
+      "watched": "2026-12-28",
+      "released": 2026,
+      "rating": "5",
+      "verdict": "The movie's me",
+      "rewatch": false,
+      "uzbek": false,
+      "series": false
     }
   ]
 }
