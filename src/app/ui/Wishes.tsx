@@ -1,5 +1,7 @@
 // New Year wishes from /new-year: reading, approving, and hearing about new ones.
 import { useEffect, useState } from 'react';
+import { longFor } from '../../lib/places';
+import cloth from '../../new-year/art/cloth.webp';
 import { look } from '../../new-year/motifs';
 import type { Wish } from '../../lib/wishes';
 import { phone } from '../phone';
@@ -7,8 +9,23 @@ import { useApp } from './context';
 import { Problem, Sheet, Toggle, useWork } from './parts';
 import { Status } from './Website';
 
+type Placed = Wish & { x: number; y: number }; // the site gives every wish a place
 const when = (t: number) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
+/** Where a wish will lie: the part of the cloth around the place its guest chose, with everything already there. */
+function Spot({ wish, sewn }: { wish: Placed; sewn: Placed[] }) {
+  const wide = 1480, left = Math.max(-46, Math.min(longFor([...sewn, wish]) + 46 - wide, wish.x - wide / 2));
+  const piece = (w: Placed) => <image key={w.id} href={look(w)?.picture} x={w.x - 63} y={w.y - 63} width="126" height="126" />;
+  return (
+    <svg className="spot" viewBox={`${left} -46 ${wide} 992`} role="img" aria-label={`Where ${wish.name}’s wish will lie on the cloth`}>
+      <image href={cloth.src} width="1440" height="900" />
+      <g opacity=".55">{sewn.map(piece)}</g>
+      <circle cx={wish.x} cy={wish.y} r="80" />
+      {piece(wish)}
+    </svg>
+  );
+}
 
 /** Turns telling this device on and off. */
 function Tell() {
@@ -19,8 +36,13 @@ function Tell() {
   const canPush = !phone && 'serviceWorker' in navigator && 'PushManager' in window;
   const device = async () => (await navigator.serviceWorker.getRegistration('/app')) ?? Promise.reject(new Error('Reload the app, then try again.'));
   useEffect(() => {
-    if (phone) setOn(phone.wishes?.() === 'on');
-    else if (canPush) device().then((r) => r.pushManager.getSubscription()).then((s) => setOn(!!s), () => setOn(false));
+    if (phone) {
+      const look = () => setOn(phone!.wishes?.() === 'on');
+      look();
+      addEventListener('phone-wishes', look); // the app may only now be getting its pass (App.tsx)
+      return () => removeEventListener('phone-wishes', look);
+    }
+    if (canPush) device().then((r) => r.pushManager.getSubscription()).then((s) => setOn(!!s), () => setOn(false));
   }, []);
 
   if (phone && !phone.setWishes) return <p className="notice">To hear about new wishes on this phone, install version 1.2 of the app.</p>;
@@ -42,6 +64,7 @@ function Tell() {
     <div className="card pad">
       <Toggle label="Tell me about new wishes on this device" checked={!!on} onChange={(v) => { if (!busy) void set(v); }} />
       {error && <Problem text={error} />}
+      {phone && on && phone.canNotify?.() === false && <Problem text="Android is blocking this app’s notifications. Allow them in the phone’s settings: Apps, Money, Notifications." />}
       {phone && on && <p className="dim">The phone looks for new ones about every 15 minutes, and less often while it’s asleep.</p>}
     </div>
   );
@@ -52,6 +75,13 @@ export function Wishes() {
   const [asked, setAsked] = useState<Wish | null>(null);
   const { busy, error, run } = useWork();
   useEffect(() => { void loadSite(); }, []); // new ones may have come since the app was opened
+  // They are on the screen now, so nothing has to say that they wait.
+  const newest = site?.wishes.pending[0]?.at ?? 0;
+  useEffect(() => {
+    if (!site) return;
+    phone?.wishesSeen?.(newest);
+    if (!phone) void navigator.serviceWorker?.getRegistration('/app').then((r) => r?.getNotifications({ tag: 'wish' })).then((all) => all?.forEach((n) => n.close())).catch(() => {});
+  }, [!site, newest]);
   const act = (action: 'approve' | 'delete', w: Wish) => run(async () => {
     await store.ask('/api/app/wishes', { action, id: w.id });
     const { pending, sewn } = site!.wishes;
@@ -60,12 +90,14 @@ export function Wishes() {
     setAsked(null);
     toast(action === 'approve' ? `${w.name}’s wish is on the cloth` : 'Wish deleted');
   });
+  const sewnNow = (site?.wishes.sewn ?? []) as Placed[];
   const item = (w: Wish, waiting: boolean) => (
     <article key={w.id} className="card pad wish">
       <img src={look(w)?.picture} alt={w.motif === 'own' ? 'A naqsh they drew' : look(w)?.name ?? ''} width="64" height="64" />
       <div className="grow">
         <p className="said">{w.wish}</p>
         <p className="dim">{w.name}, {when(w.at)}</p>
+        {waiting && <Spot wish={w as Placed} sewn={sewnNow} />}
         <div className="actions">
           {waiting && <button type="button" className="soft" disabled={busy} onClick={() => act('approve', w)}>Approve</button>}
           <button type="button" className="text" disabled={busy} onClick={() => setAsked(w)}>Delete</button>
@@ -84,7 +116,7 @@ export function Wishes() {
       {site?.wishes.pending.map((w) => item(w, true))}
       {!!site?.wishes.sewn.length && <h3 className="head">On the cloth<span>{site.wishes.sewn.length}</span></h3>}
       {site?.wishes.sewn.map((w) => item(w, false))}
-      {asked && <Sheet title="Delete this wish?" onClose={() => setAsked(null)}><p>{asked.name}’s wish will be gone from the cloth for good.</p>{error && <Problem text={error} />}<div className="actions"><button type="button" className="danger solid" disabled={busy} onClick={() => act('delete', asked)}>Delete</button><button type="button" className="text" onClick={() => setAsked(null)}>Keep it</button></div></Sheet>}
+      {asked && <Sheet title="Delete this wish?" onClose={() => setAsked(null)}><p>{asked.name}’s wish will be gone for good, and its place will be free for someone else.</p>{error && <Problem text={error} />}<div className="actions"><button type="button" className="danger solid" disabled={busy} onClick={() => act('delete', asked)}>Delete</button><button type="button" className="text" onClick={() => setAsked(null)}>Keep it</button></div></Sheet>}
     </div>
   );
 }

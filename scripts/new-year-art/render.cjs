@@ -13,7 +13,6 @@ const DARK = '#1d1514';
 window.pictures = {
   'cloth.webp': () => make(1440, 900, 1.7, .76, scenes.suzani),
   // On a phone: only the edge of the table, where the chalk begins.
-  'cloth-phone.webp': () => make(520, 400, 2.2, .78, () => { c.translate(-520, -380); scenes.suzani(); }),
   // The unsewn cloth, repeated under the table for as long as wishes keep coming.
   'chalk.webp': () => make(500, 500, 2, .72, () => {
     linen(500, 500, DARK);
@@ -55,7 +54,7 @@ window.pictures['plate-chalk.webp'] = () => make(110, 110, 3, .85, () => { c.tra
   await page.setContent('<body></body>');
   await page.addScriptTag({ content: code });
   fs.mkdirSync(out, { recursive: true });
-  const replaced = /^(cloth|cloth-phone|chalk|ikat|table|bowl|pot|share|anor|bodom|kalampir|oy|shox|somsa|manti|kabob|lagmon|holva)\./;
+  const replaced = /^(cloth|chalk|ikat|table|bowl|pot|share|anor|bodom|kalampir|oy|shox|somsa|manti|kabob|lagmon|holva)\./;
   for (const name of await page.evaluate(() => Object.keys(pictures))) {
     if (replaced.test(name)) continue;
     const file = Buffer.from((await page.evaluate((n) => pictures[n](), name)).split(',')[1], 'base64');

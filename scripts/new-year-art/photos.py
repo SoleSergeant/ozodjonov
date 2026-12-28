@@ -3,7 +3,7 @@
 # photos/ was made with Seedream 5.5 from the drawings (draw.js, scenes.js, sheets/), which is why everything lies where it was drawn.
 import os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../src/new-year/art'); L = Image.LANCZOS
 def photo(n): return Image.open(f'{HERE}/photos/{n}.webp')
 def save(im, n, q=80): im.save(f'{OUT}/{n}', quality=q, method=6); print(n, os.path.getsize(f'{OUT}/{n}') // 1024, 'KB')
@@ -12,7 +12,6 @@ cloth = photo('cloth').convert('RGB').resize((2720, 1700), L) # 1440 x 900 in th
 K = 2720 / 1440
 box = lambda x, y, w, h: cloth.crop(tuple(round(v * K) for v in (x, y, x + w, y + h)))
 save(cloth.resize((2448, 1530), L), 'cloth.webp', 78)
-save(box(520, 380, 520, 400), 'cloth-phone.webp', 80)
 save(photo('table').convert('RGB').resize((1526, 1440), L), 'table.webp', 78)
 
 # One repeat of the ikat cushion, turned upright, for the strip beside the tea table.
@@ -21,6 +20,10 @@ line = g - g.mean(1, keepdims=True); score = {p: np.abs(line[:, p:p + 700] - lin
 P = min(score, key=score.get); s = np.asarray(band).astype(float); e = 26; f = np.linspace(0, 1, e)[None, :, None]
 piece = s[:, 60:60 + P].copy(); piece[:, :e] = piece[:, :e] * f + s[:, 60 + P:60 + P + e] * (1 - f); print('ikat repeat', P)
 save(ImageEnhance.Brightness(Image.fromarray(piece.astype('uint8')).rotate(90, expand=True).resize((106, round(106 * P / 188)), L)).enhance(1.25), 'ikat.webp', 85)
+# The same ikat as the floor under the whole cloth, mirrored both ways so that no seam shows.
+tile = Image.open(f'{OUT}/ikat.webp').convert('RGB'); w, h = tile.size; floor = Image.new('RGB', (w * 2, h * 2))
+floor.paste(tile, (0, 0)); floor.paste(ImageOps.mirror(tile), (w, 0)); floor.paste(ImageOps.flip(floor.crop((0, 0, w * 2, h))), (0, h))
+save(floor, 'floor.webp', 85)
 
 # The bare cotton, evened out and made to repeat.
 a = np.asarray(box(1085, 560, 340, 330).resize((640, 620), L)).astype(float)

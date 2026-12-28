@@ -15,5 +15,5 @@
         <item quantity="one">A new wish for the cloth</item>
         <item quantity="other">%d wishes are waiting</item>
     </plurals>
-    <string name="wish_text">Open the app to read and approve.</string>
+    <string name="wish_text">Open the app to read, see its place and approve.</string>
 </resources>

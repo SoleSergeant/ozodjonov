@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hasRedis, startRedis } from './redis.mjs';
-import { addWish, approveWish, cleanWish, deleteWish, pendingWishes, sewnWishes } from '../src/lib/wishes.ts';
+import { addWish, approveWish, cleanWish, clothNow, deleteWish, pendingWishes, sewnWishes } from '../src/lib/wishes.ts';
+import { DISHES, firstFree, fits, longFor, near, settle } from '../src/lib/places.ts';
 import { addDevice, goodDevice, knownPhone, newPhone, publicKey, tellOwner } from '../src/lib/notify.ts';
 
 const good = { name: '  Nodira ', wish: 'Health for\n my parents', motif: 'oy' };
@@ -30,8 +31,8 @@ test('only addresses that browsers hand out are ever called', () => {
 test('wishes wait, are sewn in order, and can be removed', { skip: !hasRedis }, async () => {
   const { redis, stop } = await startRedis();
   try {
-    const a = await addWish(redis, cleanWish(good));
-    const b = await addWish(redis, cleanWish({ ...good, name: 'O‘tkir "x"}', motif: 'own', drawing: 'm1AbCd' }));
+    const { id: a } = await addWish(redis, cleanWish(good));
+    const { id: b } = await addWish(redis, cleanWish({ ...good, name: 'O‘tkir "x"}', motif: 'own', drawing: 'm1AbCd' }));
     assert.equal((await pendingWishes(redis)).length, 2);
     assert.deepEqual(await sewnWishes(redis), []);
     await approveWish(redis, b);
@@ -45,6 +46,45 @@ test('wishes wait, are sewn in order, and can be removed', { skip: !hasRedis }, 
     assert.deepEqual(await pendingWishes(redis), []);
     await deleteWish(redis, b);
     assert.deepEqual((await sewnWishes(redis)).map((w) => w.id), [a]);
+  } finally { stop(); }
+});
+
+test('a place is free only when nothing else lies there', () => {
+  assert.ok(fits({ x: 900, y: 450 }, []));
+  for (const d of DISHES) assert.ok(!fits(d, []), d.what);
+  for (const p of [{ x: 20, y: 450 }, { x: 900, y: 10 }, { x: 900, y: 890 }, { x: 99999, y: 450 }, { x: NaN, y: 450 }]) assert.ok(!fits(p, []));
+  assert.ok(!fits({ x: 950, y: 450 }, [{ x: 900, y: 450 }]));
+  const next = near({ x: 910, y: 455 }, [{ x: 900, y: 450 }]);
+  assert.ok(fits(next, [{ x: 900, y: 450 }]) && Math.hypot(next.x - 910, next.y - 455) < 135);
+  // However many come, and however carelessly they choose, there is room for one more and nobody falls off the edge.
+  const taken = [];
+  for (let i = 0; i < 300; i++) {
+    const p = i % 3 ? near({ x: (i * 7919) % longFor(taken), y: (i * 104729) % 900 }, taken) : firstFree(taken);
+    assert.ok(p && fits(p, taken), `guest ${i}`);
+    taken.push(p);
+  }
+  assert.ok(taken.every((p) => p.x + 70 <= longFor(taken)));
+  const kept = { x: 900, y: 450 }, [, moved] = settle([kept, {}]);
+  assert.ok(fits(moved, [kept]));
+});
+
+test('a place can be taken once, also by two guests at the same moment', { skip: !hasRedis }, async () => {
+  const { redis, stop } = await startRedis();
+  try {
+    assert.ok(cleanWish({ ...good, x: 1.5, y: 2 }).error && cleanWish({ ...good, x: 900 }).error && cleanWish({ ...good, x: '900', y: 450 }).error);
+    const w = cleanWish({ ...good, x: 900, y: 450 });
+    const both = await Promise.all([addWish(redis, w), addWish(redis, { ...w, x: 930 })]);
+    assert.equal(both.filter((a) => a === 'taken').length, 1);
+    const { id, x } = both.find((a) => a !== 'taken');
+    assert.equal(await addWish(redis, w), 'taken'); // while it waits
+    await approveWish(redis, id);
+    assert.equal(await addWish(redis, w), 'taken'); // and once it is on the cloth
+    assert.deepEqual((await clothNow(redis)).sewn.map((s) => [s.x, s.y]), [[x, 450]]);
+    const loose = await Promise.all(Array.from({ length: 4 }, () => addWish(redis, cleanWish(good))));
+    assert.ok(loose.every((a) => a.id));
+    assert.equal(new Set(loose.map((a) => `${a.x} ${a.y}`)).size, 4);
+    await deleteWish(redis, id);
+    assert.ok((await addWish(redis, w)).id); // free again
   } finally { stop(); }
 });
 

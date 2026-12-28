@@ -4,7 +4,7 @@ import { env, json, redis, redisEnabled } from '../../../lib/server';
 import { signedIn } from '../../../lib/vault';
 import { addFilm, addPost, cleanFilm, cleanPost, PublishError } from '../../../lib/publish';
 import { deleteSuggestion, inDiary, listSuggestions, searchFilms, tmdbEnabled } from '../../../lib/suggestions';
-import { pendingWishes, sewnWishes } from '../../../lib/wishes';
+import { clothNow } from '../../../lib/wishes';
 import { posterUrl } from '../../../lib/films.js';
 import { allEntries } from '../../../data/movies.js';
 
@@ -32,7 +32,7 @@ export const GET = handle(async ({ url, cookies }) => {
     const results = tmdbEnabled ? await searchFilms(q) : [];
     return json({ results: results.map((r) => ({ ...r, seen: inDiary(r.title, r.year) })) });
   }
-  const [suggestions, posts, pending, sewn] = await Promise.all([listSuggestions(), getCollection('blog'), pendingWishes(redis), sewnWishes(redis)]);
+  const [suggestions, posts, { sewn, pending }] = await Promise.all([listSuggestions(), getCollection('blog'), clothNow(redis)]);
   const films = (allEntries as any[]).filter((f) => f.watched).sort((a, b) => b.watched.localeCompare(a.watched)).slice(0, 12)
     .map((f) => ({ title: f.title, watched: f.watched, rating: f.rating ?? 0, poster: posterUrl(f) }));
   return json({

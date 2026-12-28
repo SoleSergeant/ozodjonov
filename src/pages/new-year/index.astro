@@ -1,6 +1,6 @@
 ---
 // The New Year cloth: a bowl of tea first, then a half-sewn suzani where every guest's wish becomes
-// a naqsh in the cloth or a meal on it. The pictures are drawn by scripts/new-year-art. Wishes wait for approval (src/lib/wishes.ts).
+// a naqsh in the cloth or a meal on it, at a place they choose. The pictures are drawn by scripts/new-year-art. Wishes wait for approval (src/lib/wishes.ts).
 import '@fontsource/yeseva-one';
 import '@fontsource-variable/golos-text';
 import '../../new-year/style.css';
@@ -10,7 +10,6 @@ import { MEALS, NAME_MAX, NAQSH, WISH_MAX } from '../../lib/wishes';
 import { motifs } from '../../new-year/motifs';
 import { THREADS } from '../../new-year/own';
 import cloth from '../../new-year/art/cloth.webp';
-import clothPhone from '../../new-year/art/cloth-phone.webp';
 import table from '../../new-year/art/table.webp';
 import bowl from '../../new-year/art/bowl.webp';
 import needle from '../../new-year/art/needle.webp';
@@ -72,69 +71,78 @@ const address = `${hosts.main}/new-year`;
     </section>
 
     <main id="cloth">
-      <div id="scene">
-        <picture>
-          <source media="(max-width: 860px)" srcset={clothPhone.src} width="520" height="400" />
-          <img class="painting" src={cloth.src} width="1440" height="900" alt="A black and red suzani tablecloth laid with plov, bread, samsa and mandarins. Its right side is still only chalk outlines." />
-        </picture>
-        <div id="slot" aria-hidden="true">
-          <img class="outline" src={motifs.anor.chalk} width="110" height="110" alt="" />
-          <canvas width="330" height="330"></canvas>
-          <svg viewBox="0 0 100 100"><path fill="none" /></svg>
-          <img class="needle" src={needle.src} width="90" height="90" alt="" />
-        </div>
-        <div id="card" role="status" hidden>
-          <p id="card-wish"></p>
-          <p id="card-name"></p>
-          <p id="card-note" hidden>Waiting for approval.</p>
-          <button type="button" id="card-close" aria-label="Close">×</button>
+      <h1 id="cloth-title" class="unseen" tabindex="-1">{title}</h1>
+      <div id="view">
+        <div id="world">
+          <div class="ground"></div>
+          <div class="sheet-cloth"><i></i><i></i><i></i><i></i></div>
+          <img class="laid" src={cloth.src} width="1440" height="900" alt="A black and red suzani tablecloth laid with plov, bread, samsa and mandarins. Its right side is still chalk outlines." />
+          <i class="lamp"></i>
+          <div class="shade"></div>
+          <div id="slot" hidden>
+            <img class="outline" src={motifs.anor.chalk} width="110" height="110" alt="" />
+            <canvas width="330" height="330"></canvas>
+            <svg viewBox="0 0 100 100"><path fill="none" /></svg>
+            <img class="needle" src={needle.src} width="90" height="90" alt="" />
+            <div class="in-hand"><img src={motifs.anor.picture} width="126" height="126" alt="" draggable="false" /></div>
+          </div>
         </div>
       </div>
-
-      <div id="panel">
-        <h1 id="cloth-title" tabindex="-1">{title}</h1>
-        <form id="wish-form">
-          <p>Leave a wish for the New Year.</p>
-          <fieldset>
-            <legend class="unseen">What will you add?</legend>
-            <div class="kinds">
-              <label><input type="radio" name="kind" value="naqsh" checked /><span>Sew a naqsh</span></label>
-              <label><input type="radio" name="kind" value="meal" /><span>Bring a meal</span></label>
-            </div>
-            <button type="button" id="draw-own"><img src={needle.src} width="30" height="30" alt="" /><span>Draw your own</span></button>
-            {([['pick-naqsh', NAQSH], ['pick-meal', MEALS]] as const).map(([id, kinds]) => (
-              <div class="picks" id={id} hidden={id === 'pick-meal'}>
-                {kinds.map((m) => (
-                  <label>
-                    <input type="radio" name="motif" value={m} checked={m === 'anor'} aria-label={motifs[m].about} />
-                    <img src={motifs[m].picture} width="110" height="110" alt="" />
-                  </label>
-                ))}
-              </div>
-            ))}
-            <p id="about">{motifs.anor.about}</p>
-          </fieldset>
-          <label class="field"><span>Your name</span><input name="name" required maxlength={NAME_MAX} autocomplete="given-name" /></label>
-          <label class="field"><span>Your wish</span><textarea name="wish" required minlength="2" maxlength={WISH_MAX} rows="2"></textarea></label>
-          <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <p id="problem" role="alert"></p>
-          <button type="submit" class="main">Sew it in</button>
-        </form>
-        <div id="thanks" hidden>
-          <h2 id="thanks-title" tabindex="-1"></h2>
-          <p>Everyone will see it once Muhammadjon approves it.</p>
-          <button type="button" class="main" id="share">Send to a friend</button>
-          <button type="button" class="quiet" id="again">Add another</button>
-        </div>
-        <p id="midnight"></p>
-        <p class="links"><a href={url('main')}>ozodjonov.com</a><button type="button" id="tea-again">Tea again</button></p>
+      <svg id="thread" aria-hidden="true"></svg>
+      <section id="who" aria-live="polite" hidden></section>
+      <nav class="corners" aria-label="More"><a href={url('main')}>ozodjonov.com</a><button type="button" id="tea-again">Tea again</button></nav>
+      <div class="bar" id="whole">
+        <p><span id="hint">Tap anything to see who it’s from.</span> <span id="midnight"></span></p>
+        <div><button type="button" class="quiet" id="find">Find a name</button><button type="button" class="main" id="add">Add yours</button></div>
       </div>
-
-      <section id="guests" aria-label="Wishes on the cloth">
-        <p id="count"></p>
-        <ul id="places"></ul>
-      </section>
+      <div class="bar" id="step" hidden>
+        <div>
+          <button type="button" class="quiet" id="prev" aria-label="Previous guest">←</button>
+          <button type="button" class="quiet" id="back">Whole cloth</button>
+          <button type="button" class="quiet" id="next" aria-label="Next guest">→</button>
+          <button type="button" class="main" id="share" hidden>Send to a friend</button>
+        </div>
+      </div>
+      <div class="bar" id="placing" hidden>
+        <p id="place-hint" role="status"></p>
+        <div><button type="button" class="quiet" id="place-back">Back</button><button type="button" class="main" id="put">Sew it here</button></div>
+      </div>
     </main>
+
+    <dialog id="panel" class="box" aria-labelledby="panel-title">
+      <header><h2 id="panel-title">Leave a wish</h2><button type="button" class="quiet" id="panel-close">Close</button></header>
+      <form id="wish-form">
+        <fieldset>
+          <legend class="unseen">What will you add?</legend>
+          <div class="kinds">
+            <label><input type="radio" name="kind" value="naqsh" checked /><span>Sew a naqsh</span></label>
+            <label><input type="radio" name="kind" value="meal" /><span>Bring a meal</span></label>
+          </div>
+          <button type="button" id="draw-own"><img src={needle.src} width="30" height="30" alt="" /><span>Draw your own</span></button>
+          {([['pick-naqsh', NAQSH], ['pick-meal', MEALS]] as const).map(([id, kinds]) => (
+            <div class="picks" id={id} hidden={id === 'pick-meal'}>
+              {kinds.map((m) => (
+                <label>
+                  <input type="radio" name="motif" value={m} checked={m === 'anor'} aria-label={motifs[m].about} />
+                  <img src={motifs[m].picture} width="110" height="110" alt="" />
+                </label>
+              ))}
+            </div>
+          ))}
+          <p id="about">{motifs.anor.about}</p>
+        </fieldset>
+        <label class="field"><span>Your name</span><input name="name" required maxlength={NAME_MAX} autocomplete="given-name" /></label>
+        <label class="field"><span>Your wish</span><textarea name="wish" required minlength="2" maxlength={WISH_MAX} rows="2"></textarea></label>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p id="problem" role="alert"></p>
+        <button type="submit" class="main">Choose its place</button>
+      </form>
+    </dialog>
+    <dialog id="names" class="box" aria-labelledby="names-title">
+      <header><h2 id="names-title">Guests</h2><button type="button" class="quiet" id="names-close">Close</button></header>
+      <input id="search" type="search" placeholder="Type a name" aria-label="Type a name" autocomplete="off" />
+      <ul id="list"></ul>
+    </dialog>
     <dialog id="pad" aria-labelledby="pad-title">
       <h2 id="pad-title">Draw your naqsh</h2>
       <div class="kinds">

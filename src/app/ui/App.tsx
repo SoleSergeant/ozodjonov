@@ -69,7 +69,7 @@ function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shar
   useEffect(() => { if (!inAdmin) void loadSite(); }, []);
   // The Android app looks for new wishes by itself. It needs a pass of its own, which can only count them.
   useEffect(() => {
-    if (phone?.wishes?.() === '') void store.ask<{ token: string }>('/api/app/wishes', { action: 'phone' }).then((a) => phone!.setWishes!(a.token)).catch(() => {});
+    if (phone?.wishes?.() === '') void store.ask<{ token: string }>('/api/app/wishes', { action: 'phone' }).then((a) => { phone!.setWishes!(a.token); dispatchEvent(new Event('phone-wishes')); }).catch(() => {});
   }, []);
   // Back from signing in to the website admin: publishing works now.
   useEffect(() => {

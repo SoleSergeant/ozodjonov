@@ -1,6 +1,7 @@
 package com.ozodjonov.money;
 
 import android.app.KeyguardManager;
+import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -40,6 +41,14 @@ class Phone {
         Prefs.of(context).edit().putString(Prefs.WISHES, pass).commit();
         WishCheck.plan(context);
         if (!"off".equals(pass)) main.post(this::askForNotifications);
+    }
+    /** The owner is looking at the wishes, up to one that came at this moment. */
+    @JavascriptInterface public final void wishesSeen(double newest) {
+        Prefs.of(context).edit().putLong(Prefs.WISH_SEEN, Math.max((long) newest, Prefs.of(context).getLong(Prefs.WISH_SEEN, 0))).apply();
+        context.getSystemService(NotificationManager.class).cancel(WishCheck.NOTE);
+    }
+    @JavascriptInterface public final boolean canNotify() {
+        return context.getSystemService(NotificationManager.class).areNotificationsEnabled();
     }
     @JavascriptInterface public final boolean addButton() {
         AppWidgetManager widgets = context.getSystemService(AppWidgetManager.class);

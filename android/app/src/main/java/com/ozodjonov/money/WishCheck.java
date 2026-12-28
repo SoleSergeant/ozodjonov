@@ -24,6 +24,7 @@ import org.json.JSONObject;
  */
 public final class WishCheck extends JobService {
     private static final int JOB = 2;
+    static final int NOTE = 2;
 
     /** Starts the check, or stops it when it's off. */
     static void plan(Context c) {
@@ -77,7 +78,7 @@ public final class WishCheck extends JobService {
         NotificationManager notes = getSystemService(NotificationManager.class);
         notes.createNotificationChannel(new NotificationChannel("wishes", getString(R.string.wish_channel), NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(this, MainActivity.class).setAction(MainActivity.WISHES);
-        notes.notify(2, new Notification.Builder(this, "wishes").setSmallIcon(R.drawable.plus)
+        notes.notify(NOTE, new Notification.Builder(this, "wishes").setSmallIcon(R.drawable.plus)
             .setContentTitle(getResources().getQuantityString(R.plurals.wish_title, waiting, waiting)).setContentText(getString(R.string.wish_text))
             .setColor(getColor(R.color.accent)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(this, 3, open, PendingIntent.FLAG_IMMUTABLE)).build());

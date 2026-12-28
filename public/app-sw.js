@@ -22,7 +22,7 @@ self.addEventListener('message', (e) => e.waitUntil((async () => {
 
 // A New Year wish is waiting (src/lib/notify.ts). The message itself is empty on purpose.
 self.addEventListener('push', (e) => e.waitUntil(self.registration.showNotification('A new wish for the cloth', {
-  body: 'Open the app to read and approve it.', tag: 'wish', renotify: true, icon: '/app-icon-192.png?v=2',
+  body: 'Open the app to read it, see its place and approve it.', tag: 'wish', renotify: true, icon: '/app-icon-192.png?v=2',
 })));
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

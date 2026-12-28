@@ -221,6 +221,8 @@ body:has(> .oz) { margin: 0; background: #f4f5f8; }
 .oz .wish { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: start; }
 .oz .wish img { border-radius: 12px; background: #1d1514; }
 .oz .wish .said { margin: 0 0 4px; }
+.oz .wish .spot { display: block; width: 100%; margin-top: 12px; border-radius: 10px; background: #1e1c1d; }
+.oz .spot circle { fill: rgb(245 234 214 / .2); stroke: #e2a32f; stroke-width: 9; }
 .oz .wish .actions { margin-top: 12px; }
 .oz .posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .oz .results { display: grid; margin: -4px 0; }

@@ -12,6 +12,9 @@ type Bridge = {
   // From version 1.2:
   wishes?(): string; // telling the owner about New Year wishes: "on", "off", or "" when it has no pass yet
   setWishes?(pass: string): void; // the pass, or "off"
+  // From version 1.3:
+  wishesSeen?(newest: number): void; // when the newest wish on the screen came: its notification can go
+  canNotify?(): boolean; // false when Android blocks the app's notifications
 };
 export const phone = (globalThis as { OzPhone?: Bridge }).OzPhone;
 
