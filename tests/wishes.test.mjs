@@ -4,13 +4,21 @@ import { hasRedis, startRedis } from './redis.mjs';
 import { addWish, approveWish, cleanWish, deleteWish, pendingWishes, sewnWishes } from '../src/lib/wishes.ts';
 import { addDevice, goodDevice, knownPhone, newPhone, publicKey, tellOwner } from '../src/lib/notify.ts';
 
-const good = { name: '  Nodira ', wish: 'Health for\n my parents', motif: 'lola' };
+const good = { name: '  Nodira ', wish: 'Health for\n my parents', motif: 'oy' };
 
 test('a wish is tidied, and links or empty ones are refused', () => {
-  assert.deepEqual(cleanWish(good), { name: 'Nodira', wish: 'Health for my parents', motif: 'lola' });
+  assert.deepEqual(cleanWish(good), { name: 'Nodira', wish: 'Health for my parents', motif: 'oy' });
   assert.equal(cleanWish({ ...good, wish: 'Соғлик ва бахт. Yangi yil muborak!' }).wish, 'Соғлик ва бахт. Yangi yil muborak!');
+  assert.equal(cleanWish({ ...good, motif: 'manti' }).motif, 'manti'); // a meal instead of a naqsh
   assert.equal(cleanWish({ ...good, wish: 'a'.repeat(500) }).wish.length, 160);
-  for (const bad of [null, {}, { ...good, name: ' ' }, { ...good, wish: '' }, { ...good, wish: {} }, { ...good, motif: 'x' }, { ...good, wish: 'see https://a.b' }, { ...good, wish: 'buy at shop.com now' }, { ...good, name: 'www.x' }]) assert.ok(cleanWish(bad).error);
+  for (const bad of [null, {}, { ...good, name: ' ' }, { ...good, wish: '' }, { ...good, wish: {} }, { ...good, motif: 'x' }, { ...good, motif: undefined }, { ...good, wish: 'see https://a.b' }, { ...good, wish: 'buy at shop.com now' }, { ...good, name: 'www.x' }]) assert.ok(cleanWish(bad).error);
+});
+
+test('a drawn naqsh is only ever threads and points', () => {
+  const own = { ...good, motif: 'own', drawing: 'r0AAAA__-_.4AbCd' };
+  assert.equal(cleanWish(own).drawing, own.drawing);
+  assert.equal('drawing' in cleanWish({ ...good, drawing: own.drawing }), false);
+  for (const drawing of [undefined, '', 'r', 'r0', 'x0AAAA', 'r5AAAA', 'r0AAA', 'r0AAAA.', 'r0AAAA\n', 'r0AAAA"><script>', ['r0AAAA'], `r0${'AAAA'.repeat(500)}`]) assert.ok(cleanWish({ ...own, drawing }).error, String(drawing));
 });
 
 test('only addresses that browsers hand out are ever called', () => {
@@ -23,7 +31,7 @@ test('wishes wait, are sewn in order, and can be removed', { skip: !hasRedis }, 
   const { redis, stop } = await startRedis();
   try {
     const a = await addWish(redis, cleanWish(good));
-    const b = await addWish(redis, cleanWish({ ...good, name: 'O‘tkir "x"}' }));
+    const b = await addWish(redis, cleanWish({ ...good, name: 'O‘tkir "x"}', motif: 'own', drawing: 'm1AbCd' }));
     assert.equal((await pendingWishes(redis)).length, 2);
     assert.deepEqual(await sewnWishes(redis), []);
     await approveWish(redis, b);
@@ -33,6 +41,7 @@ test('wishes wait, are sewn in order, and can be removed', { skip: !hasRedis }, 
     await approveWish(redis, 'ffffffffffff');
     assert.deepEqual((await sewnWishes(redis)).map((w) => w.id), [b, a]);
     assert.equal((await sewnWishes(redis))[0].name, 'O‘tkir "x"}');
+    assert.equal((await sewnWishes(redis))[0].drawing, 'm1AbCd');
     assert.deepEqual(await pendingWishes(redis), []);
     await deleteWish(redis, b);
     assert.deepEqual((await sewnWishes(redis)).map((w) => w.id), [a]);

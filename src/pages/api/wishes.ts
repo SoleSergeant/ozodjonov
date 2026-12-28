@@ -6,18 +6,18 @@ import { tellOwner } from '../../lib/notify';
 // The wishes on the New Year cloth (/new-year).
 export const prerender = false;
 
-/** GET  ->  { wishes }, only the approved ones, in the order they were sewn in. */
+/** GET  ->  { wishes }, only the approved ones, in the order they were approved. */
 export const GET: APIRoute = async () => {
   if (!redisEnabled) return json({ wishes: [] });
   try {
-    const wishes = (await sewnWishes(redis)).map(({ id, name, wish, motif }) => ({ id, name, wish, motif }));
+    const wishes = (await sewnWishes(redis)).map(({ id, name, wish, motif, drawing }) => ({ id, name, wish, motif, drawing }));
     return json({ wishes }, 200, { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=300' });
   } catch {
     return json({ error: 'The cloth can’t be reached.' }, 503);
   }
 };
 
-/** POST { name, wish, motif }  ->  { id }, saved to wait for approval. */
+/** POST { name, wish, motif, drawing? }  ->  { id }, saved to wait for approval. */
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!redisEnabled) return json({ error: 'The cloth can’t take wishes right now. Try again later.' }, 503);
   const body = await request.json().catch(() => null);

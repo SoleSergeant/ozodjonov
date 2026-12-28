@@ -1,39 +1,45 @@
-// The cloth: everyone's flowers, the form, and what happens at midnight.
-import type { Motif } from '../lib/wishes';
-import { motifs } from './motifs';
-import { sew } from './sew';
+// The cloth: every guest's naqsh or meal, the form, and what happens at midnight.
+import { MEALS, NAQSH, type Motif } from '../lib/wishes';
+import { look, motifs } from './motifs';
+import { openPad } from './pad';
+import { serve, sew } from './sew';
 import { pourTea } from './tea';
+import needle from './art/needle.webp';
 
-type Flower = { id: string; name: string; wish: string; motif: Motif; mine?: boolean };
+type Guest = { id: string; name: string; wish: string; motif: Motif; drawing?: string; mine?: boolean };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = document.documentElement;
 const MIDNIGHT = new Date(2027, 0, 1); // where the visitor is
 const KEY = 'new-year-wishes';
 
-// ---- where each flower goes on a wide screen, in the units of the drawing (1440 wide)
-const FIRST: [number, number, Motif][] = [
-  [800, 95, 'anor'], [925, 85, 'lola'], [868, 222, 'bodom'], [990, 232, 'gul'], [795, 340, 'kalampir'], [915, 365, 'anor'],
-  [1000, 480, 'gul'], [812, 478, 'lola'], [905, 575, 'gul'], [812, 690, 'bodom'], [990, 680, 'kalampir'], [905, 790, 'anor'],
+// ---- where each wish goes on a wide screen, in the units of the drawing (1440 wide), and the chalk that waits there
+type Ready = keyof typeof motifs;
+const FIRST: [number, number, Ready][] = [
+  [800, 95, 'anor'], [925, 85, 'somsa'], [868, 222, 'bodom'], [990, 232, 'shox'], [795, 340, 'kalampir'], [915, 365, 'oy'],
+  [1000, 480, 'anor'], [812, 478, 'shox'], [905, 575, 'manti'], [812, 690, 'bodom'], [990, 680, 'kalampir'], [905, 790, 'oy'],
 ];
-const KINDS = Object.keys(motifs) as Motif[];
+const CHALK: Ready[] = [...NAQSH, 'somsa'];
 /** After the first twelve: rows of six and five below the table, for as long as wishes keep coming. */
-function place(i: number): { x: number; y: number; row: number; motif: Motif } {
+function place(i: number): { x: number; y: number; row: number; motif: Ready } {
   if (i < FIRST.length) return { x: FIRST[i][0], y: FIRST[i][1], row: 0, motif: FIRST[i][2] };
   const n = i - FIRST.length, pair = Math.floor(n / 11), k = n % 11, odd = k >= 6;
   const row = pair * 2 + (odd ? 2 : 1);
-  return { x: odd ? 180 + (k - 6) * 175 : 92 + k * 175, y: 865 + row * 175, row, motif: KINDS[(i * 3) % 5] };
+  return { x: odd ? 180 + (k - 6) * 175 : 92 + k * 175, y: 865 + row * 175, row, motif: CHALK[(i * 5) % 6] };
 }
 
-let flowers: Flower[] = [];
+let guests: Guest[] = [];
 let picked: Motif = 'anor';
+let drawing: string | undefined; // the visitor's own naqsh
+const chosen = () => look({ motif: picked, drawing })!;
 let busy = false;
-const list = $('flowers'), slot = $('slot'), card = $('card'), form = $<HTMLFormElement>('wish-form'), thanks = $('thanks'), problem = $('problem');
+const isMeal = (m: Motif) => (MEALS as readonly string[]).includes(m);
+const list = $('places'), slot = $('slot'), card = $('card'), form = $<HTMLFormElement>('wish-form'), thanks = $('thanks'), problem = $('problem');
 
-const saved = (): Flower[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
-const save = (f: Flower[]) => { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* private window */ } };
+const saved = (): Guest[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
+const save = (f: Guest[]) => { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* private window */ } };
 
 const picture = (src: string) => Object.assign(new Image(), { src, alt: '', width: 110, height: 110, draggable: false });
-const owner = (f: Flower) => `${f.name}${/s$/i.test(f.name) ? '’' : '’s'} ${motifs[f.motif].name}`;
+const owner = (f: Guest) => `${f.name}${/s$/i.test(f.name) ? '’' : '’s'} ${look(f)!.name}`;
 const spot = (el: HTMLElement, i: number) => {
   const p = place(i);
   el.style.setProperty('--x', String(p.x)); el.style.setProperty('--y', String(p.y));
@@ -41,14 +47,14 @@ const spot = (el: HTMLElement, i: number) => {
 };
 
 function draw() {
-  const next = flowers.length;
-  const items = flowers.map((f, i) => {
+  const next = guests.length;
+  const items = guests.map((f, i) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-label', owner(f));
-    b.append(picture(motifs[f.motif].sewn));
+    b.append(picture(look(f)!.picture));
     b.addEventListener('click', () => open(f, li));
-    li.className = 'flower';
+    li.className = 'placed';
     li.append(b);
     spot(li, i);
     return li;
@@ -68,27 +74,28 @@ function draw() {
   root.style.setProperty('--rows', String(place(end - 1).row));
   root.classList.toggle('long', end > FIRST.length);
   root.style.setProperty('--long', end > FIRST.length ? '1' : '0');
-  $('count').textContent = next === 0 ? 'Nobody has sewn here yet. Yours would be the first flower.' : `${next} ${next === 1 ? 'flower' : 'flowers'} so far. Touch one to read its wish.`;
+  $('count').textContent = next === 0 ? 'Nobody has left a wish yet. Yours would be the first.' : `${next} ${next === 1 ? 'wish' : 'wishes'} so far. Touch one to read it.`;
   setSlot();
 }
 function setSlot() {
-  spot(slot, flowers.length);
+  spot(slot, guests.length);
   slot.style.setProperty('--turn', '0deg');
-  slot.querySelector<HTMLImageElement>('.outline')!.src = motifs[picked].chalk;
+  slot.classList.toggle('meal', isMeal(picked));
+  slot.querySelector<HTMLImageElement>('.outline')!.src = chosen().chalk;
   const canvas = slot.querySelector('canvas')!;
   canvas.width = canvas.width; // wipes it
 }
 
 // ---- reading a wish
 let opened: HTMLElement | null = null;
-function open(f: Flower, li: HTMLElement) {
+function open(f: Guest, li: HTMLElement) {
   close();
   $('card-wish').textContent = f.wish;
   $('card-name').textContent = owner(f);
   $('card-note').hidden = !f.mine;
   li.append(card);
   card.hidden = false;
-  // Above the flower, unless there is no room there.
+  // Above it, unless there is no room there.
   card.classList.toggle('below', li.getBoundingClientRect().top < card.offsetHeight + 20);
   card.classList.toggle('to-left', innerWidth - li.getBoundingClientRect().right < 120);
   opened = li;
@@ -106,48 +113,69 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && opened) 
 $('card-close').addEventListener('click', close);
 
 // ---- leaving a wish
-for (const input of form.querySelectorAll<HTMLInputElement>('[name=motif]')) {
-  input.addEventListener('change', () => { picked = input.value as Motif; $('about').textContent = motifs[picked].about; if (!busy) setSlot(); });
-  if (input.checked) { picked = input.value as Motif; $('about').textContent = motifs[picked].about; } // the browser may remember a choice
+const send = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+const own = $<HTMLButtonElement>('draw-own');
+const rows = { naqsh: $('pick-naqsh'), meal: $('pick-meal') };
+/** Shows the naqsh or the meals, and what is picked there. */
+function pick(m: Motif) {
+  picked = m;
+  const kind = isMeal(m) ? 'meal' : 'naqsh';
+  rows.naqsh.hidden = kind !== 'naqsh'; rows.meal.hidden = kind !== 'meal';
+  form.querySelector<HTMLInputElement>(`[name=kind][value=${kind}]`)!.checked = true;
+  for (const i of form.querySelectorAll<HTMLInputElement>('[name=motif]')) i.checked = i.value === m;
+  own.classList.toggle('picked', m === 'own');
+  own.querySelector('img')!.src = drawing ? look({ motif: 'own', drawing })!.picture : needle.src;
+  own.querySelector('span')!.textContent = drawing ? 'Change your drawing' : 'Draw your own naqsh';
+  own.hidden = kind === 'meal';
+  $('about').textContent = chosen().about;
+  if (!busy) { send.textContent = ready(); setSlot(); }
 }
+const ready = () => (isMeal(picked) ? 'Bring it to the table' : 'Sew it into the cloth');
+const last: Record<string, Motif> = { naqsh: 'anor', meal: 'somsa' }; // so that going back and forth keeps the choice
+for (const i of form.querySelectorAll<HTMLInputElement>('[name=motif]')) i.addEventListener('change', () => { const m = i.value as Motif; last[isMeal(m) ? 'meal' : 'naqsh'] = m; pick(m); });
+for (const i of form.querySelectorAll<HTMLInputElement>('[name=kind]')) i.addEventListener('change', () => pick(last[i.value]));
+own.addEventListener('click', () => openPad(drawing ?? null, (d) => { drawing = d; pick((last.naqsh = 'own')); }));
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (busy) return;
   busy = true;
   problem.textContent = '';
-  const button = form.querySelector<HTMLButtonElement>('[type=submit]')!;
-  button.disabled = true;
-  button.textContent = 'Threading the needle…';
-  const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+  send.disabled = true;
+  send.textContent = isMeal(picked) ? 'Filling the plate…' : 'Threading the needle…';
+  const data: Record<string, string> = { ...(Object.fromEntries(new FormData(form)) as Record<string, string>), motif: picked, ...(picked === 'own' && { drawing: drawing! }) };
   try {
     const res = await fetch('/api/wishes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => null);
     const answer = await res?.json().catch(() => null);
     if (!res?.ok) { problem.textContent = answer?.error ?? 'Your wish wasn’t sent. Check your connection and try again.'; return; }
-    const mine: Flower = { id: answer.id, name: data.name.trim(), wish: data.wish.trim(), motif: data.motif as Motif, mine: true };
+    const mine: Guest = { id: answer.id, name: data.name.trim(), wish: data.wish.trim(), motif: data.motif as Motif, drawing: data.drawing, mine: true };
     save([...saved(), mine]);
-    button.textContent = 'Sewing…';
+    const { name, picture: src, thread } = look(mine)!;
+    send.textContent = thread ? 'Sewing…' : 'Bringing it over…';
+    if (picked !== mine.motif || drawing !== data.drawing) { picked = mine.motif; drawing = mine.drawing ?? drawing; setSlot(); } // they went on choosing while it was sent
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     slot.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-    await sew(slot, motifs[mine.motif].sewn, motifs[mine.motif].thread);
-    flowers.push(mine);
+    await (thread ? sew(slot, src, thread) : serve(slot, src));
+    guests.push(mine);
     draw();
-    // On a phone the finished flower stays in the close-up.
-    slot.querySelector<HTMLImageElement>('.outline')!.src = motifs[mine.motif].sewn;
-    slot.classList.add('done');
-    $('thanks-title').textContent = `Your ${motifs[mine.motif].name} is in the cloth`;
+    // On a phone the finished one stays in the close-up. On a wide screen the slot has moved on to the next place.
+    if (matchMedia('(max-width: 860px)').matches) {
+      slot.querySelector<HTMLImageElement>('.outline')!.src = src;
+      slot.classList.add('done');
+    }
+    $('thanks-title').textContent = thread ? `Your ${name} is in the cloth` : `Your ${name} is on the table`;
     form.hidden = $('cloth-title').hidden = true;
     thanks.hidden = false;
     $('thanks-title').focus({ preventScroll: true });
     (form.elements.namedItem('wish') as HTMLTextAreaElement).value = '';
   } catch {
-    problem.textContent = 'Your wish was sent, but the flower couldn’t be drawn. Reload the page to see it.';
+    problem.textContent = 'Your wish was sent, but it couldn’t be drawn. Reload the page to see it.';
   } finally {
     busy = false;
-    button.disabled = false;
-    button.textContent = 'Sew it into the cloth';
+    send.disabled = false;
+    send.textContent = ready();
   }
 });
-$('again').addEventListener('click', () => { thanks.hidden = true; form.hidden = $('cloth-title').hidden = false; slot.classList.remove('done'); setSlot(); form.querySelector<HTMLInputElement>('[name=motif]:checked')?.focus(); });
+$('again').addEventListener('click', () => { thanks.hidden = true; form.hidden = $('cloth-title').hidden = false; slot.classList.remove('done'); pick(picked); form.querySelector<HTMLInputElement>('[name=kind]:checked')!.focus(); });
 $('share').addEventListener('click', async () => {
   const link = { title: 'Help finish the cloth', url: location.origin + '/new-year' };
   if (navigator.share) return void navigator.share(link).catch(() => {});
@@ -159,26 +187,27 @@ function clock() {
   const left = +MIDNIGHT - Date.now(), line = $('midnight');
   if (left <= 0 || new URLSearchParams(location.search).has('midnight')) {
     root.classList.add('open');
-    line.textContent = 'Yangi yilingiz muborak! It is 2027, and every flower is open.';
+    line.textContent = 'Yangi yilingiz muborak! It is 2027, and the whole cloth is lit up.';
     return;
   }
   const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
   const h = left / 3_600_000;
-  line.textContent = `Every flower opens at midnight on New Year’s Eve, in ${h >= 48 ? say(Math.floor(h / 24), 'day') : h >= 1 ? say(Math.floor(h), 'hour') : say(Math.ceil(h * 60), 'minute')}.`;
+  line.textContent = `The whole cloth lights up at midnight on New Year’s Eve, in ${h >= 48 ? say(Math.floor(h / 24), 'day') : h >= 1 ? say(Math.floor(h), 'hour') : say(Math.ceil(h * 60), 'minute')}.`;
   setTimeout(clock, Math.min(left + 50, 20_000));
 }
 
 // ---- start
-const loaded = fetch('/api/wishes').then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { wishes: Flower[] }) => d.wishes);
+const loaded = fetch('/api/wishes').then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { wishes: Guest[] }) => d.wishes);
 draw();
+pick((form.querySelector<HTMLInputElement>('[name=motif]:checked')?.value ?? 'anor') as Motif); // the browser may remember a choice
 clock();
 loaded.then((all) => {
   const known = new Set(all.map((f) => f.id));
   // The visitor's own wishes, for as long as they are waiting (the owner may also decline one: forget it after a while).
-  const waiting = saved().filter((f) => f.id && motifs[f.motif] && !known.has(f.id)).slice(-5);
+  const waiting = saved().filter((f) => f.id && look(f) && !known.has(f.id)).slice(-5);
   save(waiting);
   if (busy) return;
-  flowers = [...all.filter((f) => motifs[f.motif]), ...waiting];
+  guests = [...all.filter((f) => look(f)), ...waiting];
   draw();
 }).catch(() => { $('count').textContent = 'The other wishes couldn’t be loaded. You can still leave yours.'; });
 

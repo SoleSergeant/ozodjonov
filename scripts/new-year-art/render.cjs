@@ -7,7 +7,7 @@ const out = path.join(__dirname, '../../src/new-year/art');
 
 const code = `${read('draw.js')}\n${read('scenes.js')}
 const make = (w, h, s, q, f, type = 'webp') => { const v = mk(w, h, s); c = v.getContext('2d'); sd = 11; f(); return v.toDataURL('image/' + type, q); };
-const MID = { anor: 11, lola: 9, kalampir: -2, bodom: -2, gul: 0 }; // where each motif's middle is
+const MID = { anor: 11, bodom: -2, kalampir: -2, oy: 0, shox: 0 }; // where each motif's middle is
 const DARK = '#1d1514';
 window.pictures = {
   'cloth.webp': () => make(1440, 900, 1.7, .76, scenes.suzani),
@@ -37,13 +37,15 @@ window.pictures = {
   }),
   'share.jpg': () => make(1200, 630, 1, .84, () => {
     c.scale(1.02, 1.02); c.translate(-40, -120); scenes.suzani();
-    [['anor', 800, 215], ['lola', 925, 200], ['bodom', 870, 335], ['gul', 1010, 330], ['kalampir', 800, 455], ['anor', 925, 470], ['gul', 1040, 470], ['lola', 810, 590], ['bodom', 930, 620], ['kalampir', 1040, 600]].forEach(([m, x, y]) => {
+    [['anor', 800, 215], ['manti', 925, 205], ['bodom', 865, 335], ['oy', 1010, 330], ['shox', 800, 455], ['kabob', 925, 470], ['anor', 1040, 470], ['oy', 810, 590], ['bodom', 930, 620], ['kalampir', 1040, 600]].forEach(([m, x, y]) => {
       const g = c.createRadialGradient(x, y, 20, x, y, 66); g.addColorStop(.6, DARK); g.addColorStop(1, 'rgba(29,21,20,0)'); c.fillStyle = g; c.fill(circ(x, y, 66));
-      at(x, y, 0, 1.2, () => motifs[m](x < 1030 ? 1 : 0));
+      if (meals[m]) meal(m, x, y, 56); else at(x, y, 0, 1.2, () => motifs[m](x < 1030 ? 1 : 0));
     });
   }, 'jpeg'),
 };
-for (const m of Object.keys(MID)) for (const d of [1, 0]) window.pictures[m + (d ? '' : '-chalk') + '.webp'] = () => make(110, 110, 3, .85, () => { c.translate(55, 55 - MID[m]); motifs[m](d); });`;
+for (const m of Object.keys(MID)) for (const d of [1, 0]) window.pictures[m + (d ? '' : '-chalk') + '.webp'] = () => make(110, 110, 3, .85, () => { c.translate(55, 55 - MID[m]); motifs[m](d); });
+for (const m of Object.keys(meals)) window.pictures[m + '.webp'] = () => make(110, 110, 3, .85, () => { c.translate(55, 54); meal(m); });
+window.pictures['plate-chalk.webp'] = () => make(110, 110, 3, .85, () => { c.translate(55, 55); [50, 37].forEach((r) => chalk(circ(0, 0, r))); ring(12, 39, () => chalk(petal(9, 3.4), 1.1)); });`;
 
 (async () => {
   const browser = await chromium.launch();

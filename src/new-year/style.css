@@ -69,28 +69,29 @@ button { cursor: pointer; touch-action: manipulation; }
 .painting { position: absolute; left: 0; top: 0; width: calc(1440 * var(--u)); height: calc(900 * var(--u)); mask: linear-gradient(90deg, #000 78%, transparent); }
 #guests { position: relative; z-index: 1; pointer-events: none; height: calc((900 + var(--long, 0) * (var(--rows) * 175 + 110)) * var(--u)); }
 #count { position: absolute; left: calc(740 * var(--u)); top: calc(868 * var(--u)); width: calc(330 * var(--u)); font-size: 15px; line-height: 1.35; text-align: center; transform: translateY(-50%); background: var(--cloth); box-shadow: 0 0 12px 12px var(--cloth); }
-.flower, .chalk, #slot { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(124 * var(--u)); height: calc(124 * var(--u)); margin: calc(-62 * var(--u)); }
-.flower, .chalk, #slot { background: radial-gradient(closest-side, var(--cloth) 62%, transparent); }
-.flower button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; transform: rotate(var(--turn)); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
-.flower img, .chalk img { position: relative; width: 100%; height: 100%; }
+.placed, .chalk, #slot { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(124 * var(--u)); height: calc(124 * var(--u)); margin: calc(-62 * var(--u)); }
+.placed, .chalk, #slot { background: radial-gradient(closest-side, var(--cloth) 62%, transparent); }
+.placed button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; transform: rotate(var(--turn)); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.placed img, .chalk img { position: relative; width: 100%; height: 100%; }
 .chalk img { opacity: .75; }
 .chalk.next { visibility: hidden; }
-.flower.read { z-index: 5; }
-.flower.read button { transform: rotate(var(--turn)) scale(1.14); }
-@media (hover: hover) { .flower button:hover { transform: rotate(var(--turn)) scale(1.1); } }
+.placed.read { z-index: 5; }
+.placed.read button { transform: rotate(var(--turn)) scale(1.14); }
+@media (hover: hover) { .placed button:hover { transform: rotate(var(--turn)) scale(1.1); } }
 
-/* At midnight a ring of petals opens behind every flower. */
-.flower button::before { content: ''; position: absolute; inset: -16%; background: url(./art/halo.webp) center / contain no-repeat; opacity: 0; transform: scale(.25) rotate(-70deg); transition: transform 1.1s cubic-bezier(.2, 1.2, .4, 1), opacity .4s; transition-delay: calc(var(--i) * 70ms); }
-.open .flower button::before { opacity: 1; transform: none; }
-.open .flower img { transform: scale(.8); transition: transform .8s; }
+/* At midnight a ring of petals opens behind everything the guests added. */
+.placed button::before { content: ''; position: absolute; inset: -16%; background: url(./art/halo.webp) center / contain no-repeat; opacity: 0; transform: scale(.25) rotate(-70deg); transition: transform 1.1s cubic-bezier(.2, 1.2, .4, 1), opacity .4s; transition-delay: calc(var(--i) * 70ms); }
+.open .placed button::before { opacity: 1; transform: none; }
+.open .placed img { transform: scale(.8); transition: transform .8s; }
 
-#slot { z-index: 2; }
+#slot { z-index: 1; } /* under an open card */
 #slot :is(.outline, canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #slot svg { opacity: 0; }
 #slot path { stroke-width: 1.6; stroke-linecap: round; }
 #slot.sewing svg { opacity: 1; }
 .needle { position: absolute; left: 62%; top: 62%; width: 60%; height: auto; margin: -3%; }
-#slot.sewing { z-index: 3; }
+#slot:is(.sewing, .serving) { z-index: 3; }
+#slot.meal .needle, #slot.serving .outline, #slot.done .needle { display: none; }
 
 #card { position: absolute; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: 280px; min-width: 190px; padding: 14px 40px 14px 18px; border-radius: 4px; background: var(--ivory); color: var(--cloth); line-height: 1.4; transform: translateX(-50%); pointer-events: auto; overflow-wrap: anywhere; }
 #card.below { bottom: auto; top: calc(100% + 8px); }
@@ -99,12 +100,19 @@ button { cursor: pointer; touch-action: manipulation; }
 #card-note { margin-top: 4px; font-size: 14px; }
 #card-close { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; line-height: 1; }
 
-#panel { position: sticky; top: 0; z-index: 2; grid-area: 1 / 2; display: flex; flex-direction: column; justify-content: center; gap: 14px; width: 100%; max-width: 372px; height: 100svh; margin-inline: auto; padding: 20px 32px 20px 24px; overflow-y: auto; }
+#panel { position: sticky; top: 0; z-index: 2; grid-area: 1 / 2; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; width: 100%; max-width: 372px; height: 100svh; margin-inline: auto; padding: 20px 32px 20px 24px; overflow-y: auto; }
 .long #panel { background: linear-gradient(90deg, transparent, var(--cloth) 8% 92%, transparent); }
 #wish-form, #thanks { display: grid; gap: 13px; }
 #thanks h2 { font-size: 38px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weight: 500; }
+.kinds { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 9px; border: 1.5px solid rgb(245 234 214 / .55); border-radius: 6px; }
+.kinds label { position: relative; display: grid; place-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.kinds input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; border-radius: 4px; cursor: pointer; }
+.kinds input:checked { background: var(--ivory); }
+.kinds span { position: relative; pointer-events: none; }
+.kinds input:checked + span { color: var(--cloth); }
+.picks[hidden] { display: none; }
 .picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 .picks label { position: relative; aspect-ratio: 1; cursor: pointer; }
 .picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; border: 2px solid rgb(239 229 210 / .32); border-radius: 6px; cursor: pointer; }
@@ -122,16 +130,42 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
 .links :is(a, button) { padding: 8px 0; border: 0; background: none; color: inherit; text-decoration: underline; text-decoration-color: rgb(245 234 214 / .45); text-underline-offset: 4px; }
 .no-script { position: fixed; inset: auto 0 0; z-index: 11; padding: 16px 22px; background: var(--ivory); color: var(--cloth); }
 
+#draw-own { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; margin-bottom: 8px; padding: 4px 14px; border: 1.5px dashed rgb(245 234 214 / .6); border-radius: 6px; background: none; font-weight: 600; }
+#draw-own img { width: 34px; height: 34px; }
+#draw-own.picked { border: 2px solid var(--yellow); background: rgb(226 163 47 / .14); }
+
+/* ---- drawing a naqsh */
+#pad { width: min(440px, 100vw - 24px); max-height: calc(100svh - 16px); margin: auto; padding: 22px; border: 0; border-radius: 6px; background: #2b201d; color: var(--ivory); }
+#pad::backdrop { background: rgb(10 6 5 / .74); }
+#pad[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#pad h2 { font-size: 30px; }
+#pad .kinds { margin: 0; }
+.sheet { position: relative; width: min(100%, 100svh - 330px); min-width: 200px; margin: auto; }
+#pad-sheet { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--cloth); touch-action: none; cursor: crosshair; }
+.guide { fill: none; stroke: #efe5d2; stroke-opacity: .28; stroke-width: .6; stroke-dasharray: 2.4 2; }
+[data-fold='f'] .half, :is([data-fold='f'], [data-fold='m']) .rest { display: none; }
+#pad-note { position: absolute; inset: auto 12% 24%; text-align: center; font-size: 15px; pointer-events: none; text-shadow: 0 0 6px var(--cloth), 0 0 6px var(--cloth); }
+.threads { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.threads label { display: grid; }
+.threads input { width: 44px; height: 44px; margin: 0; appearance: none; border: 8px solid #2b201d; border-radius: 50%; background: var(--thread); background-clip: padding-box; cursor: pointer; }
+.threads input:checked { border-width: 5px; box-shadow: inset 0 0 0 2px #2b201d, 0 0 0 2px var(--ivory); transform: scale(.86); }
+.threads button { min-height: 44px; padding: 0 8px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+.threads > div { margin-left: auto; }
+.threads button:disabled { opacity: .45; }
+.pad-end { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
 /* ---- laptops with a low window */
-@media (min-width: 861px) and (max-height: 740px) {
-  h1 { font-size: 36px; }
-  #panel { gap: 9px; font-size: 15px; line-height: 1.4; }
+@media (min-width: 861px) and (max-height: 820px) {
+  h1 { font-size: 33px; }
+  #panel .kinds label, #draw-own { min-height: 40px; }
+  #panel .kinds, #draw-own { margin-bottom: 6px; }
+  #panel { gap: 9px; padding-block: 14px; font-size: 15px; line-height: 1.4; }
   #wish-form { gap: 9px; }
-  .field textarea { height: 64px; }
+  .field textarea { height: 58px; }
   .main { min-height: 46px; padding-block: 8px; }
 }
 
-/* ---- phones: a close-up of the needle, the form, then everyone's flowers */
+/* ---- phones: a close-up of the needle, the form, then everyone's wishes */
 @media (max-width: 860px) {
   :root { --u: calc(100vw / 520); }
   h1 { font-size: min(34px, 7.8vw); text-wrap: wrap; }
@@ -154,10 +188,10 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
   #panel { position: static; height: auto; max-width: 520px; padding: 4px 22px 26px; }
   #guests { height: auto; pointer-events: auto; padding: calc(44px + 26px) 14px 40px; background: url(./art/band.webp) 0 0 / 96px 35px repeat-x, url(./art/chalk.webp) 0 0 / 360px; }
   #count { position: static; width: auto; margin-bottom: 14px; transform: none; font-size: 16px; background: none; box-shadow: none; }
-  #flowers { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 12px 6px; max-width: 520px; margin: auto; }
-  .flower, .chalk { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0; aspect-ratio: 1; }
-  .flower button::before { inset: -5%; }
-  .open .flower img { transform: scale(.7); }
+  #places { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 12px 6px; max-width: 520px; margin: auto; }
+  .placed, .chalk { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0; aspect-ratio: 1; }
+  .placed button::before { inset: -5%; }
+  .open .placed img { transform: scale(.7); }
   .chalk.next { visibility: visible; }
   .chalk:nth-child(n + 13) { display: none; }
   #card, #card.below, #card.to-left { position: fixed; inset: auto 14px calc(14px + env(safe-area-inset-bottom)); width: auto; max-width: 500px; margin-inline: auto; transform: none; font-size: 18px; box-shadow: 0 10px 40px rgb(0 0 0 / .6); z-index: 9; }

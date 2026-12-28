@@ -1,4 +1,4 @@
-// Sews a flower: rows of stitches from top to bottom, each as wide as the flower is there.
+// Sews a naqsh: rows of stitches from top to bottom, each as wide as the naqsh is there.
 const load = (src: string) => new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
 const ROW = 5; // pixels of the picture in one row of thread
 
@@ -39,4 +39,21 @@ export async function sew(slot: HTMLElement, src: string, colour: string, ms = 4
     };
     requestAnimationFrame(frame);
   });
+}
+
+/** Sets a plate down: it comes in from above the table, lands, and settles. */
+export async function serve(slot: HTMLElement, src: string): Promise<void> {
+  const canvas = slot.querySelector('canvas')!, img = await load(src);
+  canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+  canvas.getContext('2d')!.drawImage(img, 0, 0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  slot.classList.add('serving');
+  const shadow = (y: number, blur: number, a: number) => `drop-shadow(0 ${y}px ${blur}px rgb(0 0 0 / ${a}))`;
+  await canvas.animate([
+    { transform: 'translate(70%, -45%) rotate(50deg) scale(1.7)', opacity: 0, filter: shadow(60, 30, 0.5), easing: 'cubic-bezier(.2, .7, .3, 1)' },
+    { transform: 'translate(0, -6%) rotate(4deg) scale(1.22)', opacity: 1, filter: shadow(34, 20, 0.5), offset: 0.62, easing: 'cubic-bezier(.5, 0, .8, .6)' },
+    { transform: 'scale(.97)', filter: shadow(1, 2, 0.4), offset: 0.86, easing: 'ease-out' },
+    { transform: 'none', opacity: 1, filter: shadow(0, 0, 0) },
+  ], 1700).finished;
+  slot.classList.remove('serving');
 }

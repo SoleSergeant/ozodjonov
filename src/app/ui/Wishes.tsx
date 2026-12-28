@@ -1,6 +1,6 @@
 // New Year wishes from /new-year: reading, approving, and hearing about new ones.
 import { useEffect, useState } from 'react';
-import { motifs } from '../../new-year/motifs';
+import { look } from '../../new-year/motifs';
 import type { Wish } from '../../lib/wishes';
 import { phone } from '../phone';
 import { useApp } from './context';
@@ -62,7 +62,7 @@ export function Wishes() {
   });
   const item = (w: Wish, waiting: boolean) => (
     <article key={w.id} className="card pad wish">
-      <img src={motifs[w.motif].sewn} alt={motifs[w.motif].name} width="64" height="64" />
+      <img src={look(w)?.picture} alt={w.motif === 'own' ? 'A naqsh they drew' : look(w)?.name ?? ''} width="64" height="64" />
       <div className="grow">
         <p className="said">{w.wish}</p>
         <p className="dim">{w.name}, {when(w.at)}</p>
@@ -84,7 +84,7 @@ export function Wishes() {
       {site?.wishes.pending.map((w) => item(w, true))}
       {!!site?.wishes.sewn.length && <h3 className="head">On the cloth<span>{site.wishes.sewn.length}</span></h3>}
       {site?.wishes.sewn.map((w) => item(w, false))}
-      {asked && <Sheet title="Delete this wish?" onClose={() => setAsked(null)}><p>{asked.name}’s wish and flower will be gone for good.</p>{error && <Problem text={error} />}<div className="actions"><button type="button" className="danger solid" disabled={busy} onClick={() => act('delete', asked)}>Delete</button><button type="button" className="text" onClick={() => setAsked(null)}>Keep it</button></div></Sheet>}
+      {asked && <Sheet title="Delete this wish?" onClose={() => setAsked(null)}><p>{asked.name}’s wish will be gone from the cloth for good.</p>{error && <Problem text={error} />}<div className="actions"><button type="button" className="danger solid" disabled={busy} onClick={() => act('delete', asked)}>Delete</button><button type="button" className="text" onClick={() => setAsked(null)}>Keep it</button></div></Sheet>}
     </div>
   );
 }

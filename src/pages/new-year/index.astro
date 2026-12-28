@@ -1,13 +1,14 @@
 ---
 // The New Year cloth: a bowl of tea first, then a half-sewn suzani where every guest's wish becomes
-// a flower. The pictures are drawn by scripts/new-year-art. Wishes wait for approval (src/lib/wishes.ts).
+// a naqsh in the cloth or a meal on it. The pictures are drawn by scripts/new-year-art. Wishes wait for approval (src/lib/wishes.ts).
 import '@fontsource/yeseva-one';
 import '@fontsource-variable/golos-text';
 import '../../new-year/style.css';
 import Analytics from '@vercel/analytics/astro';
 import { hosts, url } from '../../lib/urls.js';
-import { MOTIFS, NAME_MAX, WISH_MAX } from '../../lib/wishes';
+import { MEALS, NAME_MAX, NAQSH, WISH_MAX } from '../../lib/wishes';
 import { motifs } from '../../new-year/motifs';
+import { THREADS } from '../../new-year/own';
 import cloth from '../../new-year/art/cloth.webp';
 import clothPhone from '../../new-year/art/cloth-phone.webp';
 import table from '../../new-year/art/table.webp';
@@ -17,7 +18,7 @@ import needle from '../../new-year/art/needle.webp';
 import share from '../../new-year/art/share.jpg';
 
 const title = 'Help finish the cloth';
-const description = 'A New Year table with an unfinished suzani. Drink your tea, leave a wish, and watch it sewn into the cloth.';
+const description = 'A New Year table with an unfinished suzani. Drink your tea, then leave a wish: sew a naqsh or bring a meal.';
 const address = `${hosts.main}/new-year`;
 ---
 <!doctype html>
@@ -94,17 +95,24 @@ const address = `${hosts.main}/new-year`;
       <div id="panel">
         <h1 id="cloth-title" tabindex="-1">{title}</h1>
         <form id="wish-form">
-          <p>Embroiderers often leave one part of a suzani unsewn, so that life goes on. Yours goes here.</p>
+          <p>Embroiderers often leave one part of a suzani unsewn, so that life goes on. Sew a naqsh there, or bring a meal to the table.</p>
           <fieldset>
-            <legend>Choose your flower</legend>
-            <div class="picks">
-              {MOTIFS.map((m, i) => (
-                <label>
-                  <input type="radio" name="motif" value={m} checked={i === 0} aria-label={motifs[m].about} />
-                  <img src={motifs[m].sewn} width="110" height="110" alt="" />
-                </label>
-              ))}
+            <legend>What will you add?</legend>
+            <div class="kinds">
+              <label><input type="radio" name="kind" value="naqsh" checked /><span>A naqsh</span></label>
+              <label><input type="radio" name="kind" value="meal" /><span>A meal</span></label>
             </div>
+            <button type="button" id="draw-own"><img src={needle.src} width="30" height="30" alt="" /><span>Draw your own naqsh</span></button>
+            {([['pick-naqsh', NAQSH], ['pick-meal', MEALS]] as const).map(([id, kinds]) => (
+              <div class="picks" id={id} hidden={id === 'pick-meal'}>
+                {kinds.map((m) => (
+                  <label>
+                    <input type="radio" name="motif" value={m} checked={m === 'anor'} aria-label={motifs[m].about} />
+                    <img src={motifs[m].picture} width="110" height="110" alt="" />
+                  </label>
+                ))}
+              </div>
+            ))}
             <p id="about">{motifs.anor.about}</p>
           </fieldset>
           <label class="field"><span>Your name</span><input name="name" required maxlength={NAME_MAX} autocomplete="given-name" /></label>
@@ -117,7 +125,7 @@ const address = `${hosts.main}/new-year`;
           <h2 id="thanks-title" tabindex="-1"></h2>
           <p>Only you can see it for now. Muhammadjon reads every wish before it shows for everyone.</p>
           <button type="button" class="main" id="share">Send the cloth to a friend</button>
-          <button type="button" class="quiet" id="again">Sew another wish</button>
+          <button type="button" class="quiet" id="again">Leave another wish</button>
         </div>
         <p id="midnight"></p>
         <p class="links"><a href={url('main')}>ozodjonov.com</a><button type="button" id="tea-again">Pour the tea again</button></p>
@@ -125,9 +133,30 @@ const address = `${hosts.main}/new-year`;
 
       <section id="guests" aria-label="Wishes on the cloth">
         <p id="count"></p>
-        <ul id="flowers"></ul>
+        <ul id="places"></ul>
       </section>
     </main>
+    <dialog id="pad" aria-labelledby="pad-title">
+      <h2 id="pad-title">Draw your naqsh</h2>
+      <div class="kinds">
+        {[['r', 'Round'], ['m', 'Mirror'], ['f', 'Free']].map(([v, name]) => <label><input type="radio" name="fold" value={v} /><span>{name}</span></label>)}
+      </div>
+      <div class="sheet">
+        <svg id="pad-sheet" viewBox="0 0 110 110" role="img" aria-label="Your drawing">
+          <g class="guide"><circle cx="55" cy="55" r="53" /><path class="half" d="M55 2V108" /><path class="rest" d="M9.1 28.5 100.9 81.5M9.1 81.5 100.9 28.5" /></g>
+          <g id="pad-art"></g>
+        </svg>
+        <p id="pad-note" role="status"></p>
+      </div>
+      <div class="threads" role="group" aria-label="Thread">
+        {THREADS.map((t, i) => <label style={`--thread: ${t.colour}`}><input type="radio" name="thread" value={i} checked={i === 0} aria-label={t.name} /></label>)}
+        <div><button type="button" id="pad-undo">Undo</button><button type="button" id="pad-clear">Clear</button></div>
+      </div>
+      <div class="pad-end">
+        <button type="button" class="main" id="pad-use">Use this naqsh</button>
+        <button type="button" class="quiet" id="pad-cancel">Cancel</button>
+      </div>
+    </dialog>
     <noscript><style>#tea { display: none !important; }</style><p class="no-script">The needle needs JavaScript. Turn it on to read the wishes and leave yours.</p></noscript>
     <script>import '../../new-year/cloth.ts';</script>
   </body>
