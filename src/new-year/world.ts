@@ -38,7 +38,7 @@ export function lay(guests: Guest[], held: Place[], arriving = false) {
   taken = [...guests, ...held].map(({ x, y }) => ({ x, y }));
   long = longFor(taken);
   world.style.setProperty('--long', String(long));
-  pieces = DISHES.map((t) => ({ x: t.x, y: t.y, d: t.r * 2, name: 'Muhammadjon', did: `set out the ${t.what}`, wish: 'Yangi yilingiz muborak!', colour: '#4c7cc4', el: put('button', t, t.r * 2) }));
+  pieces = DISHES.map((t) => ({ x: t.x, y: t.y, d: t.r * 2, name: 'Muhammadjon', did: `set out the ${t.what}`, wish: 'Oshdan oling. O‘tgan yil qanday o‘tdi?', colour: '#4c7cc4', el: put('button', t, t.r * 2) }));
   for (const p of pieces) p.el.classList.add('host');
   for (const g of guests) {
     const l = look(g)!, el = put('button', g, SIZE, l.picture);

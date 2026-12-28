@@ -145,7 +145,7 @@ function clock() {
   const left = +MIDNIGHT - Date.now(), line = $('midnight');
   if (left <= 0 || new URLSearchParams(location.search).has('midnight')) {
     root.classList.add('open');
-    line.textContent = 'Yangi yilingiz muborak! Happy 2027.';
+    line.textContent = '2027 keldi! Dasturxonga marhamat.';
     return;
   }
   const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;

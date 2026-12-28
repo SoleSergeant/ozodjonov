@@ -6,20 +6,15 @@ const EDGE = 70; // from the middle of a piece to the edge of the cloth
 export const APART = 122; // between the middles of two pieces
 const ROOM = 56; // from the middle of a piece to the rim of a dish
 
-/** What the host already set out, measured on the photograph (art/cloth.webp). */
-export const DISHES = [
-  { x: 326, y: 417, r: 186, what: 'plov' }, { x: 120, y: 199, r: 113, what: 'somsa' }, { x: 330, y: 139, r: 88, what: 'bread' }, { x: 607, y: 211, r: 118, what: 'salad' },
-  { x: 124, y: 641, r: 104, what: 'bread' }, { x: 366, y: 745, r: 119, what: 'nuts and raisins' }, { x: 616, y: 744, r: 114, what: 'mandarins' }, { x: 634, y: 469, r: 88, what: 'tea' },
-];
-const CUPS = [[503, 57], [710, 369], [541, 557], [707, 609], [190, 851], [232, 582], [481, 626]].map(([x, y]) => ({ x, y, r: 37 }));
-const TABLE = [...DISHES, ...CUPS];
+/** What the host set out, measured on the photograph (art/cloth.webp). The rest of the table is for the guests. */
+export const DISHES = [{ x: 326, y: 417, r: 186, what: 'plov' }];
 
 /** How long the cloth is: always with room for more guests than it has. */
 export const longFor = (taken: Place[]) => Math.max(1480, 742 + Math.ceil((taken.length + 10) / 5) * 146, ...taken.map((p) => p.x + 95));
 
 export function fits(p: Place, taken: Place[], long = longFor(taken)): boolean {
   return p.x >= EDGE && p.x <= long - EDGE && p.y >= EDGE && p.y <= HIGH - EDGE
-    && TABLE.every((t) => Math.hypot(t.x - p.x, t.y - p.y) >= t.r + ROOM) && taken.every((t) => Math.hypot(t.x - p.x, t.y - p.y) >= APART);
+    && DISHES.every((t) => Math.hypot(t.x - p.x, t.y - p.y) >= t.r + ROOM) && taken.every((t) => Math.hypot(t.x - p.x, t.y - p.y) >= APART);
 }
 /** The closest free place, or null on a cloth with none. */
 export function near(p: Place, taken: Place[], long = longFor(taken)): Place | null {

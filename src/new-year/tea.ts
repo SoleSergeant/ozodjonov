@@ -147,7 +147,7 @@ export function pourTea(wish: Promise<{ wish: string; name: string } | null>, do
       void move(gone, 900, (t) => t * t * (2 - t));
     }
     void wish.then((w) => {
-      $('bowl-wish').textContent = w ? w.wish : 'Yangi yilingiz muborak!';
+      $('bowl-wish').textContent = w ? w.wish : 'Choyingiz issiq, yo‘lingiz oq bo‘lsin.';
       $('bowl-name').textContent = w ? w.name : 'Muhammadjon';
     });
     tea.level = FULL; ready = true; table.classList.add('ready');

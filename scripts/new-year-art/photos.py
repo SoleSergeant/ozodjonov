@@ -8,9 +8,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../
 def photo(n): return Image.open(f'{HERE}/photos/{n}.webp')
 def save(im, n, q=80): im.save(f'{OUT}/{n}', quality=q, method=6); print(n, os.path.getsize(f'{OUT}/{n}') // 1024, 'KB')
 
-cloth = photo('cloth').convert('RGB').resize((2720, 1700), L) # 1440 x 900 in the units of the page
+full = photo('cloth').convert('RGB').resize((2720, 1700), L) # 1440 x 900 in the units of the page
+cloth = photo('cloth-plov').convert('RGB').resize((2720, 1700), L) # the same with only the plov on it, made by clear.py
 K = 2720 / 1440
-box = lambda x, y, w, h: cloth.crop(tuple(round(v * K) for v in (x, y, x + w, y + h)))
+box = lambda x, y, w, h, im=cloth: im.crop(tuple(round(v * K) for v in (x, y, x + w, y + h)))
 save(cloth.resize((2448, 1530), L), 'cloth.webp', 78)
 save(photo('table').convert('RGB').resize((1526, 1440), L), 'table.webp', 78)
 
@@ -49,11 +50,11 @@ cut = {}
 for k, (x, y, w) in N.items():
     cut[k] = sewn.crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((400, 400), L); save(cut[k], f'{k}.webp', 86)
 
-# The samsa from the table.
+# The samsa that lay on the full cloth.
 def disc(im, r=.5):
     m = Image.new('L', (im.width * 4, im.height * 4)); c = im.width * 2; q = c * 2 * r
     ImageDraw.Draw(m).ellipse((c - q, c - q, c + q, c + q), fill=255); im = im.convert('RGBA'); im.putalpha(m.resize(im.size, L)); return im
-plate = box(120 - 115, 200 - 115, 230, 230).resize((400, 400), L)
+plate = box(120 - 115, 200 - 115, 230, 230, full).resize((400, 400), L)
 save(disc(plate, .482), 'somsa.webp', 84)
 
 if len(sys.argv) > 1:
