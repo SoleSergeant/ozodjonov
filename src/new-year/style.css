@@ -1,10 +1,11 @@
 :root {
-  --cloth: #1d1514; --ivory: #f5ead6; --orange: #df4a2a; --yellow: #e2a32f;
+  --cloth: #1e1c1d; --ivory: #f5ead6; --orange: #df4a2a; --yellow: #e2a32f;
   --navy: #12265f; --milk: #f6f1e4; --gold: #f0b429; --blue: #173f8f;
   --display: 'Yeseva One', serif;
   --rows: 0;
   /* One unit of the drawing, which is 1440 wide and 900 high. */
   --u: max(0.52px, min(100svh / 900, (100vw - 370px) / 1050));
+  --out: cubic-bezier(.23, 1, .32, 1); --in-out: cubic-bezier(.77, 0, .175, 1);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -16,10 +17,12 @@ ul { list-style: none; margin: 0; padding: 0; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 [tabindex='-1']:focus-visible { outline: 0; }
 .main, .quiet { min-height: 52px; padding: 12px 22px; border-radius: 6px; font-weight: 600; }
-.main { border: 0; background: var(--orange); color: var(--cloth); transition: transform .15s ease-out; }
+.main { border: 0; background: var(--orange); color: var(--cloth); }
+.main, .quiet { transition: transform .15s var(--out); }
 .quiet { border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); background: none; }
 .main:active, .quiet:active { transform: scale(.98); }
 .main:disabled { opacity: .55; cursor: default; }
@@ -37,63 +40,71 @@ button { cursor: pointer; touch-action: manipulation; }
 #tea-table { --cx: 62%; --cy: 60%; position: relative; overflow: hidden; container-type: size; border-left: 53px solid; border-image: url(./art/ikat.webp) 0 0 0 106 / 0 0 0 53px round; }
 .table { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
 #tea-table > * { --size: min(440px, 62cqh, 70cqw); }
-#bowl { --level: 0; --tilt: 0; position: absolute; left: var(--cx); top: var(--cy); width: var(--size); height: var(--size); margin: calc(var(--size) / -2); border-radius: 50%; touch-action: none; cursor: grab; user-select: none;
-  box-shadow: 0 34px 70px rgb(20 8 0 / .6); transform: perspective(900px) translateY(calc(var(--tilt) * 7%)) rotateX(calc(var(--tilt) * -26deg)); }
+#bowl { --level: 0; position: absolute; left: var(--cx); top: var(--cy); width: var(--size); height: var(--size); margin: calc(var(--size) / -2); border-radius: 50%; touch-action: none; cursor: grab; user-select: none;
+  box-shadow: 26px 34px 50px rgb(24 10 0 / .5), 8px 10px 14px rgb(24 10 0 / .45); will-change: transform; }
 #bowl:active { cursor: grabbing; }
-#bowl > img { width: 100%; height: 100%; }
+#bowl > img, #liquid { position: absolute; inset: 0; width: 100%; height: 100%; }
+#liquid { pointer-events: none; }
+#bowl:not(.flat) .tea-in { display: none; }
 .tea-in { position: absolute; left: 50%; top: 50%; width: 66%; height: 66%; margin: -33%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / .55) 0 3%, transparent 9%), radial-gradient(circle at 56% 58%, #dcb650, #b98a24 72%, #8f6414);
-  box-shadow: inset 0 0 0 1.5px rgb(255 240 190 / .7); transform: translateY(calc(var(--tilt) * 22%)) scale(var(--level)); }
-.floor { position: absolute; inset: 24%; display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: center; color: var(--blue); opacity: 0; transition: opacity .5s; }
-.drunk .floor { opacity: 1; }
+  box-shadow: inset 0 0 0 1.5px rgb(255 240 190 / .7); transform: scale(var(--level)); }
+.floor { position: absolute; inset: 24%; display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: center; color: var(--blue); }
 #bowl-wish { font: 400 calc(var(--size) * .044)/1.25 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
 #bowl-name { font-size: max(13px, calc(var(--size) * .036)); font-weight: 500; }
-.drunk #bowl { cursor: default; }
-/* Placed from the middle of the bowl, so that the spout always ends over it. */
-.pot { --w: calc(var(--size) * .72); position: absolute; left: var(--cx); top: var(--cy); width: var(--w); height: auto; margin: calc(var(--w) * -.348) 0 0 calc(var(--w) * -.5); transform: translate(calc(var(--size) * .68), calc(var(--size) * .24)) rotate(75deg) scale(.55); transition: transform .35s cubic-bezier(.4, 0, .2, 1); }
-.pouring .pot { transform: translate(calc(var(--size) * -.4), calc(var(--size) * -.32)) rotate(28deg); }
-.pouring.back .pot { transform: translate(calc(var(--size) * -.42), calc(var(--size) * -.44)) rotate(4deg); }
-.stream { position: absolute; left: calc(var(--cx) - var(--size) * .13); top: calc(var(--cy) - var(--size) * .21); width: calc(var(--size) * .022); height: calc(var(--size) * .2); border-radius: 9px; background: linear-gradient(90deg, #9a6c14, #f3da86 45%, #a87a1c); transform: scaleY(0); transform-origin: top; transition: transform .16s ease-in; }
-.flowing .stream { transform: none; }
-.back #bowl { transition: transform .3s ease-in-out; }
+/* Both are placed from the middle of the bowl by tea.ts. */
+#pot { position: absolute; left: var(--cx); top: var(--cy); width: calc(var(--size) * 1.5); aspect-ratio: 880 / 460; background: url(./art/pot.webp) 0 0 / 100% auto no-repeat; filter: drop-shadow(30px 44px 26px rgb(24 10 0 / .42)); transform: translate(-300%, -300%); will-change: transform; pointer-events: none; }
+#stream { position: absolute; left: var(--cx); top: var(--cy); width: var(--size); height: var(--size); margin: calc(var(--size) / -2); overflow: visible; pointer-events: none; }
+#stream path { fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
+#stream path:nth-child(2) { stroke-width: 1.4; }
+#stream path:nth-child(3) { stroke-width: .4; }
 
 /* ---- the cloth */
-#cloth { position: relative; display: grid; grid-template-columns: calc(1050 * var(--u)) minmax(320px, 1fr); min-height: 100svh; overflow-x: clip; background: var(--cloth); }
+#cloth { position: relative; display: grid; grid-template-columns: calc(1050 * var(--u)) minmax(320px, 1fr); min-height: 100svh; overflow-x: clip; background: var(--cloth) url(./art/chalk.webp) 0 0 / 500px; }
 .tea #cloth { height: 100svh; overflow: hidden; }
+#cloth.coming { animation: coming .8s var(--out) both; }
+@keyframes coming { from { opacity: .3; transform: scale(1.035); } }
 #scene, #guests { grid-area: 1 / 1; }
 #scene { position: relative; min-height: calc(900 * var(--u)); }
 #scene::after { /* the seam and the unsewn cloth below the table */
   content: ''; position: absolute; left: 0; top: calc(900 * var(--u)); width: 100vw; height: calc((var(--rows) * 175 + 110) * var(--u));
-  background: url(./art/band.webp) 0 0 / calc(120 * var(--u)) calc(44 * var(--u)) repeat-x, url(./art/chalk.webp) 0 0 / calc(500 * var(--u)) calc(500 * var(--u)); display: none; }
+  background: url(./art/band.webp) 0 0 / calc(120 * var(--u)) calc(44 * var(--u)) repeat-x; display: none; }
 .long #scene::after { display: block; }
 .painting { position: absolute; left: 0; top: 0; width: calc(1440 * var(--u)); height: calc(900 * var(--u)); mask: linear-gradient(90deg, #000 78%, transparent); }
 #guests { position: relative; z-index: 1; pointer-events: none; height: calc((900 + var(--long, 0) * (var(--rows) * 175 + 110)) * var(--u)); }
-#count { position: absolute; left: calc(740 * var(--u)); top: calc(868 * var(--u)); width: calc(330 * var(--u)); font-size: 15px; line-height: 1.35; text-align: center; transform: translateY(-50%); background: var(--cloth); box-shadow: 0 0 12px 12px var(--cloth); }
+#count { position: absolute; left: calc(740 * var(--u)); top: calc(868 * var(--u)); width: calc(330 * var(--u)); font-size: 15px; line-height: 1.35; text-align: center; transform: translateY(-50%); text-shadow: 0 0 8px var(--cloth), 0 0 8px var(--cloth); }
 .placed, .chalk, #slot { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(124 * var(--u)); height: calc(124 * var(--u)); margin: calc(-62 * var(--u)); }
-.placed, .chalk, #slot { background: radial-gradient(closest-side, var(--cloth) 62%, transparent); }
-.placed button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; transform: rotate(var(--turn)); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.placed button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; transform: rotate(var(--turn)); transition: transform .25s var(--out); }
 .placed img, .chalk img { position: relative; width: 100%; height: 100%; }
-.chalk img { opacity: .75; }
+.placed img, #slot canvas { filter: drop-shadow(1px 2px 2px rgb(0 0 0 / .6)); }
+.arriving { animation: arrive .5s var(--out) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes arrive { from { opacity: 0; transform: scale(.92); } }
+.chalk img { opacity: .55; }
 .chalk.next { visibility: hidden; }
 .placed.read { z-index: 5; }
 .placed.read button { transform: rotate(var(--turn)) scale(1.14); }
-@media (hover: hover) { .placed button:hover { transform: rotate(var(--turn)) scale(1.1); } }
+@media (hover: hover) and (pointer: fine) { .placed button:hover { transform: rotate(var(--turn)) scale(1.1); } }
 
 /* At midnight a ring of petals opens behind everything the guests added. */
 .placed button::before { content: ''; position: absolute; inset: -16%; background: url(./art/halo.webp) center / contain no-repeat; opacity: 0; transform: scale(.25) rotate(-70deg); transition: transform 1.1s cubic-bezier(.2, 1.2, .4, 1), opacity .4s; transition-delay: calc(var(--i) * 70ms); }
 .open .placed button::before { opacity: 1; transform: none; }
-.open .placed img { transform: scale(.8); transition: transform .8s; }
+.open .placed img { transform: scale(.8); transition: transform .8s var(--in-out); }
+/* Lamplight spreads over the table from the plov. */
+#scene::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; width: calc(1440 * var(--u)); height: calc(900 * var(--u)); pointer-events: none; opacity: 0; mix-blend-mode: soft-light; background: radial-gradient(circle at 23% 47%, #ffd58a, #ffb347 45%, transparent 85%); transform: scale(.4); transform-origin: 23% 47%; transition: opacity 1.4s var(--out), transform 2.2s var(--out); }
+.open #scene::before { opacity: 1; transform: none; }
 
 #slot { z-index: 1; } /* under an open card */
 #slot :is(.outline, canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-#slot svg { opacity: 0; }
-#slot path { stroke-width: 1.6; stroke-linecap: round; }
+#slot svg { opacity: 0; filter: drop-shadow(1px 3px 2px rgb(0 0 0 / .55)); }
+#slot path { stroke-width: 1.3; stroke-linecap: round; }
 #slot.sewing svg { opacity: 1; }
 .needle { position: absolute; left: 62%; top: 62%; width: 60%; height: auto; margin: -3%; }
 #slot:is(.sewing, .serving) { z-index: 3; }
+#slot.sewing .needle { left: 0; top: 0; margin: -3%; transform-origin: 5.5% 5.5%; }
 #slot.meal .needle, #slot.serving .outline, #slot.done .needle { display: none; }
 
-#card { position: absolute; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: 280px; min-width: 190px; padding: 14px 40px 14px 18px; border-radius: 4px; background: var(--ivory); color: var(--cloth); line-height: 1.4; transform: translateX(-50%); pointer-events: auto; overflow-wrap: anywhere; }
+#card { position: absolute; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: 280px; min-width: 190px; padding: 14px 40px 14px 18px; border-radius: 4px; background: var(--ivory); color: var(--cloth); line-height: 1.4; transform: translateX(-50%); transform-origin: 0 100%; pointer-events: auto; overflow-wrap: anywhere; transition: opacity .18s var(--out), scale .18s var(--out); }
+@starting-style { #card { opacity: 0; scale: .95; } }
 #card.below { bottom: auto; top: calc(100% + 8px); }
 #card.to-left { left: auto; right: 0; transform: none; }
 #card-name { margin-top: 6px; font-size: 15px; font-weight: 600; }
@@ -101,7 +112,7 @@ button { cursor: pointer; touch-action: manipulation; }
 #card-close { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; line-height: 1; }
 
 #panel { position: sticky; top: 0; z-index: 2; grid-area: 1 / 2; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; width: 100%; max-width: 372px; height: 100svh; margin-inline: auto; padding: 20px 32px 20px 24px; overflow-y: auto; }
-.long #panel { background: linear-gradient(90deg, transparent, var(--cloth) 8% 92%, transparent); }
+.long #panel { background: linear-gradient(90deg, transparent, var(--cloth) 14% 86%, transparent); }
 #wish-form, #thanks { display: grid; gap: 13px; }
 #thanks h2 { font-size: 38px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -109,9 +120,19 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
 .kinds { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 9px; border: 1.5px solid rgb(245 234 214 / .55); border-radius: 6px; }
 .kinds label { position: relative; display: grid; place-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
 .kinds input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; border-radius: 4px; cursor: pointer; }
+.kinds input { transition: background-color .18s ease; }
 .kinds input:checked { background: var(--ivory); }
 .kinds span { position: relative; pointer-events: none; }
+.kinds span { transition: color .18s ease; }
 .kinds input:checked + span { color: var(--cloth); }
+.picks img { transition: transform .18s var(--out); }
+.picks input:checked + img { transform: scale(1.1); }
+.picks:not([hidden]) label { transition: opacity .25s var(--out), transform .25s var(--out); transition-delay: calc(var(--n, 0) * 35ms); }
+@starting-style { .picks:not([hidden]) label { opacity: 0; transform: translateY(6px); } }
+.picks label:nth-child(2) { --n: 1; }
+.picks label:nth-child(3) { --n: 2; }
+.picks label:nth-child(4) { --n: 3; }
+.picks label:nth-child(5) { --n: 4; }
 .picks[hidden] { display: none; }
 .picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 .picks label { position: relative; aspect-ratio: 1; cursor: pointer; }
@@ -178,7 +199,6 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
   .table { object-position: 34% 50%; }
   #tea-table { --cx: 50%; --cy: 61%; }
   #tea-table > * { --size: min(330px, 66cqh, 78cqw); }
-  .pot { transform: translate(calc(var(--size) * .4), calc(var(--size) * -.62)) rotate(35deg) scale(.62); }
 
   #cloth { display: block; }
   #scene { width: 100%; height: calc(330 * var(--u)); min-height: 0; overflow: hidden; }
@@ -186,7 +206,7 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
   .painting { width: calc(520 * var(--u)); height: calc(400 * var(--u)); mask: linear-gradient(#000 74%, transparent 84%); }
   #slot { left: calc(390 * var(--u)); top: calc(170 * var(--u)); width: calc(206 * var(--u)); height: calc(206 * var(--u)); margin: calc(-103 * var(--u)); }
   #panel { position: static; height: auto; max-width: 520px; padding: 4px 22px 26px; }
-  #guests { height: auto; pointer-events: auto; padding: calc(44px + 26px) 14px 40px; background: url(./art/band.webp) 0 0 / 96px 35px repeat-x, url(./art/chalk.webp) 0 0 / 360px; }
+  #guests { height: auto; pointer-events: auto; padding: calc(44px + 26px) 14px 40px; background: url(./art/band.webp) 0 0 / 96px 35px repeat-x; }
   #count { position: static; width: auto; margin-bottom: 14px; transform: none; font-size: 16px; background: none; box-shadow: none; }
   #places { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 12px 6px; max-width: 520px; margin: auto; }
   .placed, .chalk { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0; aspect-ratio: 1; }
@@ -197,5 +217,5 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
   #card, #card.below, #card.to-left { position: fixed; inset: auto 14px calc(14px + env(safe-area-inset-bottom)); width: auto; max-width: 500px; margin-inline: auto; transform: none; font-size: 18px; box-shadow: 0 10px 40px rgb(0 0 0 / .6); z-index: 9; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before { transition: none !important; }
+  *, ::before { transition: none !important; animation: none !important; }
 }

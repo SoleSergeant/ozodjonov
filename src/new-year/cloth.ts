@@ -28,6 +28,7 @@ function place(i: number): { x: number; y: number; row: number; motif: Ready } {
 }
 
 let guests: Guest[] = [];
+let arriving = false; // the wishes come in one after another, once
 let picked: Motif = 'anor';
 let drawing: string | undefined; // the visitor's own naqsh
 const chosen = () => look({ motif: picked, drawing })!;
@@ -54,7 +55,7 @@ function draw() {
     b.setAttribute('aria-label', owner(f));
     b.append(picture(look(f)!.picture));
     b.addEventListener('click', () => open(f, li));
-    li.className = 'placed';
+    li.className = arriving ? 'placed arriving' : 'placed';
     li.append(b);
     spot(li, i);
     return li;
@@ -74,7 +75,7 @@ function draw() {
   root.style.setProperty('--rows', String(place(end - 1).row));
   root.classList.toggle('long', end > FIRST.length);
   root.style.setProperty('--long', end > FIRST.length ? '1' : '0');
-  $('count').textContent = next === 0 ? 'Nobody has left a wish yet. Yours would be the first.' : `${next} ${next === 1 ? 'wish' : 'wishes'} so far. Touch one to read it.`;
+  $('count').textContent = next === 0 ? 'Leave the first wish' : next === 1 ? '1 wish. Tap to read it.' : `${next} wishes. Tap one to read it.`;
   setSlot();
 }
 function setSlot() {
@@ -125,12 +126,12 @@ function pick(m: Motif) {
   for (const i of form.querySelectorAll<HTMLInputElement>('[name=motif]')) i.checked = i.value === m;
   own.classList.toggle('picked', m === 'own');
   own.querySelector('img')!.src = drawing ? look({ motif: 'own', drawing })!.picture : needle.src;
-  own.querySelector('span')!.textContent = drawing ? 'Change your drawing' : 'Draw your own naqsh';
+  own.querySelector('span')!.textContent = drawing ? 'Change your drawing' : 'Draw your own';
   own.hidden = kind === 'meal';
   $('about').textContent = chosen().about;
   if (!busy) { send.textContent = ready(); setSlot(); }
 }
-const ready = () => (isMeal(picked) ? 'Bring it to the table' : 'Sew it into the cloth');
+const ready = () => (isMeal(picked) ? 'Bring it' : 'Sew it in');
 const last: Record<string, Motif> = { naqsh: 'anor', meal: 'somsa' }; // so that going back and forth keeps the choice
 for (const i of form.querySelectorAll<HTMLInputElement>('[name=motif]')) i.addEventListener('change', () => { const m = i.value as Motif; last[isMeal(m) ? 'meal' : 'naqsh'] = m; pick(m); });
 for (const i of form.querySelectorAll<HTMLInputElement>('[name=kind]')) i.addEventListener('change', () => pick(last[i.value]));
@@ -141,7 +142,7 @@ form.addEventListener('submit', async (e) => {
   busy = true;
   problem.textContent = '';
   send.disabled = true;
-  send.textContent = isMeal(picked) ? 'Filling the plate…' : 'Threading the needle…';
+  send.textContent = isMeal(picked) ? 'Bringing it…' : 'Threading…';
   const data: Record<string, string> = { ...(Object.fromEntries(new FormData(form)) as Record<string, string>), motif: picked, ...(picked === 'own' && { drawing: drawing! }) };
   try {
     const res = await fetch('/api/wishes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => null);
@@ -150,7 +151,7 @@ form.addEventListener('submit', async (e) => {
     const mine: Guest = { id: answer.id, name: data.name.trim(), wish: data.wish.trim(), motif: data.motif as Motif, drawing: data.drawing, mine: true };
     save([...saved(), mine]);
     const { name, picture: src, thread } = look(mine)!;
-    send.textContent = thread ? 'Sewing…' : 'Bringing it over…';
+    send.textContent = thread ? 'Sewing…' : 'Bringing it…';
     if (picked !== mine.motif || drawing !== data.drawing) { picked = mine.motif; drawing = mine.drawing ?? drawing; setSlot(); } // they went on choosing while it was sent
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     slot.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
@@ -187,12 +188,12 @@ function clock() {
   const left = +MIDNIGHT - Date.now(), line = $('midnight');
   if (left <= 0 || new URLSearchParams(location.search).has('midnight')) {
     root.classList.add('open');
-    line.textContent = 'Yangi yilingiz muborak! It is 2027, and the whole cloth is lit up.';
+    line.textContent = 'Yangi yilingiz muborak! Happy 2027.';
     return;
   }
   const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
   const h = left / 3_600_000;
-  line.textContent = `The whole cloth lights up at midnight on New Year’s Eve, in ${h >= 48 ? say(Math.floor(h / 24), 'day') : h >= 1 ? say(Math.floor(h), 'hour') : say(Math.ceil(h * 60), 'minute')}.`;
+  line.textContent = `The cloth lights up in ${h >= 48 ? say(Math.floor(h / 24), 'day') : h >= 1 ? say(Math.floor(h), 'hour') : say(Math.ceil(h * 60), 'minute')}.`;
   setTimeout(clock, Math.min(left + 50, 20_000));
 }
 
@@ -208,10 +209,14 @@ loaded.then((all) => {
   save(waiting);
   if (busy) return;
   guests = [...all.filter((f) => look(f)), ...waiting];
-  draw();
-}).catch(() => { $('count').textContent = 'The other wishes couldn’t be loaded. You can still leave yours.'; });
+  arriving = true; draw(); arriving = false;
+}).catch(() => { $('count').textContent = 'Couldn’t load the wishes. You can still leave yours.'; });
 
-function toCloth() {
+async function toCloth() {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('cloth').classList.add('coming');
+  // The guest looks up from the bowl: the tea table comes closer and clears, and the cloth is behind it.
+  await $('tea').animate([{ opacity: 1 }, { opacity: 0, ...(!calm && { transform: 'scale(1.09)' }) }], { duration: calm ? 200 : 520, easing: 'cubic-bezier(.77, 0, .175, 1)', fill: 'forwards' }).finished;
   try { sessionStorage.setItem('tea', '1'); } catch { /* private window */ }
   root.classList.remove('tea');
   $('cloth').inert = false;

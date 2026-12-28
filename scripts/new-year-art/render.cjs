@@ -1,5 +1,6 @@
 // Draws the pictures on /new-year into src/new-year/art. Only needed after changing the drawings:
 //   node scripts/new-year-art/render.cjs   (needs Playwright, which this project doesn't install)
+// Most of them have since been replaced by photographs and 3D renders: see photos.py. Those are skipped here.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
@@ -54,7 +55,9 @@ window.pictures['plate-chalk.webp'] = () => make(110, 110, 3, .85, () => { c.tra
   await page.setContent('<body></body>');
   await page.addScriptTag({ content: code });
   fs.mkdirSync(out, { recursive: true });
+  const replaced = /^(cloth|cloth-phone|chalk|ikat|table|bowl|pot|share|anor|bodom|kalampir|oy|shox|somsa|manti|kabob|lagmon|holva)\./;
   for (const name of await page.evaluate(() => Object.keys(pictures))) {
+    if (replaced.test(name)) continue;
     const file = Buffer.from((await page.evaluate((n) => pictures[n](), name)).split(',')[1], 'base64');
     fs.writeFileSync(path.join(out, name), file);
     console.log(name, Math.round(file.length / 1024) + ' KB');

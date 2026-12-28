@@ -9,7 +9,7 @@ const STEP = 1.6, EDGE = 51; // units between two points, and how far from the m
 export function openPad(before: string | null, done: (drawing: string) => void) {
   const pad = $<HTMLDialogElement>('pad'), sheet = $<SVGSVGElement>('pad-sheet'), art = $<SVGGElement>('pad-art');
   const use = $<HTMLButtonElement>('pad-use'), undo = $<HTMLButtonElement>('pad-undo'), clear = $<HTMLButtonElement>('pad-clear'), note = $<HTMLElement>('pad-note');
-  const drawing: Drawing = (before && unpack(before)) || { fold: 'r', lines: [] };
+  const drawing: Drawing = (before && unpack(before)) || { fold: 'f', lines: [] };
   const gone = new AbortController(), on = { signal: gone.signal };
   let line: Line | null = null, finger = -1, waiting = false;
   const points = () => drawing.lines.reduce((sum, l) => sum + l.points.length, 0);
@@ -19,7 +19,7 @@ export function openPad(before: string | null, done: (drawing: string) => void) 
     art.innerHTML = drawing.lines.length ? marks(drawing) : '';
     sheet.dataset.fold = drawing.fold;
     use.disabled = undo.disabled = clear.disabled = !drawing.lines.length;
-    note.textContent = full() ? 'The thread has run out. Undo a line to draw more.' : drawing.lines.length ? '' : 'Draw here with your finger or mouse.';
+    note.textContent = full() ? 'Out of thread. Undo a line to draw more.' : drawing.lines.length ? '' : 'Draw here';
   };
   const later = () => { if (!waiting) { waiting = true; requestAnimationFrame(show); } };
   const add = (e: PointerEvent) => {

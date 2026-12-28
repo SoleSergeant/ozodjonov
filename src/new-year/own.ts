@@ -46,7 +46,7 @@ export function marks(d: Drawing, chalk = false): string {
     const p = path(l), t = THREADS[l.thread];
     return chalk
       ? `<path d="${p}" stroke="#efe5d2" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="5 3.2"/>`
-      : `<path d="${p}" stroke="${t.dark}" stroke-width="5"/><path d="${p}" stroke="${t.colour}" stroke-width="3.8" stroke-linecap="butt" stroke-dasharray="2.9 .8"/>${l.points.length === 1 ? `<path d="${p}" stroke="${t.colour}" stroke-width="4"/>` : ''}`;
+      : `<path d="${p}" stroke="#000" stroke-opacity=".4" stroke-width="5.4" transform="translate(.5 .9)"/><path d="${p}" stroke="${t.dark}" stroke-width="5"/><path d="${p}" stroke="${t.colour}" stroke-width="4" stroke-linecap="butt" stroke-dasharray="2.6 .55"/><path d="${p}" stroke="#fff" stroke-opacity=".32" stroke-width="1.1" stroke-linecap="butt" stroke-dasharray="1.7 1.45" stroke-dashoffset="-.4" transform="translate(-.6 -.7)"/>${l.points.length === 1 ? `<path d="${p}" stroke="${t.colour}" stroke-width="4"/>` : ''}`;
   }).join('');
   return `<defs><g id="lines" fill="none" stroke-linecap="round" stroke-linejoin="round">${lines}</g></defs>${COPIES[d.fold].map((t) => `<use href="#lines" transform="${t}"/>`).join('')}`;
 }
