@@ -31,6 +31,16 @@ class Phone {
         Reminder.plan(context);
         if (!time.isEmpty()) main.post(this::askForNotifications);
     }
+    @JavascriptInterface public final String wishes() {
+        String pass = Prefs.wishes(context);
+        return pass.isEmpty() || "off".equals(pass) ? pass : "on";
+    }
+    @JavascriptInterface public final void setWishes(String pass) {
+        if (pass == null || !pass.matches("off|[0-9a-f]{64}")) return;
+        Prefs.of(context).edit().putString(Prefs.WISHES, pass).commit();
+        WishCheck.plan(context);
+        if (!"off".equals(pass)) main.post(this::askForNotifications);
+    }
     @JavascriptInterface public final boolean addButton() {
         AppWidgetManager widgets = context.getSystemService(AppWidgetManager.class);
         return widgets != null && widgets.isRequestPinAppWidgetSupported()

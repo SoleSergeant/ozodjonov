@@ -21,6 +21,7 @@ export const GET: APIRoute = async () => {
     { path: '/cv' },
     { path: '/books' },
     { path: '/guestbook' },
+    { path: '/new-year' },
   ];
   const body = pages
     .map(({ path, lastmod }) =>

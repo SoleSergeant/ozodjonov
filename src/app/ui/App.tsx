@@ -8,11 +8,12 @@ import { Island } from './Island';
 import { CategoryPage, History, Home, Insights, QuickLine } from './Money';
 import { Settings } from './Settings';
 import { Blog, Movies, Suggestions } from './Website';
+import { Wishes } from './Wishes';
 import { Icon } from './parts';
-import type { Shared } from '../phone';
+import { phone, type Shared } from '../phone';
 
 const MONEY = [['home', 'Home', 'home'], ['history', 'History', 'list'], ['insights', 'Insights', 'chart-bar']] as const;
-const SITE = [['movies', 'Movies', 'movie'], ['suggestions', 'Suggestions', 'bulb'], ['blog', 'Blog', 'writing']] as const;
+const SITE = [['movies', 'Movies', 'movie'], ['suggestions', 'Suggestions', 'bulb'], ['wishes', 'Wishes', 'gift'], ['blog', 'Blog', 'writing']] as const;
 const ISLAND = ['island', 'Island', 'beach'] as const;
 const hash = () => decodeURIComponent(location.hash.slice(1)) || 'home';
 
@@ -66,6 +67,10 @@ function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shar
     try { setSite(await store.ask<Site>('/api/app/site')); } catch (e) { setSiteError((e as Error).message); }
   }, [store]);
   useEffect(() => { if (!inAdmin) void loadSite(); }, []);
+  // The Android app looks for new wishes by itself. It needs a pass of its own, which can only count them.
+  useEffect(() => {
+    if (phone?.wishes?.() === '') void store.ask<{ token: string }>('/api/app/wishes', { action: 'phone' }).then((a) => phone!.setWishes!(a.token)).catch(() => {});
+  }, []);
   // Back from signing in to the website admin: publishing works now.
   useEffect(() => {
     if (site?.canPublish !== false) return;
@@ -83,10 +88,11 @@ function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shar
     toast: (text, undo) => setNote({ text, undo, id: Date.now() }),
   }), [store, today, month, to, site, siteError, store.version]);
 
-  const suggestions = site?.suggestions.length ?? 0;
+  const waiting: Record<string, number> = { suggestions: site?.suggestions.length ?? 0, wishes: site?.wishes.pending.length ?? 0 };
+  const allWaiting = waiting.suggestions + waiting.wishes;
   const isSite = SITE.some(([id]) => id === page);
   const link = ([id, name, icon]: readonly [string, string, string]) => (
-    <a key={id} href={`#${id}`} aria-current={page === id || (id === 'insights' && page === 'category') ? 'page' : undefined}><Icon name={icon} />{name}{id === 'suggestions' && suggestions > 0 && <i className="badge">{suggestions}</i>}</a>
+    <a key={id} href={`#${id}`} aria-current={page === id || (id === 'insights' && page === 'category') ? 'page' : undefined}><Icon name={icon} />{name}{waiting[id] > 0 && <i className="badge">{waiting[id]}</i>}</a>
   );
   const synced = store.sync === 'offline' ? (store.waiting ? `${store.waiting} waiting to sync` : 'Offline') : 'Synced';
   const [, id, period, cur] = to.split('/');
@@ -109,12 +115,12 @@ function Main({ store, inAdmin, shared }: { store: Store; inAdmin: boolean; shar
           {!isSite && page !== 'settings' && <QuickLine />}
           {page === 'history' ? <History /> : page === 'insights' ? <Insights />
             : page === 'category' && period ? <CategoryPage id={id} period={period} cur={cur === 'USD' ? 'USD' : 'UZS' as Currency} />
-            : page === 'settings' ? <Settings /> : page === 'movies' ? <Movies /> : page === 'suggestions' ? <Suggestions /> : page === 'blog' ? <Blog /> : <Home />}
+            : page === 'settings' ? <Settings /> : page === 'movies' ? <Movies /> : page === 'suggestions' ? <Suggestions /> : page === 'wishes' ? <Wishes /> : page === 'blog' ? <Blog /> : <Home />}
         </main>
         <nav className={inAdmin ? 'tabs' : 'tabs six'} aria-label="Menu">
           {MONEY.map(link)}
           {!inAdmin
-            ? <a href="#movies" aria-current={isSite ? 'page' : undefined}><Icon name="world" />Website{suggestions > 0 && <i className="badge">{suggestions}</i>}</a>
+            ? <a href="#movies" aria-current={isSite ? 'page' : undefined}><Icon name="world" />Website{allWaiting > 0 && <i className="badge">{allWaiting}</i>}</a>
             : link(['settings', 'Settings', 'adjustments-horizontal'])}
           {!inAdmin && link(ISLAND)}
           <button type="button" className="plus" aria-label="Add a payment" onClick={() => setSheet('pad')}><Icon name="plus" size={28} /></button>

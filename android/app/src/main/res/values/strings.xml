@@ -10,4 +10,10 @@
     <string name="reminder_channel">Evening reminder</string>
     <string name="reminder_title">Nothing added today</string>
     <string name="reminder_text">Did you pay for anything? Tap to add it.</string>
+    <string name="wish_channel">New Year wishes</string>
+    <plurals name="wish_title">
+        <item quantity="one">A new wish for the cloth</item>
+        <item quantity="other">%d wishes are waiting</item>
+    </plurals>
+    <string name="wish_text">Open the app to read and approve.</string>
 </resources>

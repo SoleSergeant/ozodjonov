@@ -1,0 +1,134 @@
+---
+// The New Year cloth: a bowl of tea first, then a half-sewn suzani where every guest's wish becomes
+// a flower. The pictures are drawn by scripts/new-year-art. Wishes wait for approval (src/lib/wishes.ts).
+import '@fontsource/yeseva-one';
+import '@fontsource-variable/golos-text';
+import '../../new-year/style.css';
+import Analytics from '@vercel/analytics/astro';
+import { hosts, url } from '../../lib/urls.js';
+import { MOTIFS, NAME_MAX, WISH_MAX } from '../../lib/wishes';
+import { motifs } from '../../new-year/motifs';
+import cloth from '../../new-year/art/cloth.webp';
+import clothPhone from '../../new-year/art/cloth-phone.webp';
+import table from '../../new-year/art/table.webp';
+import bowl from '../../new-year/art/bowl.webp';
+import pot from '../../new-year/art/pot.webp';
+import needle from '../../new-year/art/needle.webp';
+import share from '../../new-year/art/share.jpg';
+
+const title = 'Help finish the cloth';
+const description = 'A New Year table with an unfinished suzani. Drink your tea, leave a wish, and watch it sewn into the cloth.';
+const address = `${hosts.main}/new-year`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1d1514" />
+    <title>{title} · Muhammadjon</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ozodjonov" />
+    <meta property="og:url" content={address} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={hosts.main + share.src} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A black and red suzani tablecloth laid with plov, bread and samsa. One side is still chalk outlines." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <script is:inline>
+      // The tea comes first, once per visit. Decided before anything is drawn.
+      try { if (!sessionStorage.getItem('tea')) document.documentElement.classList.add('tea'); } catch (e) {}
+    </script>
+    <Analytics />
+  </head>
+  <body>
+    <section id="tea" aria-labelledby="tea-title">
+      <div class="tea-words">
+        <h2 id="tea-title">Your tea is poured</h2>
+        <p>The host pours three bowls back into the pot. The fourth is yours, and only half full, which is how a host shows respect.</p>
+        <p id="tea-step" role="status"></p>
+        <div class="tea-buttons">
+          <button type="button" class="main" id="drink" disabled>Drink the tea</button>
+          <button type="button" class="quiet" id="skip-tea">Skip to the cloth</button>
+        </div>
+      </div>
+      <div id="tea-table">
+        <img class="table" src={table.src} width="954" height="900" alt="A low table seen from above, laid with plov, samsa, bread and small bowls of tea." />
+        <div id="bowl">
+          <img src={bowl.src} width="400" height="400" alt="" draggable="false" />
+          <div class="floor"><p id="bowl-wish"></p><p id="bowl-name"></p></div>
+          <i class="tea-in"></i>
+        </div>
+        <i class="stream"></i>
+        <img class="pot" src={pot.src} width="230" height="160" alt="" />
+      </div>
+    </section>
+
+    <main id="cloth">
+      <div id="scene">
+        <picture>
+          <source media="(max-width: 860px)" srcset={clothPhone.src} width="520" height="400" />
+          <img class="painting" src={cloth.src} width="1440" height="900" alt="A black and red suzani tablecloth laid with plov, bread, samsa and mandarins. Its right side is still only chalk outlines." />
+        </picture>
+        <div id="slot" aria-hidden="true">
+          <img class="outline" src={motifs.anor.chalk} width="110" height="110" alt="" />
+          <canvas width="330" height="330"></canvas>
+          <svg viewBox="0 0 100 100"><path fill="none" /></svg>
+          <img class="needle" src={needle.src} width="90" height="90" alt="" />
+        </div>
+        <div id="card" role="status" hidden>
+          <p id="card-wish"></p>
+          <p id="card-name"></p>
+          <p id="card-note" hidden>Only you can see it until it’s approved.</p>
+          <button type="button" id="card-close" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <div id="panel">
+        <h1 id="cloth-title" tabindex="-1">{title}</h1>
+        <form id="wish-form">
+          <p>Embroiderers often leave one part of a suzani unsewn, so that life goes on. Yours goes here.</p>
+          <fieldset>
+            <legend>Choose your flower</legend>
+            <div class="picks">
+              {MOTIFS.map((m, i) => (
+                <label>
+                  <input type="radio" name="motif" value={m} checked={i === 0} aria-label={motifs[m].about} />
+                  <img src={motifs[m].sewn} width="110" height="110" alt="" />
+                </label>
+              ))}
+            </div>
+            <p id="about">{motifs.anor.about}</p>
+          </fieldset>
+          <label class="field"><span>Your name</span><input name="name" required maxlength={NAME_MAX} autocomplete="given-name" /></label>
+          <label class="field"><span>Your wish</span><textarea name="wish" required minlength="2" maxlength={WISH_MAX} rows="2"></textarea></label>
+          <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p id="problem" role="alert"></p>
+          <button type="submit" class="main">Sew it into the cloth</button>
+        </form>
+        <div id="thanks" hidden>
+          <h2 id="thanks-title" tabindex="-1"></h2>
+          <p>Only you can see it for now. Muhammadjon reads every wish before it shows for everyone.</p>
+          <button type="button" class="main" id="share">Send the cloth to a friend</button>
+          <button type="button" class="quiet" id="again">Sew another wish</button>
+        </div>
+        <p id="midnight"></p>
+        <p class="links"><a href={url('main')}>ozodjonov.com</a><button type="button" id="tea-again">Pour the tea again</button></p>
+      </div>
+
+      <section id="guests" aria-label="Wishes on the cloth">
+        <p id="count"></p>
+        <ul id="flowers"></ul>
+      </section>
+    </main>
+    <noscript><style>#tea { display: none !important; }</style><p class="no-script">The needle needs JavaScript. Turn it on to read the wishes and leave yours.</p></noscript>
+    <script>import '../../new-year/cloth.ts';</script>
+  </body>
+</html>

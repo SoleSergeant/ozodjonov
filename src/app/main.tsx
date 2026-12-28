@@ -73,6 +73,8 @@ void sharedPicture().catch(() => undefined).then((shared) => {
   return store.start();
 });
 
+// A tapped notification, while the app was already open.
+navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data === 'wishes') location.hash = 'wishes'; });
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).then(async () => {
     const { active } = await navigator.serviceWorker.ready;

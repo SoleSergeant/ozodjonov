@@ -17,6 +17,7 @@ export const GET: APIRoute = async () => {
     { t: 'The CV', k: 'Page', h: url('cv') },
     { t: 'The bookshelf', k: 'Page', h: url('main', '/books') },
     { t: 'Guestbook', k: 'Page', h: url('main', '/guestbook') },
+    { t: 'New Year wishes', k: 'Page', h: url('main', '/new-year') },
     ...posts.map((p, i) => ({ t: p.data.title, k: `Scene ${posts.length - i}`, h: url('blog', `/${p.id}`), d: excerpt(p, 120) })),
     ...resolvedCollections.map((c) => ({ t: c.title, k: 'Collection', h: url('movie', `/collections/${c.slug}`), d: c.line })),
     ...leadingMen.map((a) => ({ t: a.name, k: 'Actor', h: url('movie', `/actors/${a.slug}`) })),

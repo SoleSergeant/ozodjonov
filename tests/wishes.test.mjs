@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { hasRedis, startRedis } from './redis.mjs';
+import { addWish, approveWish, cleanWish, deleteWish, pendingWishes, sewnWishes } from '../src/lib/wishes.ts';
+import { addDevice, goodDevice, knownPhone, newPhone, publicKey, tellOwner } from '../src/lib/notify.ts';
+
+const good = { name: '  Nodira ', wish: 'Health for\n my parents', motif: 'lola' };
+
+test('a wish is tidied, and links or empty ones are refused', () => {
+  assert.deepEqual(cleanWish(good), { name: 'Nodira', wish: 'Health for my parents', motif: 'lola' });
+  assert.equal(cleanWish({ ...good, wish: 'Соғлик ва бахт. Yangi yil muborak!' }).wish, 'Соғлик ва бахт. Yangi yil muborak!');
+  assert.equal(cleanWish({ ...good, wish: 'a'.repeat(500) }).wish.length, 160);
+  for (const bad of [null, {}, { ...good, name: ' ' }, { ...good, wish: '' }, { ...good, wish: {} }, { ...good, motif: 'x' }, { ...good, wish: 'see https://a.b' }, { ...good, wish: 'buy at shop.com now' }, { ...good, name: 'www.x' }]) assert.ok(cleanWish(bad).error);
+});
+
+test('only addresses that browsers hand out are ever called', () => {
+  assert.ok(goodDevice('https://fcm.googleapis.com/fcm/send/abc'));
+  assert.ok(goodDevice('https://web.push.apple.com/abc'));
+  for (const bad of [null, '', 'http://fcm.googleapis.com/x', 'https://localhost/', 'https://fcm.googleapis.com.evil.com/', 'https://evilfcm.googleapis.com.uz/', 'https://fcm.googleapis.com:8080/']) assert.ok(!goodDevice(bad), bad);
+});
+
+test('wishes wait, are sewn in order, and can be removed', { skip: !hasRedis }, async () => {
+  const { redis, stop } = await startRedis();
+  try {
+    const a = await addWish(redis, cleanWish(good));
+    const b = await addWish(redis, cleanWish({ ...good, name: 'O‘tkir "x"}' }));
+    assert.equal((await pendingWishes(redis)).length, 2);
+    assert.deepEqual(await sewnWishes(redis), []);
+    await approveWish(redis, b);
+    await new Promise((r) => setTimeout(r, 3));
+    await approveWish(redis, a);
+    await approveWish(redis, a); // twice does nothing
+    await approveWish(redis, 'ffffffffffff');
+    assert.deepEqual((await sewnWishes(redis)).map((w) => w.id), [b, a]);
+    assert.equal((await sewnWishes(redis))[0].name, 'O‘tkir "x"}');
+    assert.deepEqual(await pendingWishes(redis), []);
+    await deleteWish(redis, b);
+    assert.deepEqual((await sewnWishes(redis)).map((w) => w.id), [a]);
+  } finally { stop(); }
+});
+
+test('devices are told, with a signature they can check, and gone ones are forgotten', { skip: !hasRedis }, async () => {
+  const { redis, stop } = await startRedis();
+  try {
+    assert.equal(await tellOwner(redis, () => assert.fail('nobody to tell')), 0);
+    const keys = await Promise.all([publicKey(redis), publicKey(redis)]);
+    assert.equal(keys[0], keys[1]);
+    await addDevice(redis, 'https://fcm.googleapis.com/fcm/send/one');
+    await addDevice(redis, 'https://web.push.apple.com/gone');
+    const calls = [];
+    const http = async (url, init) => { calls.push([url, init]); return new Response(null, { status: url.includes('gone') ? 410 : 201 }); };
+    assert.equal(await tellOwner(redis, http), 1);
+    const [, init] = calls.find(([u]) => u.includes('one'));
+    assert.equal(init.body, undefined); // no words are sent
+    const [, t, k] = /^vapid t=(\S+), k=(\S+)$/.exec(init.headers.Authorization);
+    assert.equal(k, keys[0]);
+    const [h, c, s] = t.split('.');
+    const pub = await crypto.subtle.importKey('raw', Buffer.from(k, 'base64url'), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    assert.ok(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, Buffer.from(s, 'base64url'), Buffer.from(`${h}.${c}`)));
+    assert.equal(JSON.parse(Buffer.from(c, 'base64url')).aud, 'https://fcm.googleapis.com');
+    calls.length = 0;
+    await tellOwner(redis, http);
+    assert.equal(calls.length, 1);
+    assert.equal(await tellOwner(redis, async () => { throw new Error('down'); }), 0);
+  } finally { stop(); }
+});
+
+test('a phone may ask only with its own token', { skip: !hasRedis }, async () => {
+  const { redis, stop } = await startRedis();
+  try {
+    const token = await newPhone(redis);
+    assert.ok(await knownPhone(redis, `Bearer ${token}`));
+    for (const bad of [null, 'Bearer x', `Bearer ${'0'.repeat(64)}`]) assert.ok(!(await knownPhone(redis, bad)));
+  } finally { stop(); }
+});

@@ -4,6 +4,7 @@ import { env, json, redis, redisEnabled } from '../../../lib/server';
 import { signedIn } from '../../../lib/vault';
 import { addFilm, addPost, cleanFilm, cleanPost, PublishError } from '../../../lib/publish';
 import { deleteSuggestion, inDiary, listSuggestions, searchFilms, tmdbEnabled } from '../../../lib/suggestions';
+import { pendingWishes, sewnWishes } from '../../../lib/wishes';
 import { posterUrl } from '../../../lib/films.js';
 import { allEntries } from '../../../data/movies.js';
 
@@ -31,11 +32,11 @@ export const GET = handle(async ({ url, cookies }) => {
     const results = tmdbEnabled ? await searchFilms(q) : [];
     return json({ results: results.map((r) => ({ ...r, seen: inDiary(r.title, r.year) })) });
   }
-  const [suggestions, posts] = await Promise.all([listSuggestions(), getCollection('blog')]);
+  const [suggestions, posts, pending, sewn] = await Promise.all([listSuggestions(), getCollection('blog'), pendingWishes(redis), sewnWishes(redis)]);
   const films = (allEntries as any[]).filter((f) => f.watched).sort((a, b) => b.watched.localeCompare(a.watched)).slice(0, 12)
     .map((f) => ({ title: f.title, watched: f.watched, rating: f.rating ?? 0, poster: posterUrl(f) }));
   return json({
-    films, suggestions, canPublish: Boolean(githubToken(cookies)),
+    films, suggestions, wishes: { pending, sewn: sewn.reverse() }, canPublish: Boolean(githubToken(cookies)),
     posts: posts.sort((a, b) => +b.data.date - +a.data.date).map((p) => ({ slug: p.id, title: p.data.title, date: p.data.date.toISOString().slice(0, 10), draft: p.data.draft })),
   });
 });

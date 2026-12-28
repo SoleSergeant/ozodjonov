@@ -14,6 +14,7 @@ import android.webkit.JavascriptInterface;
 
 /** The whole app, behind the phone's fingerprint or screen lock. */
 public final class MainActivity extends PageActivity {
+    static final String WISHES = "com.ozodjonov.money.WISHES";
     private static final int CONFIRM = 8;
     static final long AWAY_MS = 60_000;
     private static long leftAt = -1; // -1: never unlocked since the app started
@@ -24,6 +25,7 @@ public final class MainActivity extends PageActivity {
             @Override @JavascriptInterface public void opened() {
                 main.post(() -> {
                     Reminder.plan(MainActivity.this);
+                    WishCheck.plan(MainActivity.this);
                     SharedPreferences prefs = Prefs.of(MainActivity.this);
                     if (prefs.getBoolean(Prefs.ASKED, false) || Prefs.reminder(MainActivity.this).isEmpty()) return;
                     prefs.edit().putBoolean(Prefs.ASKED, true).apply();
@@ -35,7 +37,13 @@ public final class MainActivity extends PageActivity {
             }
         };
     }
-    @Override protected String query() { return ""; }
+    @Override protected String query() { return WISHES.equals(getIntent().getAction()) ? "#wishes" : ""; }
+    /** A tapped notification while the app was already running. The page stays covered until it's unlocked. */
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (WISHES.equals(intent.getAction())) page.evaluateJavascript("location.hash = 'wishes'", null);
+    }
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);

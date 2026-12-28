@@ -9,6 +9,9 @@ type Bridge = {
   setReminder(time: string): void;
   addButton(): boolean; // offers the home-screen button
   close(): void;
+  // From version 1.2:
+  wishes?(): string; // telling the owner about New Year wishes: "on", "off", or "" when it has no pass yet
+  setWishes?(pass: string): void; // the pass, or "off"
 };
 export const phone = (globalThis as { OzPhone?: Bridge }).OzPhone;
 

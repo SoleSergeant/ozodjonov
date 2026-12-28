@@ -20,6 +20,20 @@ self.addEventListener('message', (e) => e.waitUntil((async () => {
   if (!have.has('/app')) await cache.add('/app').catch(() => {});
 })()));
 
+// A New Year wish is waiting (src/lib/notify.ts). The message itself is empty on purpose.
+self.addEventListener('push', (e) => e.waitUntil(self.registration.showNotification('A new wish for the cloth', {
+  body: 'Open the app to read and approve it.', tag: 'wish', renotify: true, icon: '/app-icon-192.png?v=2',
+})));
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window' })).find((c) => new URL(c.url).pathname.startsWith('/app'));
+    if (!open) return self.clients.openWindow('/app#wishes');
+    open.postMessage('wishes');
+    return open.focus();
+  })());
+});
+
 const keep = async (name, request) => {
   const cache = await caches.open(name);
   const old = await cache.match(request);
