@@ -16,12 +16,13 @@ const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/
 /** Where a wish will lie: the part of the cloth around the place its guest chose, with everything already there. */
 function Spot({ wish, sewn }: { wish: Placed; sewn: Placed[] }) {
   const wide = 1480, left = Math.max(-46, Math.min(longFor([...sewn, wish]) + 46 - wide, wish.x - wide / 2));
-  const piece = (w: Placed) => <image key={w.id} href={look(w)?.picture} x={w.x - 63} y={w.y - 63} width="126" height="126" />;
+  const wideOf = (w: Placed) => (126 * (w.size ?? 100)) / 100;
+  const piece = (w: Placed) => <image key={w.id} href={look(w)?.picture} x={w.x - wideOf(w) / 2} y={w.y - wideOf(w) / 2} width={wideOf(w)} height={wideOf(w)} />;
   return (
     <svg className="spot" viewBox={`${left} -46 ${wide} 992`} role="img" aria-label={`Where ${wish.name}’s wish will lie on the cloth`}>
       <image href={cloth.src} width="1440" height="900" />
       <g opacity=".55">{sewn.map(piece)}</g>
-      <circle cx={wish.x} cy={wish.y} r="80" />
+      <circle cx={wish.x} cy={wish.y} r={wideOf(wish) / 2 + 17} />
       {piece(wish)}
     </svg>
   );
@@ -88,7 +89,7 @@ export function Wishes() {
     const without = (list: Wish[]) => list.filter((x) => x.id !== w.id);
     setSite({ ...site!, wishes: { pending: without(pending), sewn: action === 'approve' ? [w, ...without(sewn)] : without(sewn) } });
     setAsked(null);
-    toast(action === 'approve' ? `${w.name}’s wish is on the cloth` : 'Wish deleted');
+    toast(action === 'approve' ? `${w.name} is on the cloth now` : 'Wish deleted');
   });
   const sewnNow = (site?.wishes.sewn ?? []) as Placed[];
   const item = (w: Wish, waiting: boolean) => (
@@ -112,7 +113,7 @@ export function Wishes() {
       <Status publish={false} />
       {error && !asked && <Problem text={error} />}
       {site && <h3 className="head">Waiting for you<span>{site.wishes.pending.length}</span></h3>}
-      {site?.wishes.pending.length === 0 && <div className="card pad empty"><h3>Nothing is waiting</h3><p>New wishes appear here first. Nobody else sees them until you approve them.</p></div>}
+      {site?.wishes.pending.length === 0 && <div className="card pad empty"><h3>Nothing is waiting</h3><p>New wishes appear here first. After you approve one, everyone sees the name and what they brought. Only you ever see the message.</p></div>}
       {site?.wishes.pending.map((w) => item(w, true))}
       {!!site?.wishes.sewn.length && <h3 className="head">On the cloth<span>{site.wishes.sewn.length}</span></h3>}
       {site?.wishes.sewn.map((w) => item(w, false))}

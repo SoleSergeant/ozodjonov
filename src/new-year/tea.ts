@@ -12,7 +12,7 @@ const TIP = [0.358, 0.388, 0.412, 0.431, 0.444, 0.452, 0.454, 0.45];
 const POT = 1.5; // width of the pot's picture, in bowls
 type Pose = { x: number; y: number; turn: number; tip: number };
 
-export function pourTea(wish: Promise<{ wish: string; name: string } | null>, done: () => void) {
+export function pourTea(done: () => void) {
   const table = $<HTMLElement>('tea-table'), bowl = $<HTMLElement>('bowl'), pot = $<HTMLElement>('pot'), step = $<HTMLElement>('tea-step'), drink = $<HTMLButtonElement>('drink');
   const streams = $<SVGSVGElement>('stream').querySelectorAll('path');
   const tea: Tea = { level: 0, slope: [0, 0], pour: 0, steam: 0, hit: [-0.12, -0.12] };
@@ -84,8 +84,7 @@ export function pourTea(wish: Promise<{ wish: string; name: string } | null>, do
   const finish = async () => {
     if (empty) return;
     empty = true; ready = false; tea.level = 0;
-    const w = await wish;
-    step.textContent = w ? `${w.name} left you this wish. Leave one for the next guest.` : 'Now leave a wish for the next guest.';
+    step.textContent = 'Now leave a wish of your own.';
     drink.textContent = 'Go to the cloth';
     drink.disabled = false;
     $<HTMLElement>('skip-tea').hidden = true;
@@ -146,10 +145,8 @@ export function pourTea(wish: Promise<{ wish: string; name: string } | null>, do
       await pour(1500, FULL);
       void move(gone, 900, (t) => t * t * (2 - t));
     }
-    void wish.then((w) => {
-      $('bowl-wish').textContent = w ? w.wish : 'Choyingiz issiq, yo‘lingiz oq bo‘lsin.';
-      $('bowl-name').textContent = w ? w.name : 'Muhammadjon';
-    });
+    $('bowl-wish').textContent = 'Choyingiz issiq, yo‘lingiz oq bo‘lsin.';
+    $('bowl-name').textContent = 'Muhammadjon';
     tea.level = FULL; ready = true; table.classList.add('ready');
     step.textContent = 'This one is yours. Pull the bowl towards you.';
     drink.disabled = false;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hasRedis, startRedis } from './redis.mjs';
-import { addWish, approveWish, cleanWish, clothNow, deleteWish, pendingWishes, sewnWishes } from '../src/lib/wishes.ts';
+import { addWish, approveWish, cleanWish, clothNow, shown, deleteWish, pendingWishes, sewnWishes } from '../src/lib/wishes.ts';
 import { DISHES, firstFree, fits, longFor, near, settle } from '../src/lib/places.ts';
 import { addDevice, goodDevice, knownPhone, newPhone, publicKey, tellOwner } from '../src/lib/notify.ts';
 
@@ -46,6 +46,7 @@ test('wishes wait, are sewn in order, and can be removed', { skip: !hasRedis }, 
     assert.equal((await sewnWishes(redis))[0].name, 'O‘tkir "x"}');
     assert.equal((await sewnWishes(redis))[0].drawing, 'm1AbCd');
     assert.deepEqual(await pendingWishes(redis), []);
+    assert.deepEqual(Object.keys(shown((await clothNow(redis)).sewn[0])), ['id', 'name', 'motif', 'drawing', 'x', 'y', 'size']); // never the message
     await deleteWish(redis, b);
     assert.deepEqual((await sewnWishes(redis)).map((w) => w.id), [a]);
   } finally { stop(); }
@@ -61,11 +62,16 @@ test('a place is free only when nothing else lies there', () => {
   // However many come, and however carelessly they choose, there is room for one more and nobody falls off the edge.
   const taken = [];
   for (let i = 0; i < 300; i++) {
-    const p = i % 3 ? near({ x: (i * 7919) % longFor(taken), y: (i * 104729) % 900 }, taken) : firstFree(taken);
+    const at = { x: (i * 7919) % longFor(taken), y: (i * 104729) % 900 }, size = [undefined, 60, 200, 145][i % 4];
+    const p = i % 3 ? near({ ...at, size }, taken) ?? near(at, taken) : firstFree(taken);
     assert.ok(p && fits(p, taken), `guest ${i}`);
     taken.push(p);
   }
   assert.ok(taken.every((p) => p.x + 70 <= longFor(taken)));
+  assert.ok(fits({ x: 950, y: 450, size: 60 }, [{ x: 850, y: 450, size: 60 }])); // small ones lie closer
+  assert.ok(!fits({ x: 1080, y: 450, size: 200 }, [{ x: 900, y: 450 }]) && fits({ x: 1084, y: 450, size: 200 }, [{ x: 900, y: 450 }]));
+  assert.ok(!fits({ x: 900, y: 100, size: 200 }, []) && !fits({ x: 600, y: 417, size: 200 }, []));
+  assert.equal(near({ x: 900, y: 450, size: 200 }, [{ x: 900, y: 450 }], 2000, 130), null); // not that close
   const kept = { x: 900, y: 450 }, [, moved] = settle([kept, {}]);
   assert.ok(fits(moved, [kept]));
 });
@@ -74,6 +80,16 @@ test('a place can be taken once, also by two guests at the same moment', { skip:
   const { redis, stop } = await startRedis();
   try {
     assert.ok(cleanWish({ ...good, x: 1.5, y: 2 }).error && cleanWish({ ...good, x: 900 }).error && cleanWish({ ...good, x: '900', y: 450 }).error);
+    for (const size of [59, 201, 100.5, '100', null]) assert.ok(cleanWish({ ...good, x: 900, y: 450, size }).error, String(size));
+    const { id: large } = await addWish(redis, cleanWish({ ...good, x: 1300, y: 450, size: 200 }));
+    assert.equal((await clothNow(redis)).pending[0].size, 200);
+    assert.equal(await addWish(redis, cleanWish({ ...good, x: 1120, y: 450 })), 'taken'); // a large one keeps others further away
+    const both200 = await Promise.all([[1250, 200], [1430, 60]].map(([x, size]) => addWish(redis, cleanWish({ ...good, x, y: 750, size }))));
+    assert.ok(both200.every((a) => a.id)); // 180 apart, and 159 is enough for these two
+    const race = await Promise.all([[1000, 200], [1180, 100]].map(([x, size]) => addWish(redis, cleanWish({ ...good, x, y: 160, size }))));
+    assert.equal(race.filter((a) => a === 'taken').length, 1); // 183 would be enough
+    await deleteWish(redis, large);
+    for (const { id } of await pendingWishes(redis)) await deleteWish(redis, id);
     const w = cleanWish({ ...good, x: 900, y: 450 });
     const both = await Promise.all([addWish(redis, w), addWish(redis, { ...w, x: 930 })]);
     assert.equal(both.filter((a) => a === 'taken').length, 1);

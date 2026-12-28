@@ -5,7 +5,7 @@ import { look } from './motifs';
 import { openPad } from './pad';
 import { serve, sew } from './sew';
 import { pourTea } from './tea';
-import { arrive, calm, close, doneSewing, lay, moveOn, openGuest, placeNow, startPlacing, startSewing, stopPlacing, type Guest } from './world';
+import { arrive, calm, close, doneSewing, lay, moveOn, onSize, openGuest, placeNow, startPlacing, startSewing, stopPlacing, type Guest } from './world';
 import needle from './art/needle.webp';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -26,10 +26,11 @@ const save = (f: Guest[]) => { try { localStorage.setItem(KEY, JSON.stringify(f)
 const same = (a: Place, b: Place) => a.x === b.x && a.y === b.y;
 
 // ---- who is on the cloth
-type Answer = { wishes: Guest[]; held: [number, number][] };
+type Answer = { wishes: Guest[]; held: Spot[] };
+type Spot = [number, number, number?];
 const ask = () => fetch('/api/wishes').then((r) => (r.ok ? (r.json() as Promise<Answer>) : Promise.reject()));
 function take(answer: Answer) {
-  const known = new Set(answer.wishes.map((f) => f.id)), places = (answer.held ?? []).map(([x, y]) => ({ x, y }));
+  const known = new Set(answer.wishes.map((f) => f.id)), places = (answer.held ?? []).map(([x, y, size]) => ({ x, y, size }));
   // The visitor's own wishes, for as long as they wait. The answer may be a minute old, so a new one is kept anyway.
   const mine = saved().filter((f) => f.id && f.x !== undefined && look(f) && !known.has(f.id) && (places.some((p) => same(p, f)) || Date.now() - (f.at ?? 0) < 120_000));
   save(mine);
@@ -63,6 +64,7 @@ $('panel-close').addEventListener('click', () => panel.close());
 // ---- choosing the place, then sending
 const put = $<HTMLButtonElement>('put'), hint = $('place-hint'), again = $<HTMLButtonElement>('place-back');
 const HINT = 'Drag it where you like, or tap a free place.';
+onSize((ok) => { hint.textContent = ok ? HINT : 'No room to make it bigger here. Move it first.'; });
 let placed = false; // they had it in their hand before
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -90,7 +92,7 @@ put.addEventListener('click', async () => {
     const res = await fetch('/api/wishes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => null);
     const answer = await res?.json().catch(() => null);
     if (res?.status === 409 && answer?.taken) {
-      const all = (answer.taken as [number, number][]).map(([x, y]) => ({ x, y }));
+      const all = (answer.taken as Spot[]).map(([x, y, size]) => ({ x, y, size }));
       held = all.filter((p) => !guests.some((g) => same(g, p)));
       lay(guests, held);
       moveOn();
@@ -163,7 +165,7 @@ lay([], []);
 pick((form.querySelector<HTMLInputElement>('[name=motif]:checked')?.value ?? 'anor') as Motif); // the browser may remember a choice
 clock();
 loaded.then((a) => { if (busy) return; take(a); lay(guests, held, true); if (!root.classList.contains('tea') && !root.classList.contains('busy-cloth')) close(1.2); })
-  .catch(() => { $('hint').textContent = 'Couldn’t load the wishes. You can still leave yours.'; });
+  .catch(() => { $('hint').textContent = 'Couldn’t load the guests. You can still add yours.'; });
 
 async function toCloth() {
   $('cloth').classList.add('coming');
@@ -178,8 +180,6 @@ async function toCloth() {
 arrive(root.classList.contains('tea')); // behind the tea it waits, close to the plov
 if (root.classList.contains('tea')) {
   $('cloth').inert = true;
-  // A short one, so it fits on the floor of the bowl.
-  const short = loaded.then((a) => a.wishes.filter((f) => f.wish.length <= 90)).then((all) => all[Math.floor(Math.random() * all.length)] ?? null).catch(() => null);
-  pourTea(short, toCloth);
+  pourTea(toCloth);
 }
 $('tea-again').addEventListener('click', () => { try { sessionStorage.removeItem('tea'); } catch { /* private window */ } location.reload(); });

@@ -5,6 +5,7 @@ import '@fontsource/yeseva-one';
 import '@fontsource-variable/golos-text';
 import '../../new-year/style.css';
 import Analytics from '@vercel/analytics/astro';
+import { LARGE, SMALL } from '../../lib/places';
 import { hosts, url } from '../../lib/urls.js';
 import { MEALS, NAME_MAX, NAQSH, WISH_MAX } from '../../lib/wishes';
 import { motifs } from '../../new-year/motifs';
@@ -105,6 +106,7 @@ const address = `${hosts.main}/new-year`;
       </div>
       <div class="bar" id="placing" hidden>
         <p id="place-hint" role="status"></p>
+        <label class="size"><span>Size</span><input type="range" id="size" min={SMALL} max={LARGE} step="5" value="100" /></label>
         <div><button type="button" class="quiet" id="place-back">Back</button><button type="button" class="main" id="put">Sew it here</button></div>
       </div>
     </main>
@@ -132,7 +134,7 @@ const address = `${hosts.main}/new-year`;
           <p id="about">{motifs.anor.about}</p>
         </fieldset>
         <label class="field"><span>Your name</span><input name="name" required maxlength={NAME_MAX} autocomplete="given-name" /></label>
-        <label class="field"><span>Your wish</span><textarea name="wish" required minlength="2" maxlength={WISH_MAX} rows="2"></textarea></label>
+        <label class="field"><span>Your wish <small>Only Muhammadjon reads it</small></span><textarea name="wish" required minlength="2" maxlength={WISH_MAX} rows="2"></textarea></label>
         <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <p id="problem" role="alert"></p>
         <button type="submit" class="main">Choose its place</button>
@@ -164,7 +166,7 @@ const address = `${hosts.main}/new-year`;
         <button type="button" class="quiet" id="pad-cancel">Cancel</button>
       </div>
     </dialog>
-    <noscript><style>#tea { display: none !important; }</style><p class="no-script">Turn on JavaScript to read the wishes and leave yours.</p></noscript>
+    <noscript><style>#tea { display: none !important; }</style><p class="no-script">Turn on JavaScript to see the cloth and leave a wish.</p></noscript>
     <script>import '../../new-year/cloth.ts';</script>
   </body>
 </html>

@@ -1,9 +1,10 @@
 // New Year wishes for the cloth at /new-year. A new wish waits until the owner approves it.
+// Then everybody sees who brought what; the message is never shown to anyone but the owner.
 //   wishes:pending / wishes:approved   hashes: id -> JSON
 // Each holds the place its guest chose on the cloth, from the moment it is sent.
 // Imports only what tests/ can run directly.
 import type { Redis } from './vault.ts';
-import { APART, firstFree, fits, settle, type Place } from './places.ts';
+import { APART, firstFree, fits, LARGE, settle, SMALL, spot, type Place } from './places.ts';
 
 export const NAQSH = ['anor', 'bodom', 'kalampir', 'oy', 'shox'] as const;
 export const MEALS = ['somsa', 'manti', 'kabob', 'lagmon', 'holva'] as const;
@@ -28,7 +29,7 @@ export function unsaid(name: string, wish: string): string | null {
   return null;
 }
 
-type NewWish = Pick<Wish, 'name' | 'wish' | 'motif' | 'drawing' | 'x' | 'y'>;
+type NewWish = Pick<Wish, 'name' | 'wish' | 'motif' | 'drawing' | 'x' | 'y' | 'size'>;
 /** The wish as it is saved, or what to tell the person who wrote it. */
 export function cleanWish(body: any): NewWish | { error: string } {
   const name = words(body?.name, NAME_MAX);
@@ -39,9 +40,10 @@ export function cleanWish(body: any): NewWish | { error: string } {
   const missing = unsaid(name, wish);
   if (missing) return { error: missing };
   if (/https?:|www\.|\b[a-z0-9-]+\.(com|net|org|ru|uz|xyz)\b/i.test(`${name} ${wish}`)) return { error: 'No links, please. Just your wish.' };
-  const { x, y } = body, placed = x !== undefined || y !== undefined;
+  const { x, y, size } = body, placed = x !== undefined || y !== undefined;
   if (placed && !(Number.isInteger(x) && Number.isInteger(y))) return { error: 'Choose a place on the cloth first.' };
-  return { name, wish, motif: body.motif, ...(own && { drawing: body.drawing }), ...(placed && { x, y }) };
+  if (size !== undefined && !(Number.isInteger(size) && size >= SMALL && size <= LARGE)) return { error: 'Choose another size.' };
+  return { name, wish, motif: body.motif, ...(own && { drawing: body.drawing }), ...(placed && { x, y, ...(size !== undefined && size !== 100 && { size }) }) };
 }
 
 // Saves the wish only if its place is still free at that very moment, so two guests can't both take it.
@@ -50,7 +52,7 @@ if redis.call('HLEN', KEYS[1]) >= tonumber(ARGV[6]) then return 'full' end
 for _, key in ipairs(KEYS) do
   for _, text in ipairs(redis.call('HVALS', key)) do
     local w = cjson.decode(text)
-    if w.x and (w.x - ARGV[3]) ^ 2 + (w.y - ARGV[4]) ^ 2 < ARGV[5] ^ 2 then return 'taken' end
+    if w.x and (w.x - ARGV[3]) ^ 2 + (w.y - ARGV[4]) ^ 2 < (ARGV[5] * ((w.size or 100) + ARGV[7]) / 200) ^ 2 then return 'taken' end
   end
 end
 redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
@@ -61,15 +63,18 @@ export type Added = ({ id: string } & Place) | 'full' | 'taken';
 export async function addWish(redis: Redis, w: NewWish): Promise<Added> {
   for (let tries = 0; ; tries++) {
     const { sewn, pending } = await clothNow(redis);
-    const taken = [...sewn, ...pending].map(({ x, y }) => ({ x, y }));
-    const at = w.x === undefined ? firstFree(taken) : { x: w.x, y: w.y! };
+    const taken = [...sewn, ...pending].map(spot);
+    const at = w.x === undefined ? firstFree(taken) : { x: w.x, y: w.y!, size: w.size };
     if (!fits(at, taken)) return 'taken';
     const id = crypto.randomUUID().replaceAll('-', '').slice(0, 12);
-    const [answer] = await redis([['EVAL', ADD, 2, 'wishes:pending', 'wishes:approved', id, JSON.stringify({ id, ...w, ...at, at: Date.now() }), at.x, at.y, APART, MAX_WAITING]]);
-    if (answer === 'saved') return { id, ...at };
+    const [answer] = await redis([['EVAL', ADD, 2, 'wishes:pending', 'wishes:approved', id, JSON.stringify({ id, ...w, ...at, at: Date.now() }), at.x, at.y, APART, MAX_WAITING, at.size ?? 100]]);
+    if (answer === 'saved') return { id, x: at.x, y: at.y };
     if (answer === 'full' || w.x !== undefined || tries > 4) return answer as 'full' | 'taken';
   }
 }
+
+/** What everybody may know about a wish: who brought what. The message itself is only for the owner, in the app. */
+export const shown = ({ id, name, motif, drawing, x, y, size }: Wish) => ({ id, name, motif, drawing, x, y, size });
 
 const read = (flat: unknown) => ((flat as string[] | null) ?? []).filter((_, i) => i % 2).map((t) => JSON.parse(t) as Wish);
 

@@ -101,7 +101,7 @@ html, body { height: 100%; overflow: hidden; }
 .open .lamp { opacity: 1; transform: none; }
 
 /* A new piece: in the guest's hand, then being sewn or set down. */
-#slot { position: absolute; z-index: 902; width: 126px; height: 126px; margin: -63px; transform: rotate(var(--up)); }
+#slot { position: absolute; z-index: 902; width: 126px; height: 126px; margin: -63px; transform: rotate(var(--up)) scale(var(--k, 1)); }
 #slot :is(.outline, canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #slot svg { opacity: 0; filter: drop-shadow(1px 3px 2px rgb(0 0 0 / .55)); }
 #slot path { stroke-width: 1.3; stroke-linecap: round; }
@@ -109,11 +109,11 @@ html, body { height: 100%; overflow: hidden; }
 .needle { position: absolute; left: 62%; top: 62%; width: 60%; height: auto; margin: -3%; }
 #slot.sewing .needle { left: 0; top: 0; transform-origin: 5.5% 5.5%; }
 #slot.meal .needle, #slot.serving .outline, #slot.placing > :not(.in-hand), #slot:not(.placing) .in-hand { display: none; }
-.in-hand { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 5px var(--yellow), 0 0 0 8px rgb(20 12 12 / .7); cursor: grab; transition: box-shadow .15s ease; }
+.in-hand { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 calc(5px / var(--k, 1)) var(--yellow), 0 0 0 calc(8px / var(--k, 1)) rgb(20 12 12 / .7); cursor: grab; transition: box-shadow .15s ease; }
 .in-hand img { width: 100%; height: 100%; padding: 4px; pointer-events: none; transition: transform .18s var(--out), opacity .15s ease; filter: drop-shadow(1px 3px 3px rgb(0 0 0 / .6)); }
 .lifted .in-hand { cursor: grabbing; }
 .lifted .in-hand img { transform: scale(1.12); }
-.no-room .in-hand { box-shadow: 0 0 0 5px #ff6b4a, 0 0 0 8px rgb(20 12 12 / .7); }
+.no-room .in-hand { box-shadow: 0 0 0 calc(5px / var(--k, 1)) #ff6b4a, 0 0 0 calc(8px / var(--k, 1)) rgb(20 12 12 / .7); }
 .no-room .in-hand img { opacity: .45; }
 .sending .in-hand { animation: sending 1s ease-in-out infinite alternate; }
 @keyframes sending { to { opacity: .55; } }
@@ -138,6 +138,8 @@ html, body { height: 100%; overflow: hidden; }
 .bar :is(.main, .quiet) { min-height: 48px; padding: 10px 20px; white-space: nowrap; }
 .bar .quiet { background: rgb(30 28 29 / .82); }
 #midnight { color: #e9bd6a; }
+.size { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+.size input { width: 190px; height: 48px; margin: 0; accent-color: var(--yellow); cursor: pointer; }
 .corners { position: fixed; left: 8px; right: 8px; top: calc(6px + env(safe-area-inset-top)); display: flex; justify-content: space-between; font-size: 15px; pointer-events: none; }
 .corners > * { display: flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: rgb(20 10 10 / .6); color: inherit; font-weight: 500; text-decoration: none; pointer-events: auto; }
 .busy-cloth .corners { visibility: hidden; }
@@ -182,6 +184,7 @@ legend, .field span { padding: 0; margin-bottom: 5px; font-size: 15px; font-weig
 .picks img { position: relative; width: 100%; height: 100%; padding: 4px; pointer-events: none; }
 #about { margin-top: 6px; font-size: 15px; }
 .field { display: grid; }
+.field small { float: right; font-size: 14px; font-weight: 400; color: #e9bd6a; }
 .field :is(input, textarea) { width: 100%; padding: 10px 14px; border: 1.5px solid rgb(245 234 214 / .55); border-radius: 6px; background: var(--cloth); line-height: 1.45; }
 .field textarea { height: 74px; resize: none; }
 .trap { position: absolute; left: -9999px; }
