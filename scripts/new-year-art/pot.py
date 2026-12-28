@@ -1,9 +1,9 @@
 # The bowl and the pot on /new-year, modelled and rendered with Blender: pip install bpy (needs its Python version), node pattern.cjs, then
-#   python pot.py -- bowl 0 1 40 880    and    python pot.py -- pot 0 8 20
+#   python pot.py -- bowl 0 1 40 880    and    python pot.py -- pot 0 8 20    and    python pot.py -- manti 0 1 48 440 (kabob, lagmon, holva)
 # Writes r_*.png and tip0.json (the end of the spout, for TIP in src/new-year/tea.ts) next to this file. photos.py turns them into the page pictures.
 import bpy, sys, math, json
 from mathutils import Vector
-import os; HERE=os.path.dirname(os.path.abspath(__file__))
+import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 args=sys.argv[sys.argv.index('--')+1:]; what,start,end=args[0],int(args[1]),int(args[2]); spp=int(args[3])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.samples=spp; S.cycles.use_denoising=True; S.render.film_transparent=True
@@ -48,6 +48,9 @@ if what=='bowl':
     lathe('bowl',[(0,.02),(.4,.02),(.42,0),(.47,0),(.5,.08),(.72,.26),(.9,.5),(.98,.74),(1,.8),(.985,.815),(.965,.79),(.9,.6),(.79,.4),(.66,.23),(.58,.17),(.5,.15),(.25,.145),(0,.145)],mat('bowl',1.02))
     cam.ortho_scale=2.1; R.resolution_x=R.resolution_y=(int(args[4]) if len(args)>4 else 960)
     S.frame_set(0); R.filepath=f'{HERE}/r_bowl.png'; bpy.ops.render.render(write_still=True)
+elif what in ('manti','kabob','lagmon','holva'):
+    import meals; meals.cook(what,globals())
+    cam.ortho_scale=2.04; R.resolution_x=R.resolution_y=int(args[4]); R.filepath=f'{HERE}/r_{what}.png'; bpy.ops.render.render(write_still=True)
 else:
     e=bpy.data.objects.new('pot',None); S.collection.objects.link(e); m=mat('pot',1.02); 
     plain=bpy.data.materials.new('cobalt'); plain.use_nodes=True; p=plain.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=(.012,.045,.27,1); p.inputs['Roughness'].default_value=.16; p.inputs['Coat Weight'].default_value=.6

@@ -1,5 +1,5 @@
-# Makes the page's pictures from the photographs in photos/ and the 3D renders of the bowl and the pot.
-#   python3 photos.py [folder with r_bowl.png and r_pot0..7.png]     (needs Pillow and numpy)
+# Makes the page's pictures from the photographs in photos/ and the 3D renders of the bowl, the pot and the meals.
+#   python3 photos.py [folder with what pot.py wrote]     (needs Pillow and numpy)
 # photos/ was made with Seedream 5.5 from the drawings (draw.js, scenes.js, sheets/), which is why everything lies where it was drawn.
 import os, sys
 import numpy as np
@@ -46,25 +46,19 @@ cut = {}
 for k, (x, y, w) in N.items():
     cut[k] = sewn.crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((400, 400), L); save(cut[k], f'{k}.webp', 86)
 
-# The samsa from the table; the other plates are still drawings, brought closer to its light.
+# The samsa from the table.
 def disc(im, r=.5):
     m = Image.new('L', (im.width * 4, im.height * 4)); c = im.width * 2; q = c * 2 * r
     ImageDraw.Draw(m).ellipse((c - q, c - q, c + q, c + q), fill=255); im = im.convert('RGBA'); im.putalpha(m.resize(im.size, L)); return im
 plate = box(120 - 115, 200 - 115, 230, 230).resize((400, 400), L)
 save(disc(plate, .482), 'somsa.webp', 84)
 
-dishes = Image.open(f'{HERE}/sheets/dishes.webp').convert('RGB')
-for k, x, y, w in [('manti', 1024, 1290, 560), ('kabob', 1688, 1290, 560), ('lagmon', 692, 1790, 480), ('holva', 1356, 1790, 480)]:
-    q = round(w * 51 / 110); p = dishes.crop((x - q, y - 5 - q, x + q, y - 5 + q)).resize((400, 400), L)
-    p = ImageEnhance.Color(ImageEnhance.Contrast(p).enhance(1.12)).enhance(.86)
-    yy, xx = np.mgrid[0:400, 0:400] / 200 - 1
-    light = np.clip(.86 - .13 * (xx + yy) , .62, 1.02)[..., None] * np.array([1, .975, .93])
-    save(disc(Image.fromarray(np.clip(np.asarray(p) * light, 0, 255).astype('uint8')), .487), f'{k}.webp', 84)
-
 if len(sys.argv) > 1:
     R = sys.argv[1]
-    bowl = Image.open(f'{R}/r_bowl.png'); lit = np.asarray(bowl).astype(float); lit[..., :3] = 255 * (lit[..., :3] / 255) ** .8 * [1, .985, .95]
-    save(Image.fromarray(lit.clip(0, 255).astype('uint8')), 'bowl.webp', 86)
+    def lit(n, power, tint):
+        a = np.asarray(Image.open(f'{R}/r_{n}.png')).astype(float); a[..., :3] = 255 * (a[..., :3] / 255) ** power * tint; return Image.fromarray(a.clip(0, 255).astype('uint8'))
+    save(lit('bowl', .8, [1, .985, .95]), 'bowl.webp', 86)
+    for k in ('manti', 'kabob', 'lagmon', 'holva'): save(lit(k, .9, [1.04, 1, .95]).resize((400, 400), L), f'{k}.webp', 84)
     pots = [Image.open(f'{R}/r_pot{i}.png') for i in range(8)]; w, h = pots[0].size
     strip = Image.new('RGBA', (w, h * 8))
     for i, p in enumerate(pots): strip.paste(p, (0, i * h))
