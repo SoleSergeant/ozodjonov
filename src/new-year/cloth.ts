@@ -1,6 +1,6 @@
 // The page: the guests, the form, sending a wish to the place its guest chose, names, and what happens at midnight.
 import type { Place } from '../lib/places';
-import { MEALS, type Motif } from '../lib/wishes';
+import { MEALS, unsaid, type Motif } from '../lib/wishes';
 import { look } from './motifs';
 import { openPad } from './pad';
 import { serve, sew } from './sew';
@@ -66,7 +66,10 @@ const HINT = 'Drag it where you like, or tap a free place.';
 let placed = false; // they had it in their hand before
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if ((form.elements.namedItem('name') as HTMLInputElement).value.trim() === '') { problem.textContent = 'Add your name, so people know whose wish it is.'; return; }
+  const said = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+  const missing = unsaid(said('name'), said('wish'));
+  problem.textContent = missing ?? '';
+  if (missing) return;
   panel.close();
   hint.textContent = HINT;
   put.textContent = isMeal(picked) ? 'Set it here' : 'Sew it here';

@@ -21,6 +21,13 @@ const MAX_WAITING = 1000; // so a flood can't fill the database
 const words = (v: unknown, max: number) =>
   typeof v === 'string' ? v.replace(/[\p{Cc}\s\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu, ' ').trim().slice(0, max).trim() : '';
 
+/** What is wrong with a name or a wish, if anything. Dots alone are neither; a wish may be only a heart. */
+export function unsaid(name: string, wish: string): string | null {
+  if (!/\p{L}/u.test(name)) return 'Add your name, so people know whose wish it is.';
+  if (wish.length < 2 || !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(wish)) return 'Write your wish first.';
+  return null;
+}
+
 type NewWish = Pick<Wish, 'name' | 'wish' | 'motif' | 'drawing' | 'x' | 'y'>;
 /** The wish as it is saved, or what to tell the person who wrote it. */
 export function cleanWish(body: any): NewWish | { error: string } {
@@ -29,8 +36,8 @@ export function cleanWish(body: any): NewWish | { error: string } {
   if (!MOTIFS.includes(body?.motif)) return { error: 'Choose a naqsh or a meal first.' };
   const own = body.motif === 'own';
   if (own && !(typeof body.drawing === 'string' && body.drawing.length <= DRAWING_MAX && DRAWING.test(body.drawing))) return { error: 'Draw your naqsh first.' };
-  if (!name) return { error: 'Add your name, so people know whose wish it is.' };
-  if (wish.length < 2) return { error: 'Write your wish first.' };
+  const missing = unsaid(name, wish);
+  if (missing) return { error: missing };
   if (/https?:|www\.|\b[a-z0-9-]+\.(com|net|org|ru|uz|xyz)\b/i.test(`${name} ${wish}`)) return { error: 'No links, please. Just your wish.' };
   const { x, y } = body, placed = x !== undefined || y !== undefined;
   if (placed && !(Number.isInteger(x) && Number.isInteger(y))) return { error: 'Choose a place on the cloth first.' };

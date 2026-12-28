@@ -12,7 +12,9 @@ test('a wish is tidied, and links or empty ones are refused', () => {
   assert.equal(cleanWish({ ...good, wish: 'Соғлик ва бахт. Yangi yil muborak!' }).wish, 'Соғлик ва бахт. Yangi yil muborak!');
   assert.equal(cleanWish({ ...good, motif: 'manti' }).motif, 'manti'); // a meal instead of a naqsh
   assert.equal(cleanWish({ ...good, wish: 'a'.repeat(500) }).wish.length, 160);
-  for (const bad of [null, {}, { ...good, name: ' ' }, { ...good, wish: '' }, { ...good, wish: {} }, { ...good, motif: 'x' }, { ...good, motif: undefined }, { ...good, wish: 'see https://a.b' }, { ...good, wish: 'buy at shop.com now' }, { ...good, name: 'www.x' }]) assert.ok(cleanWish(bad).error);
+  assert.equal(cleanWish({ ...good, wish: '❤️' }).wish, '❤️');
+  assert.equal(cleanWish({ ...good, name: 'Ў' }).name, 'Ў');
+  for (const bad of [null, {}, { ...good, name: '..' }, { ...good, wish: '. ....' }, { ...good, wish: '???' }, { ...good, name: ' ' }, { ...good, wish: '' }, { ...good, wish: {} }, { ...good, motif: 'x' }, { ...good, motif: undefined }, { ...good, wish: 'see https://a.b' }, { ...good, wish: 'buy at shop.com now' }, { ...good, name: 'www.x' }]) assert.ok(cleanWish(bad).error);
 });
 
 test('a drawn naqsh is only ever threads and points', () => {
