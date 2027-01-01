@@ -30,7 +30,7 @@ export function Island({ shown }: { shown: boolean }) {
     <div className="island" hidden={!shown}>
       {ready ? <iframe src="/island" title="My 2027" />
         : error ? <div className="card pad"><Problem text={error} /><button type="button" className="quiet" onClick={renew}>Try again</button></div>
-        : <p className="dim">Opening your island…</p>}
+        : <p className="dim">Opening your ship…</p>}
     </div>
   );
 }

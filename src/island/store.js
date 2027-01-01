@@ -1,4 +1,4 @@
-// Loads and saves the island through the site's private API.
+// Loads and saves the days through the site's private API.
 const API = '/api/island';
 let docs = null, onDocs = () => {}, onTrouble = () => {}, saving = 0, retry = 0;
 
@@ -42,9 +42,10 @@ export const store = {
     // Pick up days added on another device.
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   },
-  set: (id, doc) => change(
+  // `saved` runs once it is stored, just before the page is drawn again.
+  set: (id, doc, saved) => change(
     () => call('?id=' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(doc) }),
-    () => { docs[id] = doc; }),
+    () => { docs[id] = doc; if (saved) saved(); }),
   remove: id => change(() => call('?id=' + id, { method: 'DELETE' }), () => { delete docs[id]; }),
   photos: {
     upload: blob => call('/photo/new', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob }),

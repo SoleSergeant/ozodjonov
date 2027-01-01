@@ -1,7 +1,7 @@
 ---
-// Private: "My 2027", a 3D island that grows with one line (and photos) a day.
+// Private: "My 2027", a longship on the open sea. One line (and photos) a day sets the weather and moves it along the year.
 // Password: ISLAND_PASSWORD in Vercel, or SUGGESTIONS_PASSWORD while that isn't set (any username works).
-// The island itself lives in src/island, and is saved through /api/island.
+// Everything lives in src/island (it was an island first), and is saved through /api/island.
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/500.css';
 import '@fontsource/figtree/600.css';
@@ -30,43 +30,78 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
 </head>
-<body class="day">
-<canvas id="world" tabindex="0" aria-label="Your 2027 island. Drag to turn it, scroll or pinch to zoom, arrow keys also work. Every day is also listed in the journal."></canvas>
+<body>
+<canvas id="world" tabindex="0" aria-label="Your longship at sea. Drag to look around it, scroll or pinch to come closer, arrow keys also work. Every day is also listed in the journal."></canvas>
 
 <header>
   <div>
     <h1>My 2027</h1>
-    <p id="status">Opening your island…</p>
+    <p id="status">Opening your ship…</p>
   </div>
   <nav>
-    <div class="seg" role="group" aria-label="Time of day">
-      <button id="t-day" data-time="day">Day</button><button id="t-dusk" data-time="dusk">Sunset</button><button id="t-night" data-time="night">Night</button>
-    </div>
-    <button id="journal-open" class="btn">Journal</button>
+    <button id="map-open" class="link">Map</button>
+    <button id="journal-open" class="link">Journal</button>
   </nav>
 </header>
 
-<p id="caption" hidden><img alt=""><b></b><span></span></p>
+<main id="deck">
+  <section id="read" aria-label="This day" hidden>
+    <p id="read-line"></p>
+    <p id="read-about"></p>
+    <div class="row mid" id="read-acts">
+      <button id="read-prev" class="btn">Earlier</button>
+      <button id="read-next" class="btn">Later</button>
+      <button id="read-photos" class="btn">Photos</button>
+      <button id="read-stone" class="btn">Look into the sunstone</button>
+      <button id="read-edit" class="btn">Edit</button>
+      <button id="read-del" class="btn">Remove</button>
+      <button id="read-today" class="btn">Back to today</button>
+    </div>
+  </section>
 
-<aside id="card" class="panel" aria-label="One day" hidden>
-  <button id="card-close" class="x" aria-label="Close">×</button>
-  <img id="card-photo" alt="" hidden>
-  <p id="card-date"></p>
-  <p id="card-line"></p>
-  <div class="row" id="card-acts">
-    <button id="card-prev" class="btn">Earlier</button>
-    <button id="card-next" class="btn">Later</button>
-    <button id="card-edit" class="btn">Edit</button>
-    <button id="card-del" class="btn">Remove</button>
-  </div>
-</aside>
+  <form id="day-form" hidden>
+    <label for="line" id="ask"></label>
+    <div class="write">
+      <input id="line" maxlength="200" autocomplete="off" placeholder="One line about today">
+      <button class="btn main" id="day-save">Save</button>
+    </div>
+    <div id="more" hidden>
+      <div id="moods" role="group" aria-label="How was the day?"></div>
+      <div class="row mid">
+        <div class="seg" role="radiogroup" aria-label="What was it?">
+          <label><input type="radio" name="kind" id="k-mood" value="mood" checked><span>A day</span></label>
+          <label><input type="radio" name="kind" id="k-moment" value="moment"><span>A moment</span></label>
+          <label><input type="radio" name="kind" id="k-win" value="win"><span>A win</span></label>
+        </div>
+        <label class="btn" id="photo-btn"><input type="file" class="file" id="photo" accept="image/*" multiple>Add photos</label>
+        <label class="date"><span>Day</span><input id="date" type="date" aria-label="Choose another day" min="2027-01-01" max="2027-12-31"></label>
+        <button type="button" class="btn" id="day-cancel" hidden>Cancel</button>
+      </div>
+      <div id="land-row" hidden><label for="land" id="land-ask">Land. What will you call it?</label><input id="land" maxlength="40" autocomplete="off" placeholder="Name this land"></div>
+      <div id="strip" hidden></div>
+    </div>
+  </form>
+
+  <div id="sailing" class="row mid" hidden><button id="sail-stop" class="btn">Stop here</button></div>
+  <p id="msg" role="status"></p>
+</main>
+
+<section id="map" aria-label="Map of your year" hidden>
+  <canvas id="chart" role="img" aria-label="Your year as a line on a sea chart. The journal lists the same days."></canvas>
+  <div class="top"><div><h2>My 2027</h2><p id="map-note"></p></div><div class="row"><button id="sail" class="link">Sail the year</button><button id="map-close" class="link">Back to the ship</button></div></div>
+</section>
 
 <aside id="journal" class="panel" aria-label="Journal" hidden>
   <button id="journal-close" class="x" aria-label="Close journal">×</button>
   <h2>Journal</h2>
+  <p id="tally"></p>
   <input id="search" type="search" placeholder="Search your year" aria-label="Search your year">
   <ol id="list"></ol>
-  <p id="space"></p>
+  <div id="tools">
+    <form id="seed-form"><label for="seed">Your wish for 2027, carved into the bow</label><div class="row"><input id="seed" maxlength="160" autocomplete="off" placeholder="One line"><button class="btn" id="seed-save">Carve it</button></div><p id="seed-msg" role="status"></p></form>
+    <div class="row"><button id="again" class="btn">Take me back</button><label class="btn" id="batch-btn"><input type="file" class="file" id="batch" accept="image/*" multiple>Add photos for many days</label></div>
+    <p id="space"></p>
+  </div>
 </aside>
 
 <aside id="back" class="panel" aria-label="A memory" hidden>
@@ -74,7 +109,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
   <button id="back-x" class="x" aria-label="Not now">×</button>
 </aside>
 
-<section id="sort" class="panel" aria-label="Sort a batch of photos" hidden>
+<section id="sort" class="panel" role="dialog" aria-modal="true" aria-label="Sort photos into days" hidden>
   <h2 id="sort-title">Your photos, by day</h2>
   <p id="sort-note"></p>
   <div id="groups"></div>
@@ -86,57 +121,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
   <div id="in-text"><p id="in-date"></p><p id="in-line"></p><p id="in-count"></p></div>
   <button id="in-prev" class="arrow" aria-label="Previous photo">‹</button>
   <button id="in-next" class="arrow" aria-label="Next photo">›</button>
-  <div id="in-acts"><button id="in-another" class="btn">Another day</button><button id="in-close" class="btn">Back to the island</button></div>
-</section>
-
-<section id="dock" class="panel">
-  <div id="note" hidden><p id="note-text"></p><div class="row"><button id="note-act" class="btn"></button></div></div>
-
-  <form id="seed-form" hidden>
-    <label for="seed">What do you want to grow toward in 2027?</label>
-    <div class="row">
-      <input id="seed" maxlength="160" autocomplete="off" placeholder="One line, planted at the summit">
-      <button class="btn main" id="seed-save">Plant it</button>
-    </div>
-  </form>
-
-  <form id="day-form" hidden>
-    <div class="row top">
-      <label for="line" id="day-label"></label>
-      <span class="grow"></span>
-      <label class="date"><span>Another day</span><input id="date" type="date" aria-label="Choose another day" min="2027-01-01" max="2027-12-31"></label>
-    </div>
-    <div class="row">
-      <input id="line" maxlength="200" autocomplete="off" placeholder="One line about the day">
-      <button class="btn main" id="day-save">Grow it</button>
-    </div>
-    <div class="row opts">
-      <div class="seg" role="radiogroup" aria-label="What was it?">
-        <label><input type="radio" name="kind" id="k-win" value="win" checked><span>Win</span></label>
-        <label><input type="radio" name="kind" id="k-moment" value="moment"><span>Moment</span></label>
-        <label><input type="radio" name="kind" id="k-mood" value="mood"><span>Mood</span></label>
-      </div>
-      <div id="moods" role="radiogroup" aria-label="Which mood?" hidden></div>
-      <span id="hint"></span>
-      <span class="grow"></span>
-      <label class="btn" id="photo-btn"><input type="file" class="file" id="photo" accept="image/*" multiple>Add photos</label>
-      <label class="btn" id="batch-btn"><input type="file" class="file" id="batch" accept="image/*" multiple>Fill many days</label>
-      <button type="button" class="btn" id="day-cancel" hidden>Cancel</button>
-    </div>
-    <div id="strip" hidden></div>
-  </form>
-
-  <p id="msg" role="status"></p>
-
-  <div id="year">
-    <button id="fly" class="btn">Fly through</button>
-    <button id="again" class="btn" hidden>Take me back</button>
-    <div class="track">
-      <input id="scrub" type="range" min="0" max="364" step="1" value="0" aria-label="Move along the year">
-      <div id="months" aria-hidden="true"></div>
-    </div>
-    <button id="home" class="btn" hidden>Whole island</button>
-  </div>
+  <div id="in-acts"><button id="in-another" class="btn">Another day</button><button id="in-close" class="btn">Back to the ship</button></div>
 </section>
 
 <script>

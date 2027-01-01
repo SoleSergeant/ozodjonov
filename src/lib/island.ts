@@ -14,7 +14,6 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0
 // so the photos stop well before it is full.
 export const MAX_BYTES = 150 * 1024 * 1024;
 const MAX_FILES = 3000;
-export const PHOTO_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 /** A response to send instead when the visitor may not go on, or null when it's the owner. */
 export async function guard(request: Request, url: URL, clientAddress: string): Promise<Response | null> {
@@ -38,27 +37,7 @@ export async function guard(request: Request, url: URL, clientAddress: string): 
 export const guardApi = async (request: Request, url: URL, clientAddress: string) =>
   (await guard(request, url, clientAddress)) ?? (redisEnabled ? null : json({ error: 'The database isn’t connected.' }, 503));
 
-export function isDay(id: string) {
-  const at = new Date(`${id}T00:00:00Z`);
-  return /^2027-\d\d-\d\d$/.test(id) && !Number.isNaN(+at) && at.toISOString().slice(0, 10) === id;
-}
-
-const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-
-/** Keeps only the fields a day has. Returns null when there is nothing worth saving. */
-export function cleanDoc(id: string, body: Record<string, unknown>) {
-  const line = text(body.line, 400);
-  const at = new Date().toISOString();
-  if (id === 'seed') return line ? { line, at } : null;
-  const photos = (Array.isArray(body.photos) ? body.photos : [])
-    .filter((p) => p && PHOTO_ID.test(p.id) && typeof p.thumb === 'string' && p.thumb.length < 20000 && /^data:image\/jpeg;base64,[\w+/=]+$/.test(p.thumb))
-    .slice(0, 8)
-    .map((p) => ({ id: p.id as string, thumb: p.thumb as string }));
-  if (!line && !photos.length) return null;
-  const kind = ['win', 'moment', 'mood'].includes(body.kind as string) ? (body.kind as string) : 'moment';
-  const mood = kind === 'mood' && /^[a-z]{1,20}$/.test(String(body.mood)) ? { mood: String(body.mood) } : {};
-  return { line, kind, at, ...mood, ...(photos.length ? { photos } : {}) };
-}
+export { cleanDoc, isDay, PHOTO_ID } from './island-day';
 
 export async function loadDocs() {
   // One request a month keeps each answer small, even in a year full of photos.

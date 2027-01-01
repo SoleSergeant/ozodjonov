@@ -14,7 +14,7 @@ import { phone, type Shared } from '../phone';
 
 const MONEY = [['home', 'Home', 'home'], ['history', 'History', 'list'], ['insights', 'Insights', 'chart-bar']] as const;
 const SITE = [['movies', 'Movies', 'movie'], ['suggestions', 'Suggestions', 'bulb'], ['wishes', 'Wishes', 'gift'], ['blog', 'Blog', 'writing']] as const;
-const ISLAND = ['island', 'Island', 'beach'] as const;
+const ISLAND = ['island', 'Ship', 'sailboat'] as const;
 const hash = () => decodeURIComponent(location.hash.slice(1)) || 'home';
 
 /** `inAdmin`: shown inside Keystatic, which has its own menu and its own website tools. */
