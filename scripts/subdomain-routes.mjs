@@ -19,11 +19,16 @@ const securityHeaders = {
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
     },
     continue: true,
   },
 };
+// No page may use the camera, microphone or location, except that the calculator listens when asked to.
+const calc = '/calc(?:/|/index\\.html)?$';
+const permissions = [
+  { src: `^(?!${calc})/.*$`, headers: { 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()' }, continue: true },
+  { src: `^${calc}`, headers: { 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=()' }, continue: true },
+];
 const privateApp = '/app(?:/.*)?$';
 // Only the rules that can't break anything: no framing by other sites, no <base>/<object>
 // tricks, forms post back to this site, and any stray http:// asset is upgraded.
@@ -117,6 +122,6 @@ const config = JSON.parse(await readFile(CONFIG, 'utf8'));
 const fsIndex = config.routes.findIndex((r) => r.handle === 'filesystem');
 config.routes.splice(fsIndex, 0, ...routes);
 // Headers go first, so every response gets them, including redirects and Astro's own routes.
-config.routes.unshift(securityHeaders.route, contentPolicy, appPolicy);
+config.routes.unshift(securityHeaders.route, ...permissions, contentPolicy, appPolicy);
 await writeFile(CONFIG, JSON.stringify(config, null, 2));
 console.log(`[subdomains] Added ${routes.length} host routes and security headers to Vercel config.`);
