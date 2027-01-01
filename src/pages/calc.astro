@@ -1,0 +1,163 @@
+---
+// The calculator: AS level maths, for lessons. The sums are done in src/calc; pictures are read in the
+// browser by the same reader the private app uses (public/ocr).
+import '@fontsource-variable/onest';
+import '../calc/style.css';
+import Analytics from '@vercel/analytics/astro';
+import { hosts } from '../lib/urls.js';
+
+const title = 'Calculator';
+const description = 'Your brain couldn’t do it, now you come to me. A calculator for AS level maths.';
+const fns = [
+  ['x', 'x', 'x'], ['x²', '²', 'squared'], ['xʸ', '^', 'to the power of'], ['√', '√(', 'square root'], ['a/b', '/', 'fraction'], ['π', 'π', 'pi'],
+  ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['sin⁻¹', 'sin⁻¹(', 'inverse sin'], ['cos⁻¹', 'cos⁻¹(', 'inverse cos'], ['tan⁻¹', 'tan⁻¹(', 'inverse tan'],
+  ['ln', 'ln('], ['log', 'log('], ['eˣ', 'e^(', 'e to the power of'], ['n!', '!', 'factorial'], ['nCr', 'C', 'choose'], ['nPr', 'P', 'permutations'],
+  ['(', '(', 'open bracket'], [')', ')', 'close bracket'], ['◀', '', 'move left', 'left'], ['▶', '', 'move right', 'right'], ['Undo', '', 'undo', 'undo'], ['Copy', '', 'copy the working', 'copy'],
+];
+const pad = [
+  ['7', '7'], ['8', '8'], ['9', '9'], ['DEL', '', 'delete', 'del'], ['AC', '', 'clear', 'ac'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×', 'times'], ['÷', '÷', 'divided by'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'plus'], ['−', '−', 'minus'],
+  ['0', '0'], ['.', '.', 'point'], ['×10ˣ', 'E', 'times ten to the power of'], ['Ans', 'Ans', 'last answer'], ['=', '', 'equals', 'eq'],
+];
+const field = { type: 'text', inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-in': '' } as const;
+const face = '<g class="brows"><path d="M4 3h6v1H4z"/><path class="up" d="M16 2h6v1h-6z"/></g><g class="eyes"><path d="M4 5h6v6H4zM16 5h6v6h-6z"/><path class="pupils" d="M6 7h3v3H6zM18 7h3v3h-3z"/></g><path class="mouth" d="M9 14h7v1H9zM16 13h1v1h-1z"/><path class="mouth-open" d="M10 13h6v3h-6z"/>';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2b3454" />
+    <title>{title} · Muhammadjon</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={`${hosts.main}/calc`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${hosts.main}/calc`} />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <script is:inline>
+      // The welcome shows once per tab. Decided before anything is drawn.
+      try { if (!sessionStorage.getItem('calc-hi')) document.documentElement.classList.add('hi'); } catch (e) {}
+    </script>
+    <Analytics />
+  </head>
+  <body>
+    <main id="calc">
+      <section id="welcome" aria-labelledby="hello">
+        <svg class="face" viewBox="0 0 26 18" aria-hidden="true" set:html={face} />
+        <h1 id="hello">your brain couldn't do it, now you come to me</h1>
+        <button type="button" id="start">Fine, help me</button>
+      </section>
+
+      <div id="body">
+        <div class="tabs" role="tablist" aria-label="What to do">
+          {['Calculate', 'Solve', 'Table', 'Statistics'].map((n, i) => (
+            <button type="button" role="tab" id={`tab-${n.toLowerCase()}`} aria-controls={`p-${n.toLowerCase()}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i ? -1 : 0} data-tab={n.toLowerCase()}>{n}</button>
+          ))}
+        </div>
+
+        <section class="screen" id="p-calculate" role="tabpanel" aria-labelledby="tab-calculate">
+          <div class="top">
+            <div class="seg" role="group" aria-label="Angles in"><button type="button" data-mode="deg">Degrees</button><button type="button" data-mode="rad">Radians</button></div>
+            <svg class="face" id="face" viewBox="0 0 26 18" aria-hidden="true" set:html={face} />
+            <span class="tools">
+              <button type="button" id="shot-open" aria-label="Read a picture of a question" title="Read a picture"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg></button>
+              <button type="button" id="voice-open" aria-label="Say a calculation" title="Say it" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>
+            </span>
+          </div>
+          <div id="log" role="list" aria-label="Earlier calculations"></div>
+          <input id="main" {...field} aria-label="Calculation" />
+          <div class="result"><span id="pretty" aria-hidden="true"></span><span id="answer"></span></div>
+          <p id="hint" role="status"></p>
+        </section>
+
+        <section class="screen" id="p-shot" aria-label="Read a picture" hidden>
+          <h2>Read a picture</h2>
+          <div id="shot-pick">
+            <p>Take a screenshot of the question, then paste it here with <kbd>Ctrl</kbd> <kbd>V</kbd> (<kbd>⌘</kbd> <kbd>V</kbd> on a Mac). You can also drop a picture in.</p>
+            <label class="wide"><input type="file" id="shot-file" accept="image/*" class="sr" />Choose a picture</label>
+          </div>
+          <div id="shot-done" hidden>
+            <img id="shot-img" alt="The picture you added" />
+            <p id="shot-state" role="status"></p>
+            <div id="shot-check" hidden>
+              <label for="shot-text">What I read</label>
+              <input id="shot-text" {...field} />
+              <div id="shot-pretty" class="pretty" aria-hidden="true"></div>
+              <div id="shot-more"></div>
+              <p>Check every number and power, and fix any that are wrong. Fractions written one above the other often need typing again.</p>
+              <button type="button" class="wide" id="shot-use">Use this</button>
+            </div>
+          </div>
+          <button type="button" class="wide quiet" data-back>Back</button>
+        </section>
+
+        <section class="screen" id="p-voice" aria-label="Say a calculation" hidden>
+          <div class="listen"><span class="mic"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></span><div><h2 id="voice-state" role="status">Listening</h2><p id="voice-said"></p></div></div>
+          <div id="voice-box" class="result" hidden><span id="voice-pretty"></span><span id="voice-answer"></span></div>
+          <button type="button" class="wide" id="voice-use" hidden>Use this calculation</button>
+          <button type="button" class="wide quiet" id="voice-again">Say it again</button>
+          <button type="button" class="wide quiet" data-back>Back</button>
+          <h3>Things you can say</h3>
+          <dl>
+            {[['four cos pi over six', '4cos(π/6)'], ['eight choose three', '8C3'], ['two plus three all over five', '(2 + 3)/5'], ['times that by five', 'Ans × 5'], ['use degrees', 'Degrees'], ['solve x squared minus nine', 'Solve'], ['undo', 'Undo']].map(([a, b]) => <div><dt>“{a}”</dt><dd>{b}</dd></div>)}
+          </dl>
+          <p class="small">Your browser turns your voice into text, and may send the sound to its maker, such as Google or Apple, to do it.</p>
+        </section>
+
+        <section class="screen" id="p-solve" role="tabpanel" aria-labelledby="tab-solve" hidden>
+          <div class="seg" role="group" aria-label="Kind of equation"><button type="button" data-sub="quad">Quadratic</button><button type="button" data-sub="sim">Simultaneous</button></div>
+          <div data-part="quad">
+            <div class="coefs"><input id="qa" {...field} aria-label="Number in front of x squared" /><span><i>x</i>² +</span><input id="qb" {...field} aria-label="Number in front of x" /><span><i>x</i> +</span><input id="qc" {...field} aria-label="Number on its own" /><span>= 0</span></div>
+            <div id="quad-out" class="out" role="status"></div>
+          </div>
+          <div data-part="sim" hidden>
+            {[1, 2].map((n) => <div class="coefs"><input id={`s${n}a`} {...field} aria-label={`Equation ${n}, number in front of x`} /><span><i>x</i> +</span><input id={`s${n}b`} {...field} aria-label={`Equation ${n}, number in front of y`} /><span><i>y</i> =</span><input id={`s${n}c`} {...field} aria-label={`Equation ${n}, number on the right`} /></div>)}
+            <div id="sim-out" class="out" role="status"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="p-table" role="tabpanel" aria-labelledby="tab-table" hidden>
+          <div class="top"><div class="seg" role="group" aria-label="Kind of table"><button type="button" data-sub="vals">Values</button><button type="button" data-sub="iter">Iteration</button></div>
+          <div class="seg" id="table-mode" role="group" aria-label="Angles in" hidden><button type="button" data-mode="deg">Deg</button><button type="button" data-mode="rad">Rad</button></div></div>
+          <div data-part="vals">
+            <label class="formula"><span><i>y</i> =</span><input id="tf" {...field} /></label>
+            <div class="three"><label>From<input id="t0" {...field} value="−3" /></label><label>To<input id="t1" {...field} value="3" /></label><label>Step<input id="t2" {...field} value="1" /></label></div>
+            <div id="vals-out" class="out scroll" tabindex="0" aria-label="Table of values"></div>
+          </div>
+          <div data-part="iter" hidden>
+            <label class="formula"><span>Next <i>x</i> =</span><input id="if" {...field} /></label>
+            <div class="three"><label>Start at<input id="i0" {...field} value="1" /></label></div>
+            <div id="iter-out" class="out scroll" tabindex="0" aria-label="Iteration"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="p-statistics" role="tabpanel" aria-labelledby="tab-statistics" hidden>
+          <div class="seg" role="group" aria-label="Kind of statistics"><button type="button" data-sub="data">Data</button><button type="button" data-sub="bin">Binomial</button><button type="button" data-sub="norm">Normal</button></div>
+          <div data-part="data">
+            <div class="rows"><div class="row head" aria-hidden="true"><span>Value, x</span><span>Frequency</span></div><div id="data-rows"></div></div>
+            <div id="data-out" class="out" role="status"></div>
+          </div>
+          <div data-part="bin" hidden>
+            <div class="three"><label>Trials, n<input id="bn" {...field} /></label><label>Chance, p<input id="bp" {...field} /></label><label>Successes, r<input id="br" {...field} /></label></div>
+            <div id="bin-out" class="out" role="status"></div>
+          </div>
+          <div data-part="norm" hidden>
+            <div class="three two"><label>Mean, μ<input id="nm" {...field} value="0" /></label><label>Standard deviation, σ<input id="ns" {...field} value="1" /></label></div>
+            <div class="three two"><label>From<input id="n0" {...field} placeholder="no limit" /></label><label>To<input id="n1" {...field} placeholder="no limit" /></label></div>
+            <div id="norm-out" class="out" role="status"></div>
+            <div class="three"><label style="grid-column: span 3">Or find x, where P(X &lt; x) is<input id="np" {...field} /></label></div>
+            <div id="inv-out" class="out" role="status"></div>
+          </div>
+        </section>
+
+        <div id="fns" class="keys">{fns.map(([t, put, name, act]) => <button type="button" data-put={put || undefined} data-act={act} aria-label={name}>{t}</button>)}</div>
+        <div id="pad" class="keys">{pad.map(([t, put, name, act]) => <button type="button" data-put={put || undefined} data-act={act} aria-label={name}>{t}</button>)}</div>
+      </div>
+    </main>
+    <script>import '../calc/ui.ts';</script>
+  </body>
+</html>
