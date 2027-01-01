@@ -1,4 +1,15 @@
 {
   "year": "2027",
-  "films": []
+  "films": [
+    {
+      "title": "Casablanca",
+      "watched": "2027-01-01",
+      "released": 1943,
+      "rating": "4.5",
+      "verdict": "Here's looking at you, kid",
+      "rewatch": false,
+      "uzbek": false,
+      "series": false
+    }
+  ]
 }
